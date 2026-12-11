@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG03 "Scaling formal methods for silicon design", three ideas as stills. ?i=A|B|C&k=1|2|3
+     k1 = 0:37.6 "scaling", k2 = 0:38.6 "formal methods", k3 = 0:40.0 "silicon design".
+     A: the proof spreads across the chip (top-down). B: pull out from one gate to the whole chip. C: the chip grows and the proof keeps up (isometric).
+     Graphic on the right over the plant (she is centre-left at 0:37-0:40). Site-exact grid behind (vertex push, straight lines), green = proven. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="9" flood-color="#000" flood-opacity=".32"/></filter></defs></svg>
+<script>
+const q=new URLSearchParams(location.search),I=q.get('i')||'A',K=+(q.get('k')||3);
+const FR={1:'37.6',2:'38.6',3:'40.0'};document.getElementById('bg').src='../mg03/frames/f_'+FR[K]+'.jpg';
+const sv=document.getElementById('sv'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const W='#FFFFFF',GF='#2FB283',GFA='rgba(47,178,131,.30)',cl=x=>Math.max(0,Math.min(1,x));
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e}
+const g0=()=>el('g',{filter:'url(#sh)'});
+const rect=(x,y,w,h,o={},p)=>el('rect',Object.assign({x,y,width:w,height:h,fill:'none',stroke:W,'stroke-width':1.6},o),p);
+const line=(x1,y1,x2,y2,o={},p)=>el('line',Object.assign({x1,y1,x2,y2,stroke:W,'stroke-width':1.6,'stroke-linecap':'round'},o),p);
+const poly=(pts,o={},p)=>el('polygon',Object.assign({points:pts.map(q=>q.join(',')).join(' '),fill:'none',stroke:W,'stroke-width':1.5,'stroke-linejoin':'round'},o),p);
+function txt(x,y,s,o={}){const t=el('text',{x,y,'font-family':SANS,'font-size':o.size||46,'font-weight':300,fill:o.fill||W,'letter-spacing':o.ls??-.6,'text-anchor':o.anchor||'start',opacity:o.op??1,filter:'url(#sh)'});t.textContent=s;return t}
+// ---------- site-exact grid (vertex push, straight lines), x1.333 ----------
+function siteGrid(F,mask){const S=1920/1440,PAD=76.8,C=(1920-2*PAD)/22,R=220*S,PU=60*S,RL=280*S,RD=168*S,cols=23,rows=Math.ceil(1080/C)+3,P=[];
+ for(let i=0;i<cols;i++){P[i]=[];for(let j=0;j<rows;j++){const bx=PAD+i*C,by=-C+j*C,dx=bx-F[0],dy=by-F[1],d=Math.hypot(dx,dy);let x=bx,y=by;if(d<R&&d>0){const h=Math.pow(1-d/R,3),a=Math.atan2(dy,dx);x+=Math.cos(a)*h*PU;y+=Math.sin(a)*h*PU}P[i][j]={x,y}}}
+ const gr=ctx.createRadialGradient(F[0],F[1],0,F[0],F[1],RL);gr.addColorStop(0,'rgba(255,255,255,.05)');gr.addColorStop(.5,'rgba(255,255,255,.017)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const seg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2,m=mask(x,y);if(m<=.005)return;const d=Math.hypot(x-F[0],y-F[1]);let k=0;if(d<RL){const g=1-d/RL;k=.25*g*g}ctx.lineWidth=k>.01?1.1:.9;ctx.strokeStyle=`rgba(255,255,255,${((.15+k)*m).toFixed(3)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<rows;j++)for(let i=0;i<cols-1;i++)seg(P[i][j],P[i+1][j]);for(let i=0;i<cols;i++)for(let j=0;j<rows-1;j++)seg(P[i][j],P[i][j+1]);
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const p=P[i][j],d=Math.hypot(p.x-F[0],p.y-F[1]);if(d>=RD)continue;const f=1-d/RD,g=f*f*.5*mask(p.x,p.y);if(g<=.02)continue;ctx.fillStyle=`rgba(255,255,255,${g})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+function backdrop(F){const g=ctx.createLinearGradient(1920,0,980,0);g.addColorStop(0,'rgba(0,0,0,.46)');g.addColorStop(.6,'rgba(0,0,0,.26)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);
+ siteGrid(F,(x,y)=>cl((x-1080)/260))}
+// her line, word by word on her words
+function words(){const x=1180,y1=800,y2=858;const w=K==1?['Scaling']:K==2?['Scaling formal methods']:['Scaling formal methods','for silicon design.'];txt(x,y1,w[0],{size:46});if(w[1])txt(x,y2,w[1],{size:46})}
+// ---------- the chip floorplan (12 x 12 units): cores, memory, GPU-like array, IO, interconnect, accelerators ----------
+const FP=[[.5,.5,3,3,'core'],[3.8,.5,3,3,'core'],[.5,3.8,6.3,3.1,'mem'],[7.1,.5,4.4,6.4,'arr'],[.5,7.2,3,4.3,'io'],[3.8,7.2,3,4.3,'noc'],[7.1,7.2,4.4,4.3,'acc']];
+function chipTop(cx,cy,s,green,opt={}){const g=g0(),x0=cx-6*s,y0=cy-6*s,X=u=>x0+u*s,Y=v=>y0+v*s;
+ rect(X(0),Y(0),12*s,12*s,{'stroke-width':2},g);
+ for(let k=0;k<12;k++){const p=(k+.5)*s;line(X(0)+p,Y(0)-s*.55,X(0)+p,Y(0)-s*.12,{'stroke-width':1.3},g);line(X(0)+p,Y(12)+s*.12,X(0)+p,Y(12)+s*.55,{'stroke-width':1.3},g);line(X(0)-s*.55,Y(0)+p,X(0)-s*.12,Y(0)+p,{'stroke-width':1.3},g);line(X(12)+s*.12,Y(0)+p,X(12)+s*.55,Y(0)+p,{'stroke-width':1.3},g)}
+ FP.forEach(([u,v,w,h,t],n)=>{const cells=[];const sub=t=='arr'?[2,4]:t=='acc'?[3,3]:t=='core'?[2,2]:t=='mem'?[6,1]:t=='noc'?[1,1]:[1,2];
+  for(let a=0;a<sub[0];a++)for(let b=0;b<sub[1];b++)cells.push([u+a*w/sub[0],v+b*h/sub[1],w/sub[0],h/sub[1]]);
+  cells.forEach(([cu,cv,cw,ch])=>{const gk=green(cu+cw/2,cv+ch/2);const pad=.12;rect(X(cu+pad),Y(cv+pad),(cw-2*pad)*s,(ch-2*pad)*s,{'stroke-width':1.2,opacity:gk>0?1:.75,fill:gk>0?`rgba(47,178,131,${.32*gk})`:'none',stroke:gk>0?GF:W},g)});
+  if(t=='noc'){const c=[X(u+w/2),Y(v+h/2)];for(let a=0;a<3;a++){line(X(u+.5),Y(v+1+a*1.1),X(u+w-.5),Y(v+1+a*1.1),{'stroke-width':1,opacity:.6},g)}}
+  if(t=='mem')for(let a=1;a<4;a++)line(X(u+.3),Y(v+a*h/4),X(u+w-.3),Y(v+a*h/4),{'stroke-width':.8,opacity:.45},g)});
+ return g}
+// ---------- A: proof spreads across the chip ----------
+function ideaA(){const cx=1500,cy=470,s=30;backdrop([cx,cy]);
+ const r=K==1?-1:K==2?2.2:99;                                  // distance from the top-left corner already proven
+ chipTop(cx,cy,s,(u,v)=>{const d=Math.hypot(u,v);return d<=r?1:0});
+ words()}
+// ---------- B: pull out, gate -> block -> chip ----------
+function gate(x,y,s,g,col=W,fill='none'){el('path',{d:`M${x-s},${y-s*.8} L${x},${y-s*.8} A${s*.8},${s*.8} 0 0 1 ${x},${y+s*.8} L${x-s},${y+s*.8} Z`,fill,stroke:col,'stroke-width':Math.max(1,s*.06),'stroke-linejoin':'round'},g);
+ line(x-s*1.5,y-s*.4,x-s,y-s*.4,{stroke:col,'stroke-width':Math.max(1,s*.06)},g);line(x-s*1.5,y+s*.4,x-s,y+s*.4,{stroke:col,'stroke-width':Math.max(1,s*.06)},g);line(x+s*.8,y,x+s*1.3,y,{stroke:col,'stroke-width':Math.max(1,s*.06)},g)}
+function ideaB(){const cx=1500,cy=470;backdrop([cx,cy]);const g=g0();
+ if(K==1){gate(cx,cy,110,g,GF,GFA);}
+ if(K==2){const s=22,nx=7,ny=5,dx=86,dy=72,x0=cx-dx*(nx-1)/2,y0=cy-dy*(ny-1)/2;for(let a=0;a<nx;a++)for(let b=0;b<ny;b++){const on=(a+b)%3!=2||(a==3&&b==2);gate(x0+a*dx,y0+b*dy,s,g,on?GF:W,on?GFA:'none')}
+  rect(x0+3*dx-40,y0+2*dy-34,80,68,{stroke:W,'stroke-width':1.4,'stroke-dasharray':'4 5'},g);}                  // dashed box = where we just were
+ if(K==3){const s=28;chipTop(cx,cy,s,()=>1);const g2=g0();rect(cx-6*s+3.9*s,cy-6*s+.6*s,s*1.4,s*1.4,{'stroke-dasharray':'4 5','stroke-width':1.4},g2)}
+ words()}
+// ---------- C: the chip grows, the proof keeps up (isometric) ----------
+function ideaC(){const cx=1500,cy=430;backdrop([cx,cy-60]);const g=g0();
+ const n=K==1?2:K==2?4:8, layers=K==3?3:K==2?2:1, s=36, c30=Math.cos(Math.PI/6),s30=.5;
+ const P=(x,y,z)=>[cx+(x-y)*c30*s,cy+(x+y)*s30*s-z*s];
+ const half=n/2+.6,th=.5;
+ // package slab
+ const slab=(a,b,z,h,o)=>{const A=P(-a,-a,z),B=P(a,-a,z),C=P(a,a,z),D=P(-a,a,z),B2=P(a,-a,z-h),C2=P(a,a,z-h),D2=P(-a,a,z-h);
+  poly([A,B,C,D],o,g);poly([B,C,C2,B2],Object.assign({},o,{opacity:.7}),g);poly([D,C,C2,D2],Object.assign({},o,{opacity:.7}),g)};
+ slab(half,half,0,th,{});
+ for(let k=0;k<n*2;k++){const t=-half+.3+k*(2*half-.6)/(n*2-1);const a=P(half,t,-th*.4),b=P(half+.35,t,-th*.4);line(a[0],a[1],b[0],b[1],{'stroke-width':1.1,opacity:.8},g);const c=P(t,half,-th*.4),d=P(t,half+.35,-th*.4);line(c[0],c[1],d[0],d[1],{'stroke-width':1.1,opacity:.8},g)}
+ // die tiles, stacked layers
+ for(let L=0;L<layers;L++){const z=.12+L*.55;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-n/2+i+.08,y=-n/2+j+.08;poly([P(x,y,z),P(x+.84,y,z),P(x+.84,y+.84,z),P(x,y+.84,z)],{'stroke-width':1,opacity:L==layers-1?.9:.45},g)}}
+ // the proof layer, green, hovering just above and exactly as big as the chip
+ const zt=.12+(layers-1)*.55+.38,e=n/2+.15;
+ poly([P(-e,-e,zt),P(e,-e,zt),P(e,e,zt),P(-e,e,zt)],{stroke:GF,'stroke-width':2,fill:'rgba(47,178,131,.20)'},g);
+ for(let i=1;i<n;i++){const a=P(-e+i*(2*e)/n,-e,zt),b=P(-e+i*(2*e)/n,e,zt),c=P(-e,-e+i*(2*e)/n,zt),d=P(e,-e+i*(2*e)/n,zt);line(a[0],a[1],b[0],b[1],{stroke:GF,'stroke-width':.8,opacity:.6},g);line(c[0],c[1],d[0],d[1],{stroke:GF,'stroke-width':.8,opacity:.6},g)}
+ 
+ words()}
+const go=()=>{try{({A:ideaA,B:ideaB,C:ideaC})[I]();document.title='done'}catch(e){document.title='ERR '+e.message}};
+window.addEventListener('load',()=>{document.fonts.load("300 40px GeistL").finally(()=>setTimeout(go,30))});
+</script></body></html>

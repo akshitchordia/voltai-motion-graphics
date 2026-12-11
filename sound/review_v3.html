@@ -1,0 +1,186 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>VOLTAI SFX review v3</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f6f7f5;color:#111;margin:0;padding:32px 48px 130px}
+h1{font-size:26px;margin:0 0 6px} .sub{color:#555;margin:0 0 20px;max-width:950px;line-height:1.5}
+section{background:#fff;border:1px solid #e2e5e0;border-radius:14px;padding:20px 24px;margin:0 0 18px}
+h2{font-size:19px;margin:0 0 6px} p{margin:6px 0;font-size:14px;line-height:1.45}
+.takes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0}
+.take{border:1px solid #e6e8e4;border-radius:10px;padding:10px} .tl{font-weight:700;margin-bottom:6px}
+.ty{font-weight:500;color:#0f6b3a;font-size:12px;border:1px solid #bfe0cb;border-radius:12px;padding:1px 8px;margin-left:4px}
+.nm{font-size:12.5px;color:#333;margin-bottom:6px;min-height:30px}
+.ok{background:#effaf3;border-color:#bfe0cb} audio{width:100%;height:34px}
+.meta{font-size:11.5px;color:#666;margin:6px 0} .meta a{color:#0f6b3a}
+select,.note{padding:5px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px} .note{width:55%;margin-top:6px}
+.pick{font-size:14px;cursor:pointer}
+#full{width:100%;margin:8px 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 48px;display:flex;gap:16px;align-items:center}
+#bar button{background:#2bd46b;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+#out{font-family:monospace;font-size:12px;white-space:pre;overflow:auto;max-height:70px;flex:1}
+</style></head><body>
+<h1>VOLTAI sound effects — review round 3</h1>
+<p class="sub">D2 pop (and a D1 click option) cut from your PSstudio reference track; E1 riser from your Downloads/Sound Effects folder. All previews loudness-matched to -20 LUFS. Pick, then <b>Copy my picks</b> and paste in chat.</p>
+
+<section><h2>Locked so far</h2><div class="takes"><div class="take ok"><div class="tl">M1 Short whoosh ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_M1.mp3"></audio></div><div class="take ok"><div class="tl">M2 Slow swoosh ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_M2.mp3"></audio></div><div class="take ok"><div class="tl">M3 Transition whoosh ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_M3.mp3"></audio></div><div class="take ok"><div class="tl">D3 Sparkle / bits ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_D3.mp3"></audio></div><div class="take ok"><div class="tl">D4 Rolling number ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_D4.mp3"></audio></div><div class="take ok"><div class="tl">E2 Impact ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_E2.mp3"></audio></div><div class="take ok"><div class="tl">E3 Success ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_E3.mp3"></audio></div><div class="take ok"><div class="tl">E4 Error / bug ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_E4.mp3"></audio></div><div class="take ok"><div class="tl">D1 Mouse click (current pick, F) ✓</div>
+<audio controls preload="none" src="review_v3_preview/locked_D1.mp3"></audio></div></div></section>
+
+<section><h2>D1 click + D2 pop — from the PSstudio reference</h2>
+<p>The whole SFX track, so you can hear each sound in context (“▶ in context” jumps here):</p>
+<audio id="full" controls preload="metadata" src="review_v3_preview/ref_full.mp3"></audio>
+<p>Every distinct sound in the track, cut out once (26 sounds; repeats removed, the times show every place it is used). Set “use for” on the one you want as the <b>D2 pop</b>, and on a click if you prefer it over D1-F.</p>
+<div class="takes"><div class="take"><div class="tl">P01 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P01.mp3"></audio>
+<div class="meta">0.08 s · in the video at 0.73s <a href="#" onclick="seek(0.73);return false">▶ in context</a></div>
+<select data-ref="P01"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P02 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P02.mp3"></audio>
+<div class="meta">0.12 s · in the video at 0.90s, 5.21s, 7.98s <a href="#" onclick="seek(0.9);return false">▶ in context</a></div>
+<select data-ref="P02"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P03 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P03.mp3"></audio>
+<div class="meta">0.08 s · in the video at 2.13s, 2.73s, 17.04s, 31.34s <a href="#" onclick="seek(2.135);return false">▶ in context</a></div>
+<select data-ref="P03"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P04 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P04.mp3"></audio>
+<div class="meta">0.43 s · in the video at 3.46s, 31.56s, 34.49s <a href="#" onclick="seek(3.46);return false">▶ in context</a></div>
+<select data-ref="P04"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P05 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P05.mp3"></audio>
+<div class="meta">0.44 s · in the video at 3.90s, 33.03s <a href="#" onclick="seek(3.9);return false">▶ in context</a></div>
+<select data-ref="P05"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P06 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P06.mp3"></audio>
+<div class="meta">0.36 s · in the video at 4.35s <a href="#" onclick="seek(4.35);return false">▶ in context</a></div>
+<select data-ref="P06"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P07 <span class="ty">click</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P07.mp3"></audio>
+<div class="meta">0.16 s · in the video at 5.04s, 7.82s <a href="#" onclick="seek(5.045);return false">▶ in context</a></div>
+<select data-ref="P07"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P08 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P08.mp3"></audio>
+<div class="meta">1.27 s · in the video at 6.04s <a href="#" onclick="seek(6.04);return false">▶ in context</a></div>
+<select data-ref="P08"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P09 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P09.mp3"></audio>
+<div class="meta">0.24 s · in the video at 7.32s, 24.14s <a href="#" onclick="seek(7.32);return false">▶ in context</a></div>
+<select data-ref="P09"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P10 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P10.mp3"></audio>
+<div class="meta">0.48 s · in the video at 8.61s <a href="#" onclick="seek(8.61);return false">▶ in context</a></div>
+<select data-ref="P10"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P11 <span class="ty">long</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P11.mp3"></audio>
+<div class="meta">0.68 s · in the video at 9.10s <a href="#" onclick="seek(9.1);return false">▶ in context</a></div>
+<select data-ref="P11"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P12 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P12.mp3"></audio>
+<div class="meta">0.31 s · in the video at 10.39s <a href="#" onclick="seek(10.395);return false">▶ in context</a></div>
+<select data-ref="P12"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P13 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P13.mp3"></audio>
+<div class="meta">0.49 s · in the video at 11.34s <a href="#" onclick="seek(11.335);return false">▶ in context</a></div>
+<select data-ref="P13"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P14 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P14.mp3"></audio>
+<div class="meta">0.28 s · in the video at 12.63s <a href="#" onclick="seek(12.63);return false">▶ in context</a></div>
+<select data-ref="P14"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P15 <span class="ty">click</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P15.mp3"></audio>
+<div class="meta">0.12 s · in the video at 12.93s <a href="#" onclick="seek(12.925);return false">▶ in context</a></div>
+<select data-ref="P15"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P16 <span class="ty">tick / short tone</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P16.mp3"></audio>
+<div class="meta">0.29 s · in the video at 13.76s <a href="#" onclick="seek(13.755);return false">▶ in context</a></div>
+<select data-ref="P16"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P17 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P17.mp3"></audio>
+<div class="meta">0.08 s · in the video at 14.49s <a href="#" onclick="seek(14.49);return false">▶ in context</a></div>
+<select data-ref="P17"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P18 <span class="ty">tick / short tone</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P18.mp3"></audio>
+<div class="meta">0.29 s · in the video at 15.46s <a href="#" onclick="seek(15.465);return false">▶ in context</a></div>
+<select data-ref="P18"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P19 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P19.mp3"></audio>
+<div class="meta">0.19 s · in the video at 17.90s <a href="#" onclick="seek(17.9);return false">▶ in context</a></div>
+<select data-ref="P19"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P20 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P20.mp3"></audio>
+<div class="meta">0.12 s · in the video at 18.20s <a href="#" onclick="seek(18.205);return false">▶ in context</a></div>
+<select data-ref="P20"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P21 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P21.mp3"></audio>
+<div class="meta">0.29 s · in the video at 20.12s, 27.92s <a href="#" onclick="seek(20.12);return false">▶ in context</a></div>
+<select data-ref="P21"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P22 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P22.mp3"></audio>
+<div class="meta">0.08 s · in the video at 22.36s, 30.14s <a href="#" onclick="seek(22.365);return false">▶ in context</a></div>
+<select data-ref="P22"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P23 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P23.mp3"></audio>
+<div class="meta">0.19 s · in the video at 22.68s <a href="#" onclick="seek(22.685);return false">▶ in context</a></div>
+<select data-ref="P23"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P24 <span class="ty">pop</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P24.mp3"></audio>
+<div class="meta">0.18 s · in the video at 25.71s <a href="#" onclick="seek(25.715);return false">▶ in context</a></div>
+<select data-ref="P24"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P25 <span class="ty">tick / short tone</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P25.mp3"></audio>
+<div class="meta">0.28 s · in the video at 25.91s <a href="#" onclick="seek(25.915);return false">▶ in context</a></div>
+<select data-ref="P25"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div><div class="take"><div class="tl">P26 <span class="ty">combo (2-3 hits)</span></div>
+<audio controls preload="none" src="review_v3_preview/ref_P26.mp3"></audio>
+<div class="meta">0.15 s · in the video at 34.94s <a href="#" onclick="seek(34.935);return false">▶ in context</a></div>
+<select data-ref="P26"><option value="">use for…</option><option>D1 click</option><option>D2 pop</option><option>other (say in note)</option></select></div></div>
+<input class="note" data-id="REF" placeholder="note (optional)">
+</section>
+
+<section><h2>E1 riser — from Downloads/Sound Effects</h2>
+<p>Used for: builds into the MG07 tree, 88.30 to 90.70 (2.4 s). Longer risers get trimmed so the peak lands at 90.70.</p>
+<div class="takes"><div class="take"><div class="tl">R01</div><div class="nm">Riser - Flashback Tonal Rise.wav</div>
+<audio controls preload="none" src="review_v3_preview/riser_R01.mp3"></audio>
+<div class="meta">2.14 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R01 (Riser - Flashback Tonal Rise.wav)"> pick</label></div><div class="take"><div class="tl">R02</div><div class="nm">Riser - Noise Riser Smooth.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R02.mp3"></audio>
+<div class="meta">2.32 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R02 (Riser - Noise Riser Smooth.mp3)"> pick</label></div><div class="take"><div class="tl">R03</div><div class="nm">Riser - Noise Swell Into Low Tail.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R03.mp3"></audio>
+<div class="meta">5.07 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R03 (Riser - Noise Swell Into Low Tail.mp3)"> pick</label></div><div class="take"><div class="tl">R04</div><div class="nm">Riser - Noise Upsweep High Energy.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R04.mp3"></audio>
+<div class="meta">2.00 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R04 (Riser - Noise Upsweep High Energy.mp3)"> pick</label></div><div class="take"><div class="tl">R05</div><div class="nm">Riser - Reverberant Impacts.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R05.mp3"></audio>
+<div class="meta">3.19 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R05 (Riser - Reverberant Impacts.mp3)"> pick</label></div><div class="take"><div class="tl">R06</div><div class="nm">Riser - Sharp Tonal Riser.wav</div>
+<audio controls preload="none" src="review_v3_preview/riser_R06.mp3"></audio>
+<div class="meta">2.31 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R06 (Riser - Sharp Tonal Riser.wav)"> pick</label></div><div class="take"><div class="tl">R07</div><div class="nm">Riser - Stutter Buildup Short.wav</div>
+<audio controls preload="none" src="review_v3_preview/riser_R07.mp3"></audio>
+<div class="meta">1.47 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R07 (Riser - Stutter Buildup Short.wav)"> pick</label></div><div class="take"><div class="tl">R08</div><div class="nm">Riser - Stutter Is Coming.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R08.mp3"></audio>
+<div class="meta">3.77 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R08 (Riser - Stutter Is Coming.mp3)"> pick</label></div><div class="take"><div class="tl">R09</div><div class="nm">Riser - Tonal Riser Short.wav</div>
+<audio controls preload="none" src="review_v3_preview/riser_R09.mp3"></audio>
+<div class="meta">1.50 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R09 (Riser - Tonal Riser Short.wav)"> pick</label></div><div class="take"><div class="tl">R10</div><div class="nm">Riser - Transition Fast Short Suspense.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R10.mp3"></audio>
+<div class="meta">4.38 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R10 (Riser - Transition Fast Short Suspense.mp3)"> pick</label></div><div class="take"><div class="tl">R11</div><div class="nm">Riser - Transition Pass By Fast.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R11.mp3"></audio>
+<div class="meta">3.28 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R11 (Riser - Transition Pass By Fast.mp3)"> pick</label></div><div class="take"><div class="tl">R12</div><div class="nm">Riser - Transition Whoosh Fast Short 02.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R12.mp3"></audio>
+<div class="meta">3.59 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R12 (Riser - Transition Whoosh Fast Short 02.mp3)"> pick</label></div><div class="take"><div class="tl">R13</div><div class="nm">Whoosh - Airy Swell Bright.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R13.mp3"></audio>
+<div class="meta">2.91 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R13 (Whoosh - Airy Swell Bright.mp3)"> pick</label></div><div class="take"><div class="tl">R14</div><div class="nm">Whoosh - Low Swell Soft.mp3</div>
+<audio controls preload="none" src="review_v3_preview/riser_R14.mp3"></audio>
+<div class="meta">3.24 s</div>
+<label class="pick"><input type="radio" name="pick_E1" value="R14 (Whoosh - Low Swell Soft.mp3)"> pick</label></div></div>
+<label class="pick"><input type="radio" name="pick_E1" value="REDO"> none of these</label>
+<input class="note" data-id="E1" placeholder="note for E1 (optional)">
+</section>
+
+<div id="bar"><button onclick="copyPicks()">Copy my picks</button><div id="out">no picks yet</div></div>
+<script>
+function seek(t){const a=document.getElementById('full');a.currentTime=Math.max(0,t-0.6);a.play();a.scrollIntoView({block:'center'});}
+function picks(){
+ const lines=[];
+ const d1=[],d2=[],oth=[];
+ document.querySelectorAll('select[data-ref]').forEach(s=>{if(s.value==='D1 click')d1.push(s.dataset.ref);else if(s.value==='D2 pop')d2.push(s.dataset.ref);else if(s.value)oth.push(s.dataset.ref);});
+ lines.push('D1: '+(d1.length?d1.join(', '):'keep F'));
+ lines.push('D2: '+(d2.length?d2.join(', '):'-'));
+ if(oth.length)lines.push('other: '+oth.join(', '));
+ const r=document.querySelector('input[name=pick_E1]:checked'); lines.push('E1: '+(r?r.value:'-'));
+ document.querySelectorAll('.note').forEach(n=>{if(n.value.trim())lines.push('note '+n.dataset.id+': '+n.value.trim())});
+ return lines.join('\n');}
+document.addEventListener('change',()=>{document.getElementById('out').textContent=picks()});
+document.addEventListener('input',()=>{document.getElementById('out').textContent=picks()});
+function copyPicks(){const t=picks();navigator.clipboard.writeText(t).catch(()=>{});document.getElementById('out').textContent=t+'\n(copied)';}
+document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
+</script></body></html>

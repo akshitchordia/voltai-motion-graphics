@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG03 v3 (11 Dec 2026, Akshit on v2: mask was ugly, the dark shadow before the gate was ugly; start green, pair the smooth morph with a little blur). v2 = src/mg03c.html, kept.
+     MG03 v2 "behind her, in 3D" (Akshit 11 Dec 2026): "do something behind her, and then later part it just moves to the side, right side of the video ... make it look a little more 3D".
+     Same story as v1 (src/mg03b.html, kept): one gate -> pull out to a block of gates -> gates morph into the chip's blocks -> chip lands on "design".
+     New: every shape lives on a real 3D plane (tilt, spin, perspective) and is extruded; it starts BEHIND her (her matte drawn on top), then glides right,
+     turns to an isometric view and comes in front. ?w=<s into window>  window = footage 0:36.8-0:41.6, frame i = round(w*23.976)+1.
+     Her words: scaling 37.64, formal 38.20, methods 38.96, for 39.42, silicon 39.90, design 40.22-40.58, next question 41.36. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv,#her,#sv2{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="10" flood-color="#000" flood-opacity=".35"/></filter></defs></svg>
+<canvas id="her" width="1920" height="1080"></canvas>
+<svg id="sv2" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh2" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="9" flood-color="#000" flood-opacity=".32"/></filter></defs></svg>
+<script>
+const q=new URLSearchParams(location.search),WT=q.has('w')?+q.get('w'):3.0,FI=Math.round(WT*23.976)+1,T=36.8+WT,pad=n=>String(n).padStart(3,'0');
+const bg=document.getElementById('bg');bg.src=q.get('bg')||'../mg03/anim/frames/f_'+pad(FI)+'.jpg';
+const mt=new Image();mt.src=q.get('mt')||'../mg03/anim/matte_d/f_'+pad(FI)+'.png';      // v3 matte: RGBA cut-out of her (clean colour + alpha), 1280x720
+const sv=document.getElementById('sv'),sv2=document.getElementById('sv2'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const W=[255,255,255],GF=[47,178,131];
+const cl=x=>Math.max(0,Math.min(1,x)),EX=x=>x>=1?1:1-Math.pow(2,-10*x),EI=x=>x<=0?0:Math.pow(2,10*x-10);
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),PULL=bez(.7,0,.2,1);
+const k=(t0,d,e=MORPH)=>e(cl((T-t0)/d));
+const mix=(a,b,m)=>a+(b-a)*m,mixc=(a,b,m)=>a.map((v,i)=>Math.round(v+(b[i]-v)*m));
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);par.appendChild(e);return e}
+
+// ---------- shape morphing in the chip plane (u,v): every outline = 72 points, top-left start, clockwise ----------
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shDot=(x,y,r)=>resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[x+r*Math.cos(a),y+r*Math.sin(a)]}));
+function shGate(x,y,s){const p=[[x-s,y-.8*s],[x,y-.8*s]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([x+.8*s*Math.cos(a),y+.8*s*Math.sin(a)])}p.push([x,y+.8*s],[x-s,y+.8*s]);return resample(p)}
+const shRect=(x0,y0,x1,y1)=>resample([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+const lerpSh=(A,B,m)=>A.map((p,i)=>[mix(p[0],B[i][0],m),mix(p[1],B[i][1],m)]);
+
+// ---------- the 3D camera: the chip plane has a pose (screen anchor, scale, tilt back, spin), seen with perspective ----------
+// behind her: almost facing us, centred behind her head, big.  out: glides right, tilts to an isometric view, smaller.
+const PA={x:790,y:395,s:1.7,tilt:16,spin:-6},PB={x:1490,y:440,s:1.12,tilt:54,spin:-34};
+const MV=(()=>{const f=t=>PULL(cl((t-38.9)/.6));return Math.abs(f(T+.02)-f(T-.02))/.04*.6*.25})();   // glide speed, for motion blur
+const PO=(()=>{const d=cl((T-37.0)/2.1),a={x:PA.x-12*d,y:PA.y,s:PA.s,tilt:PA.tilt+7*d,spin:PA.spin-4*d},m=PULL(cl((T-38.9)/.6)),o={m};for(const kk in PB)o[kk]=mix(a[kk],PB[kk],m);return o})();
+const FOC=1500,RAD=Math.PI/180,ct=Math.cos(PO.tilt*RAD),st=Math.sin(PO.tilt*RAD),cz=Math.cos(PO.spin*RAD),sz=Math.sin(PO.spin*RAD);
+function pr(u,v,h=0){u*=PO.s;v*=PO.s;h*=PO.s;const X=u*cz-v*sz,Y=u*sz+v*cz,Zh=-h,Y2=Y*ct+Zh*st,Z2=-Y*st+Zh*ct,kk=FOC/(FOC+Z2);return[PO.x+X*kk,PO.y+Y2*kk,Z2]}
+const dP=(P,h)=>'M'+P.map(p=>{const s=pr(p[0],p[1],h);return s[0].toFixed(1)+','+s[1].toFixed(1)}).join(' L')+' Z';
+const line=(par,a,b,h,o)=>{const A=pr(a[0],a[1],h),B=pr(b[0],b[1],h);el('line',Object.assign({x1:A[0].toFixed(1),y1:A[1].toFixed(1),x2:B[0].toFixed(1),y2:B[1].toFixed(1),'stroke-linecap':'round'},o),par)};
+// an extruded outline: dark body + side edges + bright top face (green fill when proven)
+const BLUR={};function blurId(sd){const q=Math.round(sd*2)/2;if(q<.5)return null;const id='bl'+String(q).replace('.','_');if(!BLUR[id]){const f=el('filter',{id,x:'-40%',y:'-40%',width:'180%',height:'180%'},sv.querySelector('defs'));el('feGaussianBlur',{stdDeviation:q},f);BLUR[id]=1}return id}
+function solid(par,P,h,col,green,op,lw,sd=0){
+ const bid=blurId(sd),g=el('g',Object.assign({opacity:op.toFixed(3)},bid?{filter:`url(#${bid})`}:{}),par);
+ if(h>.6){el('path',{d:dP(P,0),fill:'rgba(47,178,131,.16)',stroke:`rgba(${col},.45)`,'stroke-width':(lw*.8).toFixed(2),'stroke-linejoin':'round'},g);
+  const top=P.map(p=>pr(p[0],p[1],h));let iL=0,iR=0;top.forEach((s,i)=>{if(s[0]<top[iL][0])iL=i;if(s[0]>top[iR][0])iR=i});
+  [iL,iR,0,18,36,54].forEach(i=>{const A=pr(P[i][0],P[i][1],0),B=top[i];el('line',{x1:A[0].toFixed(1),y1:A[1].toFixed(1),x2:B[0].toFixed(1),y2:B[1].toFixed(1),stroke:`rgba(${col},.6)`,'stroke-width':(lw*.8).toFixed(2)},g)})}
+ el('path',{d:dP(P,h),fill:`rgba(47,178,131,${(.5*green).toFixed(3)})`,stroke:`rgb(${col})`,'stroke-width':lw.toFixed(2),'stroke-linejoin':'round'},g);return g}
+
+// ---------- layout (plane units, centre 0,0) ----------
+const DX=86,DY=72,GS=22,Zl=mix(5,1,k(38.10,.95,PULL));      // the pull-out: one gate at 5x, the block of 7 x 5 at 1x
+const gates=[];for(let b=0;b<5;b++)for(let a=0;a<7;a++)gates.push({a,b,wx:(a-3)*DX,wy:(b-2)*DY,hero:a==3&&b==2});
+const S=28,HT=[34,34,17,25,13,10,42];                           // block heights: cores, cores, memory, array, IO, interconnect, accelerators
+const FP=[[.5,.5,3,3,[2,2]],[3.8,.5,3,3,[2,2]],[.5,3.8,6.3,3.1,[6,1]],[7.1,.5,4.4,6.4,[2,4]],[.5,7.2,3,4.3,[1,2]],[3.8,7.2,3,4.3,[1,1]],[7.1,7.2,4.4,4.3,[3,3]]];
+const cells=[];FP.forEach(([u,v,w,h,[na,nb]],fi)=>{for(let a=0;a<na;a++)for(let b=0;b<nb;b++){const cu=u+a*w/na,cv=v+b*h/nb,cw=w/na,ch=h/nb,p=.12;cells.push({x0:(cu+p-6)*S,y0:(cv+p-6)*S,x1:(cu+cw-p-6)*S,y1:(cv+ch-p-6)*S,nu:(cu+cw/2)/12,nv:(cv+ch/2)/12,h:HT[fi]*(.8+.4*((a*7+b*3)%5)/4)})}});
+{const order=gates.slice().sort((g,h)=>Math.hypot(g.a-3,g.b-2)-Math.hypot(h.a-3,h.b-2)),used=new Set();
+ order.forEach(g=>{let best=-1,bd=1e9;cells.forEach((c,i)=>{if(used.has(i))return;const d=Math.hypot(c.nu-g.a/6,c.nv-g.b/4);if(d<bd){bd=d;best=i}});if(best>=0){used.add(best);g.cell=cells[best]}})}
+gates.forEach(g=>{if(g.hero){g.born=37.25;return}let tb=38.1;for(let t=38.1;t<=39.1;t+=.01){const z=mix(5,1,PULL(cl((t-38.1)/.95)));if(Math.hypot(g.wx,g.wy)*z*PA.s<640){tb=t;break}}g.born=tb-.08});
+
+// ---------- site-exact grid on the right (unchanged from v1) ----------
+const CX=1500,CY=470,GS1=1920/1440,PAD=76.8,GC=(1920-2*PAD)/22,R_P=220*GS1,PU=60*GS1,R_L=280*GS1,R_D=168*GS1,COLS=23,ROWS=Math.ceil(1080/GC)+5;
+const base=[],cur=[];for(let i=0;i<COLS;i++){base[i]=[];cur[i]=[];for(let j=0;j<ROWS;j++){base[i][j]={x:PAD+i*GC,y:-2*GC+j*GC};cur[i][j]={x:0,y:0}}}
+let u=-9999,v=-9999;
+function gridStep(t){const z=mix(5,1,PULL(cl((t-38.1)/.95))),gsc=1+(z-1)*.1;
+ const tx=CX+18*Math.sin(t*.9),ty=CY+12*Math.cos(t*.7);if(u<-1000){u=tx;v=ty}u+=(tx-u)*.08;v+=(ty-v)*.08;
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const B=base[i][j],bx=CX+(B.x-CX)*gsc,by=CY+(B.y-CY)*gsc,c=cur[i][j];if(!c.init){c.x=bx;c.y=by;c.init=1}
+  const dx=bx-u,dy=by-v,d=Math.hypot(dx,dy);if(d<R_P&&d>0){const h=Math.pow(1-d/R_P,3),a=Math.atan2(dy,dx);c.x=bx+Math.cos(a)*h*PU;c.y=by+Math.sin(a)*h*PU}else{c.x+=(bx-c.x)*.1;c.y+=(by-c.y)*.1}}}
+function gridPaint(G){const mask=(x,y)=>cl((x-1080)/260)*G;
+ const gr=ctx.createRadialGradient(u,v,0,u,v,R_L);gr.addColorStop(0,`rgba(255,255,255,${.05*G})`);gr.addColorStop(.5,`rgba(255,255,255,${.017*G})`);gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const seg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2,m=mask(x,y);if(m<=.005)return;const d=Math.hypot(x-u,y-v);let kk=0;if(d<R_L){const g=1-d/R_L;kk=.25*g*g}ctx.lineWidth=kk>.01?1.1:.9;ctx.strokeStyle=`rgba(255,255,255,${((.15+kk)*m).toFixed(3)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS-1;i++)seg(cur[i][j],cur[i+1][j]);for(let i=0;i<COLS;i++)for(let j=0;j<ROWS-1;j++)seg(cur[i][j],cur[i][j+1]);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const p=cur[i][j],d=Math.hypot(p.x-u,p.y-v);if(d>=R_D)continue;const f=1-d/R_D,g=f*f*.5*mask(p.x,p.y);if(g<=.02)continue;ctx.fillStyle=`rgba(255,255,255,${g})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+
+const WORDS=[['Scaling',37.64,0],['formal',38.20,0],['methods',38.96,0],['for',39.42,1],['silicon',39.90,1],['design.',40.22,1]];
+function words(OUTK){const x0=1180,ys=[800,858];let xs=[x0,x0];WORDS.forEach(([w,t0,l])=>{const kk=EX(cl((T-t0+.12)/.3));const e=el('text',{x:xs[l],y:ys[l]+(1-kk)*14+OUTK*10,'font-family':SANS,'font-size':46,'font-weight':300,fill:'#fff','letter-spacing':-.6,opacity:kk*(1-OUTK),filter:'url(#sh2)'},sv2);e.textContent=w;xs[l]+=e.getComputedTextLength()+12})}
+
+function go(){
+ const n=Math.round((T-36.8)*60);for(let s=0;s<=n;s++)gridStep(36.8+s/60);
+ const OUTK=EI(cl((T-41.05)/.2)),G=EX(cl((T-37.0)/.6))*(1-OUTK);
+ const BH=1-k(39.32,.18);                                           // how much she stands in front of the graphic (1 = fully behind her)
+ if(G>0){const c=pr(0,0,0),r=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],680);         // a soft shadow that travels with the graphic, so white lines read on the cream wall
+  const g=ctx.createLinearGradient(1920,0,980,0),M=(.75+.25*PO.m)*G;g.addColorStop(0,`rgba(0,0,0,${.4*M})`);g.addColorStop(.6,`rgba(0,0,0,${.2*M})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);gridPaint(G)}
+ const root=el('g',{filter:'url(#sh)',opacity:1-OUTK});
+ // the chip package: slab outline draws, pins grow, under everything
+ const side=6*S,oc=k(39.6,.5),TH=16;
+ const items=[];
+ if(oc>0)items.push({z:1e9,draw:()=>{const g=el('g',{},root),sq=shRect(-side,-side,side,side);
+  el('path',{d:dP(sq,-TH),fill:`rgba(6,22,16,${(.45*oc).toFixed(3)})`,stroke:'rgba(255,255,255,.45)','stroke-width':1.2,pathLength:1,'stroke-dasharray':`${oc.toFixed(3)} 1`},g);
+  el('path',{d:dP(sq,0),fill:'none',stroke:'#fff','stroke-width':2,pathLength:1,'stroke-dasharray':`${oc.toFixed(3)} 1`},g);
+  [[-side,-side],[side,-side],[side,side],[-side,side]].forEach(p=>{const A=pr(p[0],p[1],-TH),B=pr(p[0],p[1],-TH+TH*oc);el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'rgba(255,255,255,.7)','stroke-width':1.3},g)});
+  for(let i=0;i<12;i++){const pk=k(39.8+i*.018,.3),p=-side+(i+.5)*S,L=.5*S*pk,e=side+.15*S;if(pk<=0)continue;const o={stroke:'#fff','stroke-width':1.3};
+   line(g,[p,-e],[p,-e-L],-TH/2,o);line(g,[p,e],[p,e+L],-TH/2,o);line(g,[-e,p],[-e-L,p],-TH/2,o);line(g,[e,p],[e+L,p],-TH/2,o)}}});
+ gates.forEach(g=>{if(T<g.born)return;
+  const birth=k(g.born,.38),dd=Math.hypot(g.a-3,g.b-2),gx=g.wx*Zl,gy=g.wy*Zl,s=GS*Zl;
+  let P=lerpSh(shDot(gx,gy,3/PO.s),shGate(gx,gy,s),birth);
+  const mi=g.cell?k(39.25+dd*.05,.62):0;
+  if(g.cell&&mi>0)P=lerpSh(P,shRect(g.cell.x0,g.cell.y0,g.cell.x1,g.cell.y1),mi);
+  let gone=0;if(!g.cell&&T>39.25){gone=k(39.25,.4);P=lerpSh(P,shDot(gx,gy,.5),gone)}
+  const rise=g.cell?k(39.55+dd*.04,.6):0,h=mix(.45*s*birth,g.cell?g.cell.h*rise:0,mi)*(1-gone);
+  const green=1,col=mixc(GF,W,.3),lw=Math.max(1.2,mix(Math.min(3.6,s*PO.s*.045),1.3,mi));
+  const zc=pr(gx,gy,0)[2];
+  const sd=7*(1-birth)+2.2*Math.sin(Math.PI*mi)+MV*2.5;               // blur that clears as the shape lands
+  items.push({z:zc,draw:()=>{const gg=solid(root,P,h,col,green,1,lw,sd);
+   const wire=birth*(1-mi)*(1-gone);if(wire>.02){const L=.5*s*wire,o={stroke:`rgb(${col})`,'stroke-width':lw.toFixed(2)};
+    line(gg,[gx-s,gy-.4*s],[gx-s-L,gy-.4*s],h,o);line(gg,[gx-s,gy+.4*s],[gx-s-L,gy+.4*s],h,o);line(gg,[gx+.8*s,gy],[gx+.8*s+L,gy],h,o)}}})});
+ items.sort((a,b)=>b.z-a.z).forEach(it=>it.draw());
+ // dashed box: where we started; it rides with the first gate into its block
+ const db=k(38.9,.3);if(db>0){const hg=gates.find(g=>g.hero),s=GS*Zl,mh=k(39.25,.62),c=hg.cell,hh=mix(.45*s,c.h*k(39.55,.6),mh)+2;
+  const R=shRect(mix(-1.6*s,c.x0-6,mh),mix(-1.25*s,c.y0-6,mh),mix(1.4*s,c.x1+6,mh),mix(1.25*s,c.y1+6,mh));
+  el('path',{d:dP(R,hh),fill:'none',stroke:'#fff','stroke-width':1.3,'stroke-dasharray':'4 5',opacity:(db*.9).toFixed(3)},root)}
+ // her, on top of the graphic, while it is behind her
+ const hc=document.getElementById('her');hc.style.opacity=BH.toFixed(3);
+ if(BH>.001&&mt.naturalWidth){const c=hc.getContext('2d');c.drawImage(mt,0,0,1920,1080)}
+ words(OUTK);
+ document.title='done'}
+const ready=im=>new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r}});      // after frame 68 there is no matte (she is no longer in front): go on without it
+window.addEventListener('load',()=>{Promise.all([ready(bg),ready(mt),document.fonts.load("300 40px GeistL")]).finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}},30))});
+</script></body></html>

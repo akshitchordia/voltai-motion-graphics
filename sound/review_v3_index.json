@@ -1,0 +1,434 @@
+{
+ "ref": [
+  {
+   "id": "P01",
+   "type": "pop",
+   "t": 0.73,
+   "also": [],
+   "dur": 0.08,
+   "hits": 1,
+   "kinds": "other",
+   "centroid": 1605,
+   "peak_db": -30.6,
+   "file": "sounds/P01_pop_at0.73s.mp3",
+   "pdur": 0.08
+  },
+  {
+   "id": "P02",
+   "type": "pop",
+   "t": 0.9,
+   "also": [
+    5.215,
+    7.98
+   ],
+   "dur": 0.125,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 1605,
+   "peak_db": -30.6,
+   "file": "sounds/P02_pop_at0.90s.mp3",
+   "pdur": 0.124979
+  },
+  {
+   "id": "P03",
+   "type": "pop",
+   "t": 2.135,
+   "also": [
+    2.735,
+    17.035,
+    31.335
+   ],
+   "dur": 0.08,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 222,
+   "peak_db": -24.2,
+   "file": "sounds/P03_pop_at2.13s.mp3",
+   "pdur": 0.080021
+  },
+  {
+   "id": "P04",
+   "type": "combo",
+   "t": 3.46,
+   "also": [
+    31.56,
+    34.495
+   ],
+   "dur": 0.43,
+   "hits": 2,
+   "kinds": "click+pop",
+   "centroid": 5930,
+   "peak_db": -34.1,
+   "file": "sounds/P04_combo_at3.46s.mp3",
+   "pdur": 0.43
+  },
+  {
+   "id": "P05",
+   "type": "combo",
+   "t": 3.9,
+   "also": [
+    33.035
+   ],
+   "dur": 0.44,
+   "hits": 3,
+   "kinds": "other+click+other",
+   "centroid": 5302,
+   "peak_db": -34.8,
+   "file": "sounds/P05_combo_at3.90s.mp3",
+   "pdur": 0.44
+  },
+  {
+   "id": "P06",
+   "type": "combo",
+   "t": 4.35,
+   "also": [],
+   "dur": 0.355,
+   "hits": 3,
+   "kinds": "other+other+pop",
+   "centroid": 184,
+   "peak_db": -11.2,
+   "file": "sounds/P06_combo_at4.35s.mp3",
+   "pdur": 0.355021
+  },
+  {
+   "id": "P07",
+   "type": "click",
+   "t": 5.045,
+   "also": [
+    7.815
+   ],
+   "dur": 0.16,
+   "hits": 1,
+   "kinds": "other",
+   "centroid": 2475,
+   "peak_db": -33.5,
+   "file": "sounds/P07_click_at5.04s.mp3",
+   "pdur": 0.16
+  },
+  {
+   "id": "P08",
+   "type": "combo",
+   "t": 6.04,
+   "also": [],
+   "dur": 1.27,
+   "hits": 9,
+   "kinds": "other+pop+other+pop+other+other+other+other+long",
+   "centroid": 1025,
+   "peak_db": -16.2,
+   "file": "sounds/P08_combo_at6.04s.mp3",
+   "pdur": 1.27
+  },
+  {
+   "id": "P09",
+   "type": "combo",
+   "t": 7.32,
+   "also": [
+    24.145
+   ],
+   "dur": 0.245,
+   "hits": 3,
+   "kinds": "pop+pop+pop",
+   "centroid": 277,
+   "peak_db": -16.6,
+   "file": "sounds/P09_combo_at7.32s.mp3",
+   "pdur": 0.245
+  },
+  {
+   "id": "P10",
+   "type": "pop",
+   "t": 8.61,
+   "also": [],
+   "dur": 0.48,
+   "hits": 1,
+   "kinds": "long",
+   "centroid": 458,
+   "peak_db": -20.6,
+   "file": "sounds/P10_pop_at8.61s.mp3",
+   "pdur": 0.48
+  },
+  {
+   "id": "P11",
+   "type": "long",
+   "t": 9.1,
+   "also": [],
+   "dur": 0.675,
+   "hits": 1,
+   "kinds": "long",
+   "centroid": 602,
+   "peak_db": -20.0,
+   "file": "sounds/P11_long_at9.10s.mp3",
+   "pdur": 0.675
+  },
+  {
+   "id": "P12",
+   "type": "combo",
+   "t": 10.395,
+   "also": [],
+   "dur": 0.31,
+   "hits": 3,
+   "kinds": "other+other+pop",
+   "centroid": 461,
+   "peak_db": -17.2,
+   "file": "sounds/P12_combo_at10.39s.mp3",
+   "pdur": 0.31
+  },
+  {
+   "id": "P13",
+   "type": "combo",
+   "t": 11.335,
+   "also": [],
+   "dur": 0.49,
+   "hits": 3,
+   "kinds": "pop+other+pop",
+   "centroid": 373,
+   "peak_db": -17.8,
+   "file": "sounds/P13_combo_at11.34s.mp3",
+   "pdur": 0.49
+  },
+  {
+   "id": "P14",
+   "type": "pop",
+   "t": 12.63,
+   "also": [],
+   "dur": 0.285,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 372,
+   "peak_db": -30.9,
+   "file": "sounds/P14_pop_at12.63s.mp3",
+   "pdur": 0.285
+  },
+  {
+   "id": "P15",
+   "type": "click",
+   "t": 12.925,
+   "also": [],
+   "dur": 0.115,
+   "hits": 1,
+   "kinds": "click",
+   "centroid": 2513,
+   "peak_db": -35.3,
+   "file": "sounds/P15_click_at12.93s.mp3",
+   "pdur": 0.115
+  },
+  {
+   "id": "P16",
+   "type": "tick",
+   "t": 13.755,
+   "also": [],
+   "dur": 0.29,
+   "hits": 1,
+   "kinds": "other",
+   "centroid": 2905,
+   "peak_db": -32.7,
+   "file": "sounds/P16_tick_at13.76s.mp3",
+   "pdur": 0.29
+  },
+  {
+   "id": "P17",
+   "type": "pop",
+   "t": 14.49,
+   "also": [],
+   "dur": 0.08,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 1189,
+   "peak_db": -35.2,
+   "file": "sounds/P17_pop_at14.49s.mp3",
+   "pdur": 0.08
+  },
+  {
+   "id": "P18",
+   "type": "tick",
+   "t": 15.465,
+   "also": [],
+   "dur": 0.295,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 2421,
+   "peak_db": -30.3,
+   "file": "sounds/P18_tick_at15.46s.mp3",
+   "pdur": 0.295
+  },
+  {
+   "id": "P19",
+   "type": "pop",
+   "t": 17.9,
+   "also": [],
+   "dur": 0.185,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 1240,
+   "peak_db": -20.9,
+   "file": "sounds/P19_pop_at17.90s.mp3",
+   "pdur": 0.185021
+  },
+  {
+   "id": "P20",
+   "type": "pop",
+   "t": 18.205,
+   "also": [],
+   "dur": 0.12,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 937,
+   "peak_db": -27.8,
+   "file": "sounds/P20_pop_at18.20s.mp3",
+   "pdur": 0.120021
+  },
+  {
+   "id": "P21",
+   "type": "combo",
+   "t": 20.12,
+   "also": [
+    27.92
+   ],
+   "dur": 0.29,
+   "hits": 3,
+   "kinds": "other+pop+click",
+   "centroid": 1355,
+   "peak_db": -28.4,
+   "file": "sounds/P21_combo_at20.12s.mp3",
+   "pdur": 0.29
+  },
+  {
+   "id": "P22",
+   "type": "pop",
+   "t": 22.365,
+   "also": [
+    30.135
+   ],
+   "dur": 0.08,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 163,
+   "peak_db": -10.2,
+   "file": "sounds/P22_pop_at22.36s.mp3",
+   "pdur": 0.08
+  },
+  {
+   "id": "P23",
+   "type": "combo",
+   "t": 22.685,
+   "also": [],
+   "dur": 0.19,
+   "hits": 2,
+   "kinds": "pop+pop",
+   "centroid": 562,
+   "peak_db": -23.9,
+   "file": "sounds/P23_combo_at22.68s.mp3",
+   "pdur": 0.19
+  },
+  {
+   "id": "P24",
+   "type": "pop",
+   "t": 25.715,
+   "also": [],
+   "dur": 0.185,
+   "hits": 1,
+   "kinds": "other",
+   "centroid": 1079,
+   "peak_db": -32.7,
+   "file": "sounds/P24_pop_at25.71s.mp3",
+   "pdur": 0.185
+  },
+  {
+   "id": "P25",
+   "type": "tick",
+   "t": 25.915,
+   "also": [],
+   "dur": 0.285,
+   "hits": 1,
+   "kinds": "pop",
+   "centroid": 2063,
+   "peak_db": -34.7,
+   "file": "sounds/P25_tick_at25.91s.mp3",
+   "pdur": 0.285
+  },
+  {
+   "id": "P26",
+   "type": "combo",
+   "t": 34.935,
+   "also": [],
+   "dur": 0.155,
+   "hits": 2,
+   "kinds": "other+click",
+   "centroid": 6427,
+   "peak_db": -34.8,
+   "file": "sounds/P26_combo_at34.94s.mp3",
+   "pdur": 0.154979
+  }
+ ],
+ "risers": [
+  {
+   "id": "R01",
+   "name": "Riser - Flashback Tonal Rise.wav",
+   "dur": 2.144896
+  },
+  {
+   "id": "R02",
+   "name": "Riser - Noise Riser Smooth.mp3",
+   "dur": 2.324875
+  },
+  {
+   "id": "R03",
+   "name": "Riser - Noise Swell Into Low Tail.mp3",
+   "dur": 5.06775
+  },
+  {
+   "id": "R04",
+   "name": "Riser - Noise Upsweep High Energy.mp3",
+   "dur": 2.0
+  },
+  {
+   "id": "R05",
+   "name": "Riser - Reverberant Impacts.mp3",
+   "dur": 3.190396
+  },
+  {
+   "id": "R06",
+   "name": "Riser - Sharp Tonal Riser.wav",
+   "dur": 2.307688
+  },
+  {
+   "id": "R07",
+   "name": "Riser - Stutter Buildup Short.wav",
+   "dur": 1.466667
+  },
+  {
+   "id": "R08",
+   "name": "Riser - Stutter Is Coming.mp3",
+   "dur": 3.767583
+  },
+  {
+   "id": "R09",
+   "name": "Riser - Tonal Riser Short.wav",
+   "dur": 1.5
+  },
+  {
+   "id": "R10",
+   "name": "Riser - Transition Fast Short Suspense.mp3",
+   "dur": 4.375021
+  },
+  {
+   "id": "R11",
+   "name": "Riser - Transition Pass By Fast.mp3",
+   "dur": 3.281271
+  },
+  {
+   "id": "R12",
+   "name": "Riser - Transition Whoosh Fast Short 02.mp3",
+   "dur": 3.593771
+  },
+  {
+   "id": "R13",
+   "name": "Whoosh - Airy Swell Bright.mp3",
+   "dur": 2.907938
+  },
+  {
+   "id": "R14",
+   "name": "Whoosh - Low Swell Soft.mp3",
+   "dur": 3.236333
+  }
+ ]
+}

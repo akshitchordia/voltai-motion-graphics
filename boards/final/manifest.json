@@ -1,0 +1,193 @@
+{
+ "_about": "Full-video assembly on the NEW base (base_proxy/final_proxy_1080p.mp4, 23.976). Each clip is a full-frame 1920x1080 composite; 'start' = new-base seconds of its first frame. Clips are laid over the proxy in this order (later wins where they overlap); proxy audio only. status: ready | pending | decision. Built 11 Dec 2026 by the transitions session.",
+ "base": "C:/VOLTAI/base_proxy/final_proxy_1080p.mp4",
+ "clips": [
+  {
+   "id": "MG01 T v3 tracked tag",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg0109/MG01_T_tracked_tag_v5.mp4",
+   "start": 2.211,
+   "owner": "transitions",
+   "status": "built per Akshit notes",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; "
+  },
+  {
+   "id": "TX hook 0:11 superintelligence",
+   "file": "C:/VOLTAI/boards/final/tx3/h011.mp4",
+   "start": 11.0,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; "
+  },
+  {
+   "id": "MG03",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg03/MG03_newbase_v1.mp4",
+   "start": 19.407,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG04",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg04/MG04_iceberg_zoom_v3_newbase.mp4",
+   "start": 29.6075,
+   "owner": "main session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG05",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg05/MG05_newbase_v1.mp4",
+   "start": 45.007,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "TX 0:57 Formal methods",
+   "file": "C:/VOLTAI/boards/final/tx3/x057.mp4",
+   "start": 60.4,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; 2026-12-11 re-timed to \"formal methods\" 60.57 (hand on sofa); t0 60.55"
+  },
+  {
+   "id": "MG06",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg06/MG06_newbase_v1.mp4",
+   "start": 59.207,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG07 B v3 (tree on the right, no white; final per Akshit)",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg07/MG07_B_gridcutaway_v3.mp4",
+   "start": 87.004,
+   "owner": "MG12 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG08",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg08/MG08_newbase_v1.mp4",
+   "start": 98.507,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG09 A v1",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg0109/MG09_A_v1.mp4",
+   "start": 108.412,
+   "owner": "transitions",
+   "status": "LOCKED (A)"
+  },
+  {
+   "id": "MG10",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg10/MG10_A_depthaxis_v1.mp4",
+   "start": 113.807,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG11 (wins over MG10 from 135.207)",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg11/MG11_C_rtl_lean_v1.mp4",
+   "start": 135.207,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG12a",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg12/MG12a_C_floor3d_v1.mp4",
+   "start": 159.618,
+   "owner": "MG12 session",
+   "status": "LOCKED (masking question open)"
+  },
+  {
+   "id": "MG12b C v2",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg12/MG12b_C_v2_behind_v1.mp4",
+   "start": 170.587,
+   "owner": "MG12 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG13 = C1 window + trace (BiRefNet cut-outs)",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg13v2/MG13_v2_fullframe.mp4",
+   "start": 185.9,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; "
+  },
+  {
+   "id": "MG14",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg14/MG14_D_kinetic_v1.mp4",
+   "start": 201.2,
+   "owner": "MG03 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG15 B v2 (use this, not MG15_B_v1)",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg15/MG15_B_v2_final.mp4",
+   "start": 207.4,
+   "owner": "MG12 session",
+   "status": "LOCKED direction, v2 sent to Akshit"
+  },
+  {
+   "id": "MG16 B v2",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg16/MG16_B_v2.mp4",
+   "start": 214.9,
+   "owner": "MG12 session",
+   "status": "LOCKED direction, with Akshit for review"
+  },
+  {
+   "id": "MG17 v1",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg17/MG17_v1.mp4",
+   "start": 219.6,
+   "owner": "MG12 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "MG18 v1",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mg18/MG18_v1.mp4",
+   "start": 231.69,
+   "owner": "MG12 session",
+   "status": "LOCKED"
+  },
+  {
+   "id": "TX hook 4:17 AI-generated silicon",
+   "file": "C:/VOLTAI/boards/final/tx3/h417.mp4",
+   "start": 255.1,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; 2026-12-11 re-timed: tiles on \"AI\" 255.29, card holds to end of \"silicon.\" 257.03"
+  },
+  {
+   "id": "MG19-MG22 end v1",
+   "file": "C:/VOLTAI/boards/storyboard_v1/mgend/MG19_22_end_v4.mp4",
+   "start": 259.512,
+   "owner": "transitions",
+   "status": "from storyboard v1, built per Akshit",
+   "note": "2026-12-12 Akshit: no white backgrounds; bits reveal; "
+  }
+ ],
+ "not_built": [],
+ "removed": [
+  {
+   "id": "TX hook 0:39 AI progress",
+   "file": "C:/VOLTAI/boards/final/tx/h039.mp4",
+   "start": 38.7,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "removed": "2026-12-11 Akshit: AI progress / Three ways / In production not needed"
+  },
+  {
+   "id": "TX 1:46 Three ways",
+   "file": "C:/VOLTAI/boards/final/tx/x106.mp4",
+   "start": 106.0,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "removed": "2026-12-11 Akshit: AI progress / Three ways / In production not needed"
+  },
+  {
+   "id": "TX 3:01 In production",
+   "file": "C:/VOLTAI/boards/final/tx/x181.mp4",
+   "start": 181.35,
+   "owner": "transitions",
+   "status": "LOCKED",
+   "removed": "2026-12-11 Akshit: AI progress / Three ways / In production not needed"
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltai motion graphics breakdown</title>
+<meta name="claude:search" content="A reference breakdown board for a launch video's motion graphics. It collects the brand kit read from a company website's light theme, a frame-by-frame catalogue of every motion in a reference launch film, the client's script notes and a pitch deck, with stills side by side. A live interactive grid background sits at the top. Also known as a motion design system intake, style frames board or reference deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineer's reference board, calm and exact, written for an editor about to build.
+   IDEA: behaves like Voltai's own light-theme site: white sheet, hairline rules, crop marks, section ids.
+   PICTURE: their cursor-warped grid, running live at the top using the site's own numbers.
+   COLOUR and TYPE: white, ink #0c0c0c, figure green/red/blue only as meaning. Hanken Grotesk light stands in for Modern Era; Space Mono for labels.
+   LAYOUT: one column to 1240px, stills in grids of three, tables that stack on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--sub:light-dark(#f9f9f9,#0c0c0c);--ink:light-dark(#0c0c0c,#ebebeb);--mut:light-dark(#444,#cacaca);--fnt:light-dark(#767676,#9f9f9f);--rule:light-dark(#0f172038,#ffffff2e);--card:light-dark(#f8f8f8,#282828);--g:light-dark(#0a7a53,#41e3ab);--r:light-dark(#b9472f,#d7644d);--b:light-dark(#2f6bb0,#4c89cc);--pk:#ea7aa3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;letter-spacing:-.01em}
+p{margin:.6em 0;max-width:70ch}b,strong{font-weight:500}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);border-inline:1px solid var(--rule)}
+.band{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--rule);position:relative}
+.id{font:400 12px/1.6 "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--fnt);margin-bottom:14px}
+.mono{font-family:"Space Mono",monospace;font-size:13px}
+.lead{font-size:20px;color:var(--mut)}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+.tag{display:inline-block;font:400 11px/1 "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border:1px solid currentColor}
+.L{color:var(--g)}.P{color:var(--b)}.O{color:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}th{font:400 11px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fnt)}
+img{display:block;width:100%;height:auto;background:var(--sub)}
+figure{margin:0}figcaption{font-size:13px;color:var(--fnt);margin-top:6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.g3,.g2{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:400 11px "Space Mono",monospace;color:var(--fnt);text-transform:uppercase}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;gap:22px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap}
+.nav a{font:400 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-decoration:none;flex:none}
+.nav a:hover{color:var(--g)}.nav .w{font-weight:700;letter-spacing:.3em;margin-right:auto;flex:none}
+</style>
+<nav class="nav"><div class="wrap"><span class="mono w">VOLTAI</span><a href="#brief">Brief</a><a href="#brand">Brand</a><a href="#grid">Grid</a><a href="#reference">Reference</a><a href="#script">Script</a><a href="#deck">Deck</a><a href="#rules">Rules</a><a href="#open">Open</a></div></nav>
+
+<style>
+.hero{position:relative;height:min(78vh,640px);min-height:420px;border-bottom:1px solid var(--rule)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;padding:0 16px}
+.hero h1{font-size:clamp(34px,5.4vw,64px);letter-spacing:-.03em}
+.hero p{color:var(--mut);margin-inline:auto;font-size:19px}
+.cm{position:absolute;width:14px;height:14px;border:0 solid var(--ink)}
+.cm.a{top:18px;left:18px;border-top-width:1px;border-left-width:1px}.cm.b{top:18px;right:18px;border-top-width:1px;border-right-width:1px}.cm.c{bottom:18px;left:18px;border-bottom-width:1px;border-left-width:1px}.cm.d{bottom:18px;right:18px;border-bottom-width:1px;border-right-width:1px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:18px}
+</style>
+<header class="hero" id="top">
+  <canvas id="grid" aria-hidden="true"></canvas>
+  <span class="cm a"></span><span class="cm b"></span><span class="cm c"></span><span class="cm d"></span>
+  <div class="in">
+    <div class="id">Voltai launch video · motion graphics · breakdown v1 · 11 Dec 2026</div>
+    <h1>Everything we know before we design a single frame</h1>
+    <p>Five sources taken apart: the brief, the light-theme website, the reference film, the script doc and the Marvell deck. Move your cursor over this grid. It runs on Voltai's own numbers.</p>
+    <div class="meta mono"><span class="L">● LOCKED</span><span class="P">● PROPOSED</span><span class="O">● OPEN</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="band" id="brief">
+  <div class="id">01 // The brief</div>
+  <h2>A one-take interview, kept intact, with graphics only at her sides</h2>
+  <p class="lead">From the WhatsApp brief. This overrides anything the reference film does.</p>
+  <style>.brief{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:22px}@media(max-width:760px){.brief{grid-template-columns:minmax(0,1fr)}}</style>
+  <div class="brief">
+    <figure><img src="img/brief/u2.jpg" alt="WhatsApp brief text"><figcaption>The brief as sent</figcaption></figure>
+    <table class="stack"><thead><tr><th>What they said</th><th>Rule it becomes</th></tr></thead><tbody>
+      <tr><td>Shot like 73 Questions, handheld, one take</td><td><span class="tag L">Locked</span> Never cut away from her. No full-screen B-roll, no full-screen graphic.</td></tr>
+      <tr><td>Graphics only to her left and right</td><td><span class="tag L">Locked</span> Graphics live in the free third of frame. Her face and body stay clear.</td></tr>
+      <tr><td>Diagrams with small animations, very minimal lines, at the times said</td><td><span class="tag L">Locked</span> Hairline diagrams that land on the spoken word.</td></tr>
+      <tr><td>Styled like the Jev video, but more minimal</td><td><span class="tag L">Locked</span> Borrow its moves and timing. Drop its pink worlds, dark scenes and density.</td></tr>
+      <tr><td>Tracked text like the Omi video, up for debate</td><td><span class="tag O">Open</span> Need the Omi link. Tracked callouts tested as a direction.</td></tr>
+      <tr><td>Grade it, fix levels, mix two Rode tracks</td><td><span class="tag P">Proposed</span> Logged for finishing. Not a motion task.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="band" id="brand">
+  <div class="id">02 // Brand kit from voltai.com, light theme</div>
+  <h2>White sheet, black hairlines, three meaning colours</h2>
+  <p class="lead">Read from the live site with the light theme on: its stylesheet tokens, computed styles and drawing code. The site already follows the brief's minimal-line instinct.</p>
+  <div class="g3" style="margin-top:22px">
+    <figure><img src="img/site/hero.jpg" alt=""><figcaption>Hero. Display type, snowfield image, falling motes</figcaption></figure>
+    <figure><img src="img/site/mission.jpg" alt=""><figcaption>01 Mission. The warped grid sits behind the statement</figcaption></figure>
+    <figure><img src="img/site/problem.jpg" alt=""><figcaption>02 Problem. Isometric PCB in 0.45px lines</figcaption></figure>
+    <figure><img src="img/site/challenge.jpg" alt=""><figcaption>03 Challenge. Flat schematic of a server, crop corners</figcaption></figure>
+    <figure><img src="img/site/solution.jpg" alt=""><figcaption>04 Solution. Robot hand, glowing motes</figcaption></figure>
+    <figure><img src="img/site/team.jpg" alt=""><figcaption>05 Team. Logo wall on the same warping grid</figcaption></figure>
+    <figure><img src="img/site/careers.jpg" alt=""><figcaption>Careers. ASCII-rendered chip, mono everywhere</figcaption></figure>
+    <figure><img src="img/site/blog_zoom.jpg" alt=""><figcaption>Blog figure. Isometric chip on an iso floor, green accent</figcaption></figure>
+    <figure><img src="img/site/blog_fig2.jpg" alt=""><figcaption>Blog figures. Parts lift and bob, glow rings pulse</figcaption></figure>
+  </div>
+
+  <style>.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:28px 0}.sw div{border:1px solid var(--rule);padding:10px;font-size:13px}.sw i{display:block;height:54px;margin:-10px -10px 10px;border-bottom:1px solid var(--rule)}</style>
+  <h3 style="margin-top:36px">Colour</h3>
+  <div class="sw" id="sw"></div>
+  <p>The site's accent token in light mode is red <span class="mono">#971c1c</span>, but the figures on the site, the blog and the Marvell deck all use the figure set. <b>Green means proven or Voltai. Red means the bug. Blue means simulation or an idea.</b> The script doc's own depth image already uses exactly that code, so that's what we should follow.</p>
+
+  <h3 style="margin-top:36px">Type</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Font</th><th>Weight</th><th>Size at 1440 / line / tracking</th><th>Case</th></tr></thead><tbody id="type"></tbody></table></div>
+  <p style="font-size:14px;color:var(--fnt)">Modern Era (Displaay) and ABC Oracle (Dinamo) are paid fonts. Space Mono is free. Hanken Grotesk stands in on this page only.</p>
+
+  <h3 style="margin-top:36px">Motion and finish tokens</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Token</th><th>Value on site</th><th>At 25 fps</th><th>Use in video</th></tr></thead><tbody id="motion"></tbody></table></div>
+</section>
+
+<section class="band" id="grid">
+  <div class="id">03 // The grid background</div>
+  <h2>A hairline grid that bulges away from the cursor and springs back</h2>
+  <p class="lead">Taken from the site's own canvas code (<span class="mono">mission__grid-canvas</span>, also used on Team). The live grid at the top of this page is a straight port. Here it is as a spec we can build in After Effects or code.</p>
+  <div class="g2" style="margin-top:22px;align-items:start">
+    <figure><img src="img/site/grid_warp.jpg" alt="Four crops of the grid warping around the cursor"><figcaption>From your screen recording: vertices pushed outward, dots on nearby vertices, soft grey glow</figcaption></figure>
+    <table><tbody id="gridspec"></tbody></table>
+  </div>
+  <p><b>When the cursor is away</b>, a virtual cursor wanders on its own: it steps 0.4 px a frame, its heading wobbles by up to 0.075 rad, and it turns back 80 px from the edges. When the cursor is present it blends in over about 25 frames, and it hands back to the wanderer over about 50. That wander is our "always alive" layer. In video the grid never needs a real cursor. We drive the bulge point along a path, for example following the line a diagram is drawing.</p>
+</section>
+
+<section class="band" id="reference">
+  <div class="id">04 // Reference film, every motion</div>
+  <h2>27 distinct moves in 2 min 56 s, catalogued M01 to M27</h2>
+  <p class="lead">TypeSafe's Jev launch (Diogo Almeida). 1920×1080, 24 fps, 94 detected cuts or scene changes. Each card shows start, middle and end. The verdict says what crosses into Voltai.</p>
+  <style>
+  .traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:22px 0 34px}.traits div{border:1px solid var(--rule);padding:14px;font-size:15px}
+  .mc{border-top:1px solid var(--rule);padding:22px 0}.mh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}
+  .mh .n{font:700 13px "Space Mono",monospace}.mh .t{font:400 12px "Space Mono",monospace;color:var(--fnt)}.mh h3{font-size:20px}
+  .mc .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:10px;font-size:15px}@media(max-width:760px){.mc .two{grid-template-columns:minmax(0,1fr)}}
+  .liked{color:var(--r);font:400 11px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+  .flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.flt button{font:400 12px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.06em;background:none;color:var(--ink);border:1px solid var(--rule);padding:10px 12px;min-height:44px;cursor:pointer}.flt button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+  </style>
+  <div class="traits" id="traits"></div>
+  <div class="flt" role="group" aria-label="Filter moves"><button data-f="all" aria-pressed="true">All 27</button><button data-f="take">Take</button><button data-f="adapt">Adapt</button><button data-f="drop">Drop</button><button data-f="liked">Client liked</button></div>
+  <div id="moves"></div>
+</section>
+
+<section class="band" id="script">
+  <div class="id">05 // Script doc, "teleprompter with ink"</div>
+  <h2>24 beats. 12 carry an open graphic note, and five come with a drawing</h2>
+  <p class="lead">Every line, with the open comments quoted word for word and who wrote them. Lines marked resolved are kept for context. The drawings the doc attaches are below the table.</p>
+  <div class="scroll" style="margin-top:22px"><table class="stack"><thead><tr><th>#</th><th>Line</th><th>Client notes (verbatim)</th><th>Proposed graphic</th></tr></thead><tbody id="beats"></tbody></table></div>
+  <h3 style="margin-top:40px">Drawings attached to the doc</h3>
+  <div class="g3" style="margin-top:14px" id="docimgs"></div>
+</section>
+
+<section class="band" id="deck">
+  <div class="id">06 // "Formal for shift left", sent to Marvell, 18 Nov</div>
+  <h2>A source of facts and diagram logic, not a look to copy</h2>
+  <p class="lead">13 slides of dense, careful explainer graphics. Its palette (warm off-white, green, red) and line weight match the website. Too much text and too many labels for a launch film, but every figure is sourced, and four diagrams map onto script beats.</p>
+  <div class="g3" style="margin-top:22px" id="pdf"></div>
+  <div class="scroll" style="margin-top:26px"><table class="stack"><thead><tr><th>Slide</th><th>What we take</th><th>For beat</th></tr></thead><tbody id="pdftake"></tbody></table></div>
+</section>
+
+<section class="band" id="rules">
+  <div class="id">07 // First rules, all proposed</div>
+  <h2>What the three sources agree on</h2>
+  <p class="lead">Drafted from the breakdowns. Nothing here is locked until you sign it off.</p>
+  <ol id="rl" style="padding-left:1.2em"></ol>
+  <h3 style="margin-top:30px">Never list, to start</h3>
+  <ul id="nl" style="padding-left:1.2em;color:var(--mut)"></ul>
+</section>
+
+<section class="band" id="open">
+  <div class="id">08 // Open questions</div>
+  <h2>Eleven things only you or Voltai can answer</h2>
+  <ol id="oq" style="padding-left:1.2em"></ol>
+</section>
+
+<footer class="band" style="font-size:13px;color:var(--fnt)"><p>Sources: voltai.com (light theme, read 11 Dec 2026), the reference film in C:\VOLTAI, the Google Doc "teleprompter with ink" with comments as of 10 Dec, the WhatsApp brief, and the PDF "Formal for shift left · Voltai sent to Marvell Nov 18". Website stills are low-resolution captures from the browser pane.</p></footer>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* colour */
+const sw=[["#FFFFFF","bg-primary","Canvas, panels"],["#F9F9F9","bg-subtle (titanium-50)","Panel fill, floors"],["#0C0C0C","text-primary (graphite-950)","Ink, lines, headlines"],["#444444","text-secondary","Body text"],["#767676","text-faint","Inactive, scramble chars"],["#0F172038","rule (22% ink)","Section rules, crosses"],["#0A7A53","figure-thread","Proof, Voltai, bitlevel"],["#B9472F","figure-signal","The bug, the X"],["#2F6BB0","figure-idea","Simulation, sampled paths"],["#2DA44E","figure-live","Live dot pulse"],["#971C1C","accent-primary","Site accent, used sparingly"],["#BACAD9","quantum-mist-500","Hero ice blue, atmosphere"]];
+$('#sw').innerHTML=sw.map(([h,n,u])=>`<div><i style="background:${h}"></i><b class="mono">${h}</b><br>${esc(n)}<br><span style="color:var(--fnt)">${esc(u)}</span></div>`).join('');
+
+$('#type').innerHTML=[["Display","ABC Oracle","300","64 / 76 / -0.64px","Sentence"],["Headings, statements","Modern Era","300","40 / 54 / -1.41px","Sentence"],["Body","Modern Era","300","20 / 36 / +0.21px","Sentence"],["Section id, labels","Space Mono","400","12 / 20 / +0.96px","CAPS, \"01 // MISSION\""],["Footer links","Space Mono","400","14 / 22 / +1.6px","CAPS"],["Buttons","Modern Era","500","12 / +1.44px","CAPS, pill"]].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+$('#motion').innerHTML=[["ease-out-expo","cubic-bezier(.16,1,.3,1)","","Every entrance and camera settle"],["ease-standard","cubic-bezier(.4,0,.2,1)","","Small UI moves"],["duration fast / normal","0.15 s / 0.3 s","4 / 8 frames","Highlights, colour swaps"],["duration slow / reveal","0.6 s / 0.8 s","15 / 20 frames","Panel and diagram entrances"],["Reveal","fade + rise 24px, 0.8 s expo","20 frames","Text lines"],["Decrypt text","chars scramble every 40 ms, resolve in order, at most 1.2 s, scrambled chars grey at 40%","up to 30 frames","Our native text-in, replacing the reference's typewriter"],["Drawing parts lift","0.85 s, cubic-bezier(.3,1.35,.5,1) (slight overshoot)","21 frames","Iso parts settling. Overshoot is optional"],["Drawing bob","2.5 px up and down, 2.8 s loop","70 frames","Always-alive idle"],["Glow ring","scale 0.8 to 1.65, fade, 2.6 s loop","65 frames","Marking the bug or the proven point"],["Line weight","0.45 to 1.25 px on screen, accents 2.5 to 3 px","","Hairlines. Thicker only for the subject"],["Framing","17px divider crosses on rules, 14px crop-mark corners","","Shared with the reference film"],["Radius","0 everywhere, pills only on buttons","","Square boxes"]].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+$('#gridspec').innerHTML=[["Columns","22 across the content width (9 on mobile)"],["Cell at 1920","≈ 81 px (1440 site: 61 px)"],["Base line","0.5 px, ink at 18% (11% mobile)"],["Glow","radial, r 280, ink 6% → 2% → 0"],["Lit segments","within 280, 0.8 px, extra ink up to 20%, falls off squared"],["Vertex dots","r 1.5 px within 168, ink up to 50%"],["Bulge","within 220, push away from point by (1 − d/220)³ × 60 px"],["Spring back","10% of the gap per frame"],["Point follow","lerp 8% per frame"],["Scale for 1920 video","×1.33: radii 373 / 293 / 224, push 80 px"],["Colour","black on light. White at the same alphas on dark"]].map(([a,b])=>`<tr><th style="width:38%">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('');
+
+/* reference */
+$('#traits').innerHTML=[["Two worlds","Talking-head footage and a white grid canvas. Graphics move between them with the grid-tile wipe."],["Hairline boxes, crop corners","1px boxes with corner ticks frame words, tags and charts. The same device Voltai's site uses."],["On the word","Words appear one at a time, as spoken. Icons and logos pop on their noun."],["One accent","Pink #EA7AA3 marks the active thing or the typing cursor. Everything else is black, white or grey."],["Fast, no bounce","Expo ease-outs, 6 to 12 frame entrances, hard cuts out. Nothing overshoots on serious content."],["Canvas camera","The camera travels across one continuous canvas. It doesn't cut between diagrams."]].map(([a,b])=>`<div><b>${esc(a)}.</b> ${esc(b)}</div>`).join('');
+
+const M=[
+["m01","Name tag that builds itself","1.0–7.0 s","A tiny box springs open wide. Logo, NAME in mono caps and a close ×. The second row typewrites with a pink block cursor. Extra rows grow down as a tree (CO-CREATED ↳ ChatGPT ↳ RLHF). A thin diagonal leader points at him. White 1px lines, corner ticks.","take","Her name tag, on the side away from her face. Voltai mono labels, green cursor or decrypt text in place of pink. Tree rows for her credentials.",1],
+["m02","Grid-tile wipe","7.1–7.9 s and 22.0–22.8 s","Frame breaks into the canvas grid's squares. Cells flip to white at random over about 18 frames, some showing offset footage. One element (RLHF, AGI?) survives and becomes the next scene's node.","adapt","Never full frame (brief). Use it inside the side panel only: the panel arrives or changes by tiles flipping on Voltai's grid.",1],
+["m03","Camera travel on the canvas","8.3–11.7 s","Continuous pan right to left with a slow push across an endless white grid. Elbow line with a rounded corner feeds a pink tag. Logos pop in one by one on each name.","adapt","Inside the panel: a slow drift across the grid so diagrams connect instead of cutting. Our version of the 3D camera move they liked.",1],
+["m04","Word-by-word caption in crop marks","8–11 s, 23–26 s","Sentence builds a word per spoken word, inside corner brackets. Icons replace or join words (💡 in post-training, a money bag in trillion-dollar).","adapt","Only for key phrases, not full captions. Inline icon glyphs drawn in Voltai's line style.",0],
+["m05","Process diagram on white","12.3–15.5 s","Mono label INSTRUCTION types with a pink last char. Chevrons stack down (1, 2, 3). Human pill → dotted spinner → black Response pill. Caption Instruction Following lands under it.","take","The model for In → Engine → Out (Spec and RTL → bitlevel → proof or exact inputs). Minimal, hairline, on the word.",1],
+["m06","Rebuilt UI","16.3–17.6 s","A ChatGPT chat rebuilt flat in vector, bubbles appear, label Chat plus icon draws.","adapt","Only if we show bitlevel's real UI. It must be rebuilt natively, not a screenshot.",0],
+["m07","Kinetic headline over footage","18.6–21.5 s","Big white lines build word by word, bottom left. The newest word shows pink, then turns white. A small boxed tag (AGI?) joins the end.","adapt","Keep it small and to her side. The newest word in green.",0],
+["m08","Node, dot and line","22.2–25.9 s","Tag carries over the tile wipe, an elbow line drops to a dot, and the sentence grows from the dot. Camera drifts on to an inverted black chip (But).","take","Our connector grammar: box, elbow line, dot, text. Matches the deck's diagrams.",1],
+["m09","Pink halftone world, stacked cards","26.2–31.9 s","Hard cut to pink with dark stipple spheres. Window cards pop in offset stacks (Why Not?), then three cards fan out with a tilt.","drop","Full-screen, off-palette and too loud for the brief. The stacked-card idea could return as paper cards for the team beat.",0],
+["m10","Picker-wheel list","32.2–36.5 s","Black screen. Words on a curved drum roll upward. Active item white, others grey. White dot on an arc.","drop","Full-screen and dark. The active-white, inactive-grey idea carries into M14.",0],
+["m11","Tracked callouts on the body","37.3–39.5 s","Bordered label boxes pinned to positions on him, joined by a leader line. Text types inside. A headline word pushes off.","adapt","This is the Omi-style tracked text they're debating. Test it as a direction, kept away from her face.",0],
+["m12","Lower-left headline on wide shot","40–49 s","Two lines of white type at the bottom left of a wide shot. The key word pink while typing.","adapt","Same as M07, in her free third.",0],
+["m13","Particles condense into type","50.8–52.5 s","Particle cloud tightens to a ring, becomes the O, letters assemble System One, and the subtitle types.","adapt","Candidate for bitlevel full on emphasis, in the panel. Particles are like the site's motes.",0],
+["m14","Highlighted vertical list","52.7–56.6 s","New [icon] then a list: Architecture, Sampler, Training algorithm. The list scrolls. Active line black, the rest grey, and the icon swaps.","take","Three ways formal breaks (Depth, Datapaths, Liveness), and the customer list (CPUs, GPUs …).",0],
+["m15","Node graph on a dark floor","57–60 s","Centre word with boxed satellites on elbow lines. Perspective grid floor.","adapt","Light version, for the team beat (IC3, Murphi, symbolic model checking).",0],
+["m16","Split terminal race","62–74 s","Two dark terminals on pink. Commands type. One finishes at once, the other streams slowly.","drop","No product race in our script.",0],
+["m17","Token grid fill and counter","75–80 s","A 36-cell dot matrix fills cell by cell with 20/36 COMPLETE, bulged like a lens. Later a pink matrix sits in radial spokes.","adapt","Simulation coverage: cells lit one by one, and the bug cell never lights.",0],
+["m18","Dot matrix beside the face","91–94 s","White dot-matrix blob next to him, leader line to a label box. Sequential flips to Parallel.","take","Exactly the brief's layout: small graphic plus label at her side.",0],
+["m19","Isometric 3D bar field","94.5–98.5 s","Flat iso heat grid rises into grey 3D bars. A see-through threshold plane, camera push and turn, label with a leader dot.","adapt","Voltai's own iso drawing language. Good for the state explosion or depth.",1],
+["m20","Footage inset beside a chart","100–102.6 s","Host in a picture inset, a bar chart beside him, the winning row boxed in white.","drop","Breaks the one-take rule.",0],
+["m21","Icon list on footage","103.4–105.6 s","Line icons plus words stack one per beat.","take","Liveness: deadlock, livelock, starvation.",0],
+["m22","Hub diagram that multiplies","106–109.5 s","Logo node in a bracket box, inputs and outputs wired in, lines multiply, then it morphs into an hourglass (Possibilities / Applications).","adapt","bitlevel in the middle, agents and engines around it (deck slide 4).",0],
+["m23","Number slams","115–124 s","94× with a stopwatch glyph and speed lines. 99x rolls to 100x behind him with a Cheaper box. $39 rolls to $42 per billion with an equals sign in a circle.","take","1,000,000 cycles deep, 70%, 3 months versus 4 days. Odometer lands on the spoken word.",0],
+["m24","Data tables and scatter","125–133 s","Pink bar table, camera zooms into the winning row. Dark scatter plot with a boxed Jev point.","adapt","Only real, sourced figures (deck slide 2's curve, slide 8's timeline).",0],
+["m25","Boxed words split by a line","140.5–143 s","Dotted grid, one vertical line, words in boxes slide out from behind it (masked).","take","End line and CTA. Very Voltai.",0],
+["m26","Logo end card","139–147 s","The mark draws and turns, crop-mark corners close in, the URL types.","adapt","Logo in the sky is asked for. Logo files are still to come.",0],
+["m27","Read-along disclaimer","148–175 s","Long paragraph. Words go from grey to black in reading order.","adapt","The grey-to-black word fill suits any line she reads.",0]];
+const V={take:["Take","L"],adapt:["Adapt","P"],drop:["Drop","O"]};
+const draw=f=>$('#moves').innerHTML=M.filter(m=>f==='all'||(f==='liked'?m[6]:m[4]===f)).map(([id,t,tc,d,v,tr,lk])=>`<article class="mc"><div class="mh"><span class="n">${id.toUpperCase()}</span><h3>${esc(t)}</h3><span class="t">${esc(tc)}</span><span class="tag ${V[v][1]}">${V[v][0]}</span>${lk?'<span class="liked">Client liked</span>':''}</div><div class="g3">${[1,2,3].map(i=>`<img loading="lazy" src="img/ref/${id}_${i}.jpg" alt="${esc(t)} frame ${i}">`).join('')}</div><div class="two"><div><b>What happens.</b> ${esc(d)}</div><div><b>For Voltai.</b> ${esc(tr)}</div></div></article>`).join('');
+draw('all');
+document.querySelectorAll('.flt button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f)}));
+
+/* script beats */
+const B=[
+["B01","You: Hey! Welcome to Voltai. Come on in. / What's Voltai been up to?","None","Name tag (M01) on her free side. Name and title still to come."],
+["B02","We've been building towards hardware superintelligence.","None","None, or a small tracked phrase."],
+["B03","Getting there means inventing new tools designed for superintelligence.","Resolved: \"[maybe] emphasise tools for superintelligence\" (Priyanka)","Optional: green decrypt on tools."],
+["B04","First thing we cracked is scaling formal methods for silicon design.","\"emphasise this some how\" (Priyanka)","Tracked boxed phrase \"Scaling formal methods\", decrypt-in, crop corners."],
+["B05","Right now, the entire AI race is bottlenecked by chips.","None","None."],
+["B06","Companies spend more time verifying a chip than designing it.","\"70% of time spent in chip design is on verification\" (Priyanka)","Design | Verification bar fills to 70%, odometer lands on the word. Source: Wilson Research Group via SemiWiki (deck slide 2)."],
+["B07","Personally, if we don't solve this problem, we are literally stalling AI progress.","None","None."],
+["B08","For functional correctness, mostly simulation. Big teams write a bunch of test cases. But if nobody wrote the vector that hits the bug, you'd never discover the bug until it's too late.","\"something visually\" (Priyanka). Resolved: Nick Jones on constrained random tests, millions a day on hundreds of thousands of cores","Blue sampled dots light at random on a grid (M17). One red cell never lights."],
+["B09","What's a better way? In theory, formal methods, the same technique used to solve AI math problems. A mathematical proof that a property holds for every input. Or the exact stimulus that shows a bug.","\"Formal v simulation\", \"Visual below\". On the better visual: \"all of green lines happen then red is then shown\" (Priyanka)","Doc drawings 4 and 5: the same grid fills completely in green, then the red path to the bug draws. Order locked by the comment."],
+["B10","So why isn't everyone using formal? Because traditional formal doesn't scale to large designs.","\"use Formal doesnt scale:\", \"show the growth - one becomes 2 - 2 becomes 4......\", \"text not needed\" (Priyanka)","Branching tree from a chip box, each level doubles (1, 2, 4, 8, 16 …), no words. Optional fact: 266 flip-flops have more states than atoms in the universe."],
+["B11","This is the problem we've been obsessing over, and we built bitlevel. Bitlevel is a formal-powered verification suite.","\"full on emphasis\" (Priyanka)","Signature moment: grid tiles flip in the panel, bitlevel resolves by decrypt or particles (M13)."],
+["B12","Current formal techniques break on AI chips in three very specific ways.","None","List of three (M14): 1 Depth, 2 Datapaths, 3 Liveness. Active line black, rest grey."],
+["B13","1. Depth. Bounded formal hits a wall at too-shallow depths, while simulation is just not thorough. Bitlevel equips agents with hybrid simulation-formal to find the deep, subtle bugs both leave behind.","\"Depth image below\". On drawing 3: \"dots are there first / blue lines / then the black line should then reach a place which becomes the red dot / the entire region before the line lights up\". On drawing 10: \"Line drawn, and then block at 30 is shown, and then the squiggly line is shown with a bug and X.\" (Priyanka). Resolved: \"exploring deep states\" (Erfan)","Two drawings with build orders already set. Pick one: the dot field (drawing 3), or the axis with a wall at 30 and the bug at 3,000 (drawing 10)."],
+["B14","2. Computational datapaths. Traditional solvers choke on arithmetic-heavy datapaths. With bitlevel, sub-agents prove the properties in Lean about the actual RTL, written in the standard specification language engineers already use.","\"use Comp DP:\", \"show this -> f(x, y) equation style\", \"shout out to leo and lean fro\", \"say this in the text\" (Priyanka)","Systolic array (drawing 1) redrawn in hairlines. Cells fill as f(x, y) resolves. Lean credit as on-screen text."],
+["B15","3. Liveness. Safety properties prove nothing bad ever happens. Liveness properties prove something good eventually happens. Deadlocks, livelocks, starvation. In bitlevel liveness scales as well as safety does.","Resolved: \"need visuals\", \"liveness properties. would sth good eventually happen\" (Erfan)","No drawing yet. Proposed: a small state loop that never reaches red (safety) beside one that always reaches green (liveness), then icon list (M21)."],
+["B16","It's actually used in production right now at top semiconductor companies designing CPUs, GPUs, networking, custom silicon and even hyperscalers.","\"highlight\" (Priyanka). Resolved: \"add ASICs\", \"bring it up front?\" (Erfan)","Word list that highlights each item as she says it. ASICs added?"],
+["B17","Recently with a customer we found ten bugs on a signed-off design, which then needed an ECO.","\"pop up and explain\" / \"engineering change order\" (Priyanka)","Tracked box \"ECO\" expands to \"Engineering Change Order\"."],
+["B18","In another one, we root-caused a post-silicon bug in a week which the customer's team tried debugging for months.","Resolved: \"maybe add more magnificent numbers\" (Erfan, with a list of facts)","Timeline drawn to scale (deck slide 8): 3 months of grey, then Voltai's few days in green."],
+["B19","On a design, bitlevel found a bug at a million cycles deep.","None","Odometer to 1,000,000, or reuse the depth axis."],
+["B20","We also got unbounded proofs that their internal formal teams hadn't achieved before.","None","Depth axis runs off frame, ∞ lands in green."],
+["B21","There's a lot of talk about AI doing chip design. AI is getting better… with bitlevel we're taking the first big step towards AI-generated silicon.","Resolved: \"i think we can drop this\" (Erfan)","Probably cut. Confirm."],
+["B22","Voltai is a team of passionate people. We have professors who built the foundations like IC3, Murphi, symbolic model checking.","\"show something\" (Priyanka). Team option 1 attached","Paper cards (drawing 6, deck slide 12) slide in as each method is named."],
+["B23","We have researchers from Stanford and olympiad medalists.","None","Wordmark list in grey, or the site's logo wall."],
+["B24","If you're interested in solving hardware superintelligence, you know where to find us. <voltai logo in the sky>","Logo link in comment (Priyanka)","End card (M25 boxed words, then M26 logo). Is the logo in the sky a full-frame exception?"]];
+$('#beats').innerHTML=B.map(r=>`<tr>${r.map((c,i)=>`<td${i==0?' class="mono"':''}>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+$('#docimgs').innerHTML=[["d0_compdp","1. Comp DP: hand-drawn systolic array (B14)"],["d1_explosion","2. Formal doesn't scale: state explosion tree (B10)"],["d2_depthdots","3. Depth: dot field, blue sims, black solver path to red (B13)"],["d3_formal_v_sim","4. Formal v simulation: sampled vs exhaustive (B09)"],["d4_better_visual","5. Better visual: same as deck slide 3 (B09)"],["d5_team_papers","6. Team option 1: paper cards (B22)"],["d6_iso_chip","7. Other idea: labelled iso chip (Voltaire)"],["d7_tools_vs_voltaire","8. Other idea: today's tools vs Voltaire"],["d8_wafer_stack","9. Other idea: wafer stack (deck cover)"],["d9_depth_sketch","10. Depth sketch: wall at 30, bug at 3,000 (B13)"]].map(([f,c])=>`<figure><img loading="lazy" src="img/doc/${f}.jpg" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+
+/* deck */
+$('#pdf').innerHTML=Array.from({length:13},(_,i)=>{const n=String(i+1).padStart(2,'0');return `<figure><img loading="lazy" src="img/pdf/p-${n}.jpg" alt="Deck slide ${i+1}"><figcaption>Slide ${i+1}</figcaption></figure>`}).join('');
+$('#pdftake').innerHTML=[["2 · Shift left","Bug-discovery curves moving left. 70% of project time is verification (Wilson Research Group via SemiWiki).","B06"],["3 · Under the hood","Simulation's few paths vs bitlevel's every reachable state, plus In → Engine → Out.","B09, B11"],["4 · Open engines","LLM around a closed tool vs agents talking to open engines (invariants, proof cores, CEX traces).","B11, B14"],["5 · Complexity wall","Conventional formal stops at a red wall with an X. Voltai's line keeps going.","B10, B13"],["7–11 · Case studies","Timelines with real numbers: 30 engineers, 3 months, 4 days. 17 findings in 72 h on a 1.2T networking chip. 6 bugs, 1 root cause, one weekend.","B17–B20"],["12 · Team","McMillan (symbolic model checking, 1990), Bradley (IC3, 2011), Dill (timed automata, 1994). 54,048 citations, 269 publications.","B22"],["13 · Wordmark","The VOLTAI wordmark at full size.","B24"]].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* rules */
+$('#rl').innerHTML=["Her one take is sacred. Graphics sit in the third of frame she isn't in, and nothing crosses her face.","White panel world from the light-theme site: #FFFFFF, ink #0C0C0C, hairlines from 0.5 to 1.25 px, square corners.","Colour carries meaning, never decoration: green is proven or Voltai, red is the bug, blue is simulation, grey is inactive.","Type: Modern Era Light for words, Space Mono caps for labels. On a 1920 frame no label goes below about 28 px.","Every entrance uses expo ease-out (cubic-bezier .16,1,.3,1), 8 to 20 frames. Exits are hard or 4-frame fades.","Text arrives by Voltai's decrypt scramble, not the reference's pink-cursor typewriter.","Crop-mark corners and 17 px crosses frame things. The reference and the site both do this.","The warped grid is the only background. It drifts on its own, and its bulge point follows whatever is being drawn.","Diagrams build in the order the client wrote down, and each part lands on its spoken word.","Every number on screen has a source. Mismatches between script and deck are flagged before render."].map(s=>`<li style="margin:.45em 0">${esc(s)}</li>`).join('');
+$('#nl').innerHTML=["Full-screen graphics, full-screen B-roll, picture-in-picture","Pink halftone worlds and black scenes from the reference","Flat screenshots. Product UI gets rebuilt","Bounce or overshoot on serious diagrams","Small text, corner chips, footnotes","Invented or unsourced figures","Repeated whooshes, overused risers"].map(s=>`<li>${esc(s)}</li>`).join('');
+$('#oq').innerHTML=["Her name and title for the name tag.","Footage is in (5:03 walk-and-talk tour, office to tennis court, 23.976 fps preview). She moves left, centre and right, and the camera walks with her, so graphics must track to the scene and switch sides per beat. Can we get a word-timed transcript and the full-res file?","Modern Era and ABC Oracle: does Voltai have the font files, or do we pick free stand-ins?","The Omi video link for the tracked-text debate.","The Voltai logo (linked in the doc comment) and, if one exists, a bitlevel mark.","Bug fix speed: the script says \"in a week\" and \"for months\", the deck says 4 days and 3 months with 30 engineers. Which goes on screen?","Ten bugs and an ECO (script) or 17 findings across two blocks (deck slide 10): same customer or different ones?","Verification share: 70% (Priyanka, deck) or 60 to 70% (Erfan)?","\"Shout out to leo and lean fro\": should the on-screen credit read Leo de Moura and the Lean FRO? Please confirm the exact wording.","Is the AI chip design question (B21) cut, as Erfan suggested?","Is the end logo \"in the sky\" the one full-frame exception, and do drawings 7 to 9 (the Voltaire visuals) belong in this film?"].map(s=>`<li style="margin:.45em 0">${esc(s)}</li>`).join('');
+
+/* live grid, ported from voltai.com mission grid */
+const cv=$('#grid'),ctx=cv.getContext('2d');let W=0,H=0,cols=0,rows=0,base=[],cur=[],u=-9999,v=-9999,mx=0,my=0,hov=false,A=0,wx=0,wy=0,ang=Math.random()*6.28,raf=0,init=false;
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const ink=a=>dark()?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+const mob=()=>innerWidth<768,al=()=>mob()?.11:.18;
+function layout(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;const pad=mob()?0:Math.max(16,W*.04),n=mob()?9:22,c=(W-2*pad)/n;cols=n+1;rows=Math.ceil(H/c)+3;base=[];cur=[];for(let i=0;i<cols;i++){base[i]=[];cur[i]=[];for(let j=0;j<rows;j++){const x=pad+i*c,y=-c+j*c;base[i][j]={x,y};cur[i][j]={x,y}}}if(!init){wx=W/2;wy=H/2;init=true}}
+function seg(a,b){const x=(a.x+b.x)/2,y=(a.y+b.y)/2,d=Math.hypot(x-u,y-v);if(d>=280)return;const g=1-d/280,k=(.38-al())*g*g;if(k<=.01)return;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=ink(k.toFixed(3));ctx.stroke()}
+function paint(){ctx.clearRect(0,0,W,H);const gr=ctx.createRadialGradient(u,v,0,u,v,280);gr.addColorStop(0,ink(.06));gr.addColorStop(.5,ink(.02));gr.addColorStop(1,ink(0));ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.lineWidth=.5;ctx.strokeStyle=ink(al());for(let j=0;j<rows;j++){ctx.beginPath();for(let i=0;i<cols;i++){const p=cur[i][j];i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}for(let i=0;i<cols;i++){ctx.beginPath();for(let j=0;j<rows;j++){const p=cur[i][j];j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}ctx.lineWidth=.8;for(let j=0;j<rows;j++)for(let i=0;i<cols-1;i++)seg(cur[i][j],cur[i+1][j]);for(let i=0;i<cols;i++)for(let j=0;j<rows-1;j++)seg(cur[i][j],cur[i][j+1]);for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const p=cur[i][j],d=Math.hypot(p.x-u,p.y-v);if(d>=168)continue;const f=1-d/168,g=f*f*.5;if(g<=.02)continue;ctx.fillStyle=ink(g.toFixed(3));ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,6.283);ctx.fill()}}
+function step(){ang+=(Math.random()-.5)*.15;wx+=.4*Math.cos(ang);wy+=.4*Math.sin(ang);if(wx<80)ang+=.08;if(wx>W-80)ang-=.08;if(wy<80)ang+=.08;if(wy>H-80)ang-=.08;wx=Math.max(0,Math.min(W,wx));wy=Math.max(0,Math.min(H,wy));A+=hov?(1-A)*.04:(0-A)*.02;A=Math.max(0,Math.min(1,A));const tx=wx*(1-A)+mx*A,ty=wy*(1-A)+my*A;if(u<-1000){u=tx;v=ty}u+=(tx-u)*.08;v+=(ty-v)*.08;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const b=base[i][j],c=cur[i][j],dx=b.x-u,dy=b.y-v,d=Math.hypot(dx,dy);if(d<220&&d>0){let h=1-d/220;h=h*h*h;const t=Math.atan2(dy,dx);c.x=b.x+Math.cos(t)*h*60;c.y=b.y+Math.sin(t)*h*60}else{c.x+=(b.x-c.x)*.1;c.y+=(b.y-c.y)*.1}}}
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function loop(){raf=0;step();paint();raf=requestAnimationFrame(loop)}
+const hero=$('#top');hero.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;hov=true});hero.addEventListener('mouseleave',()=>hov=false);
+const gridRO=new ResizeObserver(()=>{layout();if(still.matches)paint()});gridRO.observe(cv);
+const gridIO=new IntersectionObserver(es=>{const on=es[es.length-1].isIntersecting;if(on&&!still.matches&&!raf)raf=requestAnimationFrame(loop);if(!on&&raf){cancelAnimationFrame(raf);raf=0}});gridIO.observe(hero);
+const themeMO=new MutationObserver(()=>paint());themeMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI storyboard stills for MG10 (Depth) and MG11 (Computational datapaths), four options each, four keys each.
+     Akshit 11 Dec 2026: "MG10 is very not in detail, so we want MG10 in a lot more detail, lot more making sense." ?m=10|11&o=A-D&k=1-4
+     MG10 left (she is centre-right): k1 2:16.7 "hitting a wall at too shallow depths", k2 2:19.6 "simulation is just not thorough", k3 2:24.0 "bitlevel has a hybrid simulation formal", k4 2:27.1 "deep, subtle bugs".
+     MG11 right (she fills left/centre from 2:43): k1 2:34.6 "computational data path", k2 2:37.2 "solvers choke", k3 2:43.95 "proves these properties in lean", k4 2:47.6 "the actual RTL ... standard specification language".
+     Built from the storyboard library in src/sb67.html.
+     Original header follows:
+     VOLTAI storyboard stills for MG06 and MG07, four options each (Akshit 11 Dec 2026: "give me a storyboard of 4 different animations ... for MG06. No videos, just storyboard ... And also MG07").
+     Same language as the LOCKED MG03 v3 / MG05: 3D plane + perspective, born in final colour, blur on morphs, no dark fills, her clean cut-out on top, site grid on the graphic side.
+     ?m=6|7&o=A|B|C|D&k=1|2|3
+     MG06 (left): k1 0:85.7 "a mathematical proof", k2 1:29.6 "every possible input", k3 1:33.9 "the exact bug". ORDER LOCKED (Priyanka): all green first, then red.
+     MG07 (right): k1 1:45.7 "scale", k2 1:46.3 "designs", k3 1:50.5 (the pause). Client: "show the growth - one becomes 2 - 2 becomes 4", "text not needed". -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv,#her,#sv2{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<canvas id="her" width="1920" height="1080"></canvas>
+<svg id="sv2" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh2" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter></defs></svg>
+<script>
+const q=new URLSearchParams(location.search),M=+(q.get('m')||10),OPT=q.get('o')||'A',K=+(q.get('k')||1);
+const LT={10:[136.7,139.6,144.0,147.1],11:[154.6,157.2,163.95,167.6]};
+const T=LT[M][K-1],SIDE=M==11?'R':'L';
+const bg=document.getElementById('bg');bg.src=`../mg${M}/frames/k${K}.jpg`;
+const mt=new Image();mt.src=`../mg${M}/matte/f_00${K}.png`;
+const sv=document.getElementById('sv'),sv2=document.getElementById('sv2'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const RED='#E2603F',GRN='#2FB283',GL='120,222,182';
+const cl=x=>Math.max(0,Math.min(1,x)),EX=x=>x>=1?1:1-Math.pow(2,-10*x);
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),k=(t0,d)=>MORPH(cl((T-t0)/d)),mix=(a,b,m)=>a+(b-a)*m,f1=n=>n.toFixed(1);
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);par.appendChild(e);return e}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BLUR={};function blurId(sd){const q=Math.round(sd*2)/2;if(q<.5)return null;const id='bl'+String(q).replace('.','_');if(!BLUR[id]){const f=el('filter',{id,x:'-50%',y:'-50%',width:'200%',height:'200%'},sv.querySelector('defs'));el('feGaussianBlur',{stdDeviation:q},f);BLUR[id]=1}return id}
+const G_=(par,sd,extra={})=>{const b=blurId(sd);return el('g',Object.assign(b?{filter:`url(#${b})`}:{},extra),par)};
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shCirc=(x,y,r)=>resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[x+r*Math.cos(a),y+r*Math.sin(a)]}));
+const shRect=(x0,y0,x1,y1)=>resample([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+function shGate(x,y,s){const p=[[x-s,y-.8*s],[x,y-.8*s]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([x+.8*s*Math.cos(a),y+.8*s*Math.sin(a)])}p.push([x,y+.8*s],[x-s,y+.8*s]);return resample(p)}
+const FOC=1500,RAD=Math.PI/180;
+function mkPR(p){const ct=Math.cos(p.tilt*RAD),st=Math.sin(p.tilt*RAD),cz=Math.cos(p.spin*RAD),sz=Math.sin(p.spin*RAD);
+ return(u,v,h=0)=>{u=(u-(p.ou||0))*p.s;v=(v-(p.ov||0))*p.s;h*=p.s;const X=u*cz-v*sz,Y=u*sz+v*cz,Zh=-h,Y2=Y*ct+Zh*st,Z2=-Y*st+Zh*ct,kk=FOC/(FOC+Z2);return[p.x+X*kk,p.y+Y2*kk,Z2]}}
+let PR;
+const dP=(P,h=0)=>'M'+P.map(p=>{const s=PR(p[0],p[1],h);return f1(s[0])+','+f1(s[1])}).join(' L')+' Z';
+const dL=(pts,h=0)=>'M'+pts.map(p=>{const s=PR(p[0],p[1],p[2]!==undefined?p[2]:h);return f1(s[0])+','+f1(s[1])}).join(' L');
+function seg(par,a,b,o){const A=PR(a[0],a[1],a[2]||0),B=PR(b[0],b[1],b[2]||0);return el('line',Object.assign({x1:f1(A[0]),y1:f1(A[1]),x2:f1(B[0]),y2:f1(B[1]),'stroke-linecap':'round'},o),par)}
+function box(par,u,v,s,h,o){const P=shRect(u-s,v-s,u+s,v+s);if(h>.5){el('path',{d:dP(P,0),fill:o.side||'none',stroke:o.edge||o.stroke,'stroke-width':o.lw*.8},par);[0,18,36,54].forEach(i=>seg(par,[P[i][0],P[i][1],0],[P[i][0],P[i][1],h],{stroke:o.edge||o.stroke,'stroke-width':o.lw*.8}))}
+ el('path',{d:dP(P,h),fill:o.fill||'none',stroke:o.stroke,'stroke-width':o.lw,'stroke-linejoin':'round'},par)}
+function rings(par,u,v,r0,r1,h=0,sq=1){[0,.33,.66].forEach(p=>{const r=mix(r0,r1,EX(p));el('path',{d:dP(sq?shRect(u-r,v-r,u+r,v+r):shCirc(u,v,r),h),fill:'none',stroke:RED,'stroke-width':1.6,opacity:((1-p)*.9).toFixed(2)},par)})}
+
+// ---------- site-exact grid on the graphic side (settled) ----------
+const GS1=1920/1440,PAD=76.8,GC=(1920-2*PAD)/22,R_P=220*GS1,PU=60*GS1,R_L=280*GS1,R_D=168*GS1,COLS=23,ROWS=Math.ceil(1080/GC)+5;
+function grid(G,fx,fy){const mask=(x)=>SIDE=='L'?cl((1000-x)/260)*G:cl((x-920)/260)*G;const pt=[];
+ for(let i=0;i<COLS;i++){pt[i]=[];for(let j=0;j<ROWS;j++){const bx=PAD+i*GC,by=-2*GC+j*GC,dx=bx-fx,dy=by-fy,d=Math.hypot(dx,dy);let x=bx,y=by;if(d<R_P&&d>0){const h=Math.pow(1-d/R_P,3),a=Math.atan2(dy,dx);x+=Math.cos(a)*h*PU;y+=Math.sin(a)*h*PU}pt[i][j]={x,y}}}
+ const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,R_L);gr.addColorStop(0,`rgba(255,255,255,${.05*G})`);gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const sg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2,m=mask(x);if(m<=.005)return;const d=Math.hypot(x-fx,y-fy);let kk=0;if(d<R_L){const g=1-d/R_L;kk=.25*g*g}ctx.lineWidth=kk>.01?1.1:.9;ctx.strokeStyle=`rgba(255,255,255,${((.15+kk)*m).toFixed(3)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS-1;i++)sg(pt[i][j],pt[i+1][j]);for(let i=0;i<COLS;i++)for(let j=0;j<ROWS-1;j++)sg(pt[i][j],pt[i][j+1]);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const p=pt[i][j],d=Math.hypot(p.x-fx,p.y-fy);if(d>=R_D)continue;const f=1-d/R_D,g=f*f*.5*mask(p.x);if(g<=.02)continue;ctx.fillStyle=`rgba(255,255,255,${g})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+function txt(par,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':SANS,'font-size':o.size||40,'font-weight':o.w||300,fill:o.fill||'#fff','letter-spacing':o.ls!==undefined?o.ls:-.5,opacity:o.op===undefined?1:o.op,filter:'url(#sh2)'},o.anchor?{'text-anchor':o.anchor}:{}),par);e.textContent=s;return e}
+function label(P,s,dx=10){el('line',{x1:f1(P[0]),y1:f1(P[1]-10),x2:f1(P[0]),y2:f1(P[1]-62),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,P[0]+dx,P[1]-66,s,{size:30})}
+function titles6(){txt(sv2,108,236,'Formal',{size:52});txt(sv2,110,282,['a mathematical proof','for every possible input','or the exact bug'][K-1],{size:30,op:.85})}
+
+
+function plane(par,P,sd=0,op=1){PR=mkPR(P);const A=PR(0,0),X=PR(1,0),Y=PR(0,1),b=blurId(sd);return el('g',Object.assign({transform:`matrix(${(X[0]-A[0]).toFixed(4)},${(X[1]-A[1]).toFixed(4)},${(Y[0]-A[0]).toFixed(4)},${(Y[1]-A[1]).toFixed(4)},${f1(A[0])},${f1(A[1])})`,opacity:op},b?{filter:`url(#${b})`}:{}),par)}
+function T_(par,x,y,str,o={}){const e=el('text',Object.assign({x,y,'font-family':SANS,'font-size':o.size||24,'font-weight':o.w||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.2,opacity:o.op??1,'font-variant-numeric':'tabular-nums'},o.anchor?{'text-anchor':o.anchor}:{}),par);e.textContent=str;return e}
+const TICK=(par,x,y,s,col)=>el('path',{d:`M${x-s*.5},${y} l${s*.35},${s*.35} l${s*.65},${-s*.7}`,fill:'none',stroke:col,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},par);
+const XMARK=(par,x,y,s,col,w=2.6)=>{el('line',{x1:x-s,y1:y-s,x2:x+s,y2:y+s,stroke:col,'stroke-width':w,'stroke-linecap':'round'},par);el('line',{x1:x-s,y1:y+s,x2:x+s,y2:y-s,stroke:col,'stroke-width':w,'stroke-linecap':'round'},par)};
+const G2=`rgb(${GL})`,GF=a=>`rgba(47,178,131,${a})`,WF=a=>`rgba(255,255,255,${a})`,RF=a=>`rgba(226,96,63,${a})`;
+function ring2(par,x,y,r0,r1){[0,.33,.66].forEach(p=>{const r=mix(r0,r1,EX(p));el('circle',{cx:x,cy:y,r,fill:'none',stroke:RED,'stroke-width':1.6,opacity:((1-p)*.9).toFixed(2)},par)})}
+function wavy(par,x0,y0,len,amp,seed,o={}){const R=rng(seed);let d=`M${x0},${y0}`,y=y0;for(let x=x0+6;x<=x0+len;x+=6){y+= (R()-.5)*amp;y=Math.max(y0-amp*2.2,Math.min(y0+amp*2.2,y));d+=` L${x.toFixed(1)},${y.toFixed(1)}`}el('path',{d,fill:'none',stroke:o.stroke||WF(.85),'stroke-width':o.w||1.4,'stroke-linejoin':'round',opacity:o.op??1},par);return[x0+len,y]}
+// titles: the item name and her clause at this moment
+function head10(){T_(sv2,108,236,'1',{size:26,op:.6});T_(sv2,140,236,'Depth',{size:52});T_(sv2,142,282,['hitting a wall at too shallow depths','simulation is just not thorough','a hybrid simulation formal','deep, subtle bugs'][K-1],{size:30,op:.85})}
+function head11(){T_(sv2,1250,236,'2',{size:26,op:.6});T_(sv2,1282,236,'Datapaths',{size:52});T_(sv2,1284,282,['computational data path','solvers choke on arithmetic-heavy data paths','proves these properties in Lean','about the actual RTL'][K-1],{size:30,op:.85})}
+
+// ======================= MG10 · DEPTH =======================
+// A · THE DEPTH AXIS, REBUILT: depth in clock cycles; bounded formal checks everything up to 30 and hits a wall; simulation runs deep along a few lines; bitlevel carries formal deep (green blooms) and finds the bug at 3,000
+const DX=c=>c<=30?120*Math.log(1+c)/Math.log(31):120+600*Math.log(c/30)/Math.log(100);
+function m10A(root){const g=plane(root,{x:100,y:640,s:.8,tilt:8,spin:-3}),dimOld=K>=4?.4:1;
+ el('line',{x1:0,y1:0,x2:760,y2:0,stroke:WF(.85),'stroke-width':1.6},g);
+ [[0,'0'],[30,'30'],[300,'300'],[3000,'3,000']].forEach(([c,l])=>{const x=DX(c);el('line',{x1:x,y1:-6,x2:x,y2:6,stroke:WF(.8),'stroke-width':1.4},g);T_(g,x,32,l,{size:22,anchor:'middle',op:.85})});
+ T_(g,760,62,'clock cycles deep →',{size:20,anchor:'end',op:.7});T_(g,0,-16,'reset',{size:18,op:.6});
+ // bounded formal: every state up to 30, then the wall
+ const hz=el('g',{opacity:dimOld},g);el('rect',{x:0,y:-150,width:DX(30),height:150,fill:GF(.28),stroke:'none'},hz);for(let x=6;x<DX(30);x+=6)el('line',{x1:x,y1:-150,x2:x,y2:0,stroke:GF(.55),'stroke-width':1},hz);
+ el('rect',{x:DX(30),y:-250,width:7,height:250,fill:'#fff'},hz);T_(hz,DX(30)+16,-226,'bounded formal',{size:24});T_(hz,DX(30)+16,-198,'every state, up to 30 cycles',{size:18,op:.7});T_(hz,DX(30)+16,-170,'then a wall',{size:18,op:.7});
+ // the bug, waiting at 3,000
+ const bx=DX(3000);if(K<4){el('circle',{cx:bx,cy:-70,r:7,fill:'none',stroke:WF(.35),'stroke-width':1.4,'stroke-dasharray':'3 3'},g)}
+ if(K>=2){const sg=el('g',{opacity:dimOld},g);[[180,14,1],[330,18,2],[250,12,3],[430,16,4]].forEach(([len,amp,sd],i)=>{const e=wavy(sg,0,40+i*20,len+DX(30),amp,sd,{stroke:WF(.8),w:1.3});el('circle',{cx:e[0],cy:e[1],r:3,fill:WF(.8)},sg)});
+  T_(sg,DX(30)+440,92,'simulation',{size:22});T_(sg,DX(30)+440,116,'deep, but only a few paths',{size:18,op:.7})}
+ if(K>=3){const xs=K>=4?[230,400,560,bx]:[230,400,560],lead=K>=4?bx:600;
+  el('path',{d:`M0,175 C120,175 160,160 ${lead*.5},150 S${lead-40},120 ${lead},${K>=4?-70:110}`,fill:'none',stroke:G2,'stroke-width':2.6},g);
+  xs.forEach((x,i)=>{const r=i==xs.length-1&&K>=4?80:54,cy=i==xs.length-1&&K>=4?-70:150-i*12;el('path',{d:`M${x},${cy} m${-r},0 a${r},${r} 0 1,0 ${2*r},0 a${r},${r} 0 1,0 ${-2*r},0`,fill:GF(.16),stroke:GF(.7),'stroke-width':1.2},g);for(let a=0;a<12;a++){const t=a/12*6.283;el('line',{x1:x,y1:cy,x2:x+r*Math.cos(t),y2:cy+r*Math.sin(t),stroke:GF(.45),'stroke-width':.9},g)}});
+  T_(g,20,212,'bitlevel',{size:26,fill:G2,w:400});T_(g,128,212,'simulation to go deep, formal to check everything there',{size:18,op:.8})}
+ if(K>=4){el('circle',{cx:bx,cy:-70,r:9,fill:RED},g);XMARK(g,bx,-70,14,RED);ring2(g,bx,-70,12,46);T_(g,bx,-128,'deep, subtle bug',{size:24,anchor:'middle'});T_(g,bx,-104,'at 3,000 cycles',{size:18,anchor:'middle',op:.75})}
+ return[420,560]}
+// B · THE STATE TREE: depth goes down from reset; bounded formal lights every state in the first rows, then a wall; simulation dives along a few single paths; bitlevel dives, then checks every state below that point and reaches the bug
+function m10B(root){const g=plane(root,{x:370,y:330,s:.8,tilt:6,spin:-2}),ROWS=17,dy=34,sp=19,WALL=4,BUG=[16,5],dim=K>=4?.45:1;
+ const dot=(r,c)=>[c*sp,r*dy];const inSub=(r,c)=>r>=11&&Math.abs(c-2)<=(r-11);
+ // labels on the left: cycles
+ [[0,'reset'],[WALL,'cycle 30'],[11,'cycle 1,000'],[16,'cycle 3,000']].forEach(([r,l])=>{T_(g,-ROWS*sp-26,r*dy+6,l,{size:18,op:.65,anchor:'end'});el('line',{x1:-ROWS*sp-16,y1:r*dy,x2:-ROWS*sp-4,y2:r*dy,stroke:WF(.5)},g)});
+ // simulation paths (single states per row)
+ const paths=[[0,-1,-2,-1,-3,-4,-3,-5,-6,-5,-7,-8],[0,1,0,1,2,1,2,3,4],[0,1,2,3,4,5,6,7,6,7,8,9,10,9],[0,-1,0,1,0,-1,-2]];
+ const onPath=new Set();if(K>=2)paths.forEach(p=>p.forEach((c,r)=>onPath.add(r+','+c)));
+ let bitPath=[0,0,1,1,2,1,2,3,2,3,2,2];if(K>=3)bitPath.forEach((c,r)=>onPath.add('b'+r+','+c));
+ for(let r=0;r<ROWS;r++)for(let c=-r;c<=r;c++){const [x,y]=dot(r,c),isBug=r==BUG[0]&&c==BUG[1];let f=WF(.22),rad=2.6;
+  if(r<=WALL){f=GF(.95*dim);rad=3.6}
+  if(onPath.has(r+','+c)){f=WF(.9*dim);rad=3.6}
+  if(K>=3&&onPath.has('b'+r+','+c)){f=G2;rad=4}
+  if(K>=4&&inSub(r,c)){f=GF(.95);rad=3.8}
+  if(isBug){if(K>=4){f=RED;rad=7}else{f=WF(.3);rad=3}}
+  el('circle',{cx:x,cy:y,r:rad,fill:f},g)}
+ // the wall under the bounded rows
+ el('line',{x1:-(WALL+1)*sp-14,y1:(WALL+.5)*dy,x2:(WALL+1)*sp+14,y2:(WALL+.5)*dy,stroke:'#fff','stroke-width':5,opacity:dim},g);
+ T_(g,(WALL+1)*sp+26,(WALL+.5)*dy-10,'bounded formal',{size:24,op:dim});T_(g,(WALL+1)*sp+26,(WALL+.5)*dy+16,'every state, then a wall',{size:18,op:.7*dim});
+ if(K>=2){paths.forEach((p,i)=>{el('path',{d:'M'+p.map((c,r)=>`${c*sp},${r*dy}`).join(' L'),fill:'none',stroke:WF(.75*dim),'stroke-width':1.3},g)});T_(g,10*sp+24,9*dy,'simulation',{size:24,op:dim});T_(g,10*sp+24,9*dy+26,'a few deep paths, gaps between',{size:18,op:.7*dim})}
+ if(K>=3){el('path',{d:'M'+bitPath.map((c,r)=>`${c*sp},${r*dy}`).join(' L'),fill:'none',stroke:G2,'stroke-width':2.6},g);T_(g,-14*sp,12.5*dy,'bitlevel',{size:26,fill:G2,w:400,anchor:'end'});T_(g,-14*sp,12.5*dy+24,'simulates to get deep,',{size:18,op:.8,anchor:'end'});T_(g,-14*sp,12.5*dy+46,'then checks every state below',{size:18,op:.8,anchor:'end'})}
+ if(K>=4){const r0=11;el('path',{d:`M${2*sp},${r0*dy} L${(2-(ROWS-1-r0))*sp-8},${(ROWS-1)*dy+10} L${(2+(ROWS-1-r0))*sp+8},${(ROWS-1)*dy+10} Z`,fill:GF(.12),stroke:GF(.6),'stroke-width':1.2},g);
+  const [bx,by]=dot(...BUG);ring2(g,bx,by,9,40);T_(g,bx+20,by+40,'deep, subtle bug',{size:24})}
+ return[420,560]}
+// C · THE DIVE: depth as floors going down; bounded formal lights the top floor and stops at a solid floor (the wall); simulation threads drop through, lighting a few tiles; bitlevel drops deep and lights a whole floor, where the bug is
+function m10C(root){const N=7,C=30,half=N*C/2,FL=5,gap=88,WALLF=1,BUG=[5,1],dim=K>=4?.45:1;PR=mkPR({x:400,y:420,s:.82,tilt:60,spin:-30});const g=el('g',{},root);
+ const tile=(f,i,j)=>shRect(-half+i*C+3,-half+j*C+3,-half+(i+1)*C-3,-half+(j+1)*C-3);
+ const threads=[[1,5],[5,2],[3,6]],lit=(f,i,j)=>K>=2&&threads.some(t=>t[0]==i&&t[1]==j)&&f<=(i==5?3:2);
+ for(let f=FL-1;f>=0;f--){const h=-f*gap,full=f==0,isWall=f==WALLF,deep=f==4;
+  el('path',{d:dP(shRect(-half,-half,half,half),h),fill:isWall?WF(.18*dim):'rgba(255,255,255,.03)',stroke:isWall?WF(.9*dim):WF(.45),'stroke-width':isWall?2:1.1},g);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){let fill='none',st=WF(.18);
+   if(full){fill=GF(.6*dim);st=GF(.9*dim)} if(lit(f,i,j)){fill=WF(.6*dim);st=WF(.9*dim)}
+   if(K>=4&&deep){fill=GF(.55);st=G2} if(deep&&i==BUG[0]&&j==BUG[1]){if(K>=4){fill=RF(.75);st=RED}else{st=WF(.3)}}
+   if(K>=3&&!isWall&&f==3&&Math.abs(i-4)+Math.abs(j-2)<=1){fill=GF(.4);st=G2}
+   if(!isWall)el('path',{d:dP(tile(f,i,j),h),fill,stroke:st,'stroke-width':1},g)}
+  const L=PR(half+20,-half,h);T_(sv,L[0]+10,L[1]+6,['cycle 1–30','wall · 30','cycle 300','cycle 1,000','cycle 3,000'][f],{size:18,op:.7})}
+ // threads (simulation) and bitlevel's drop
+ if(K>=2)threads.forEach(([i,j])=>{const u=-half+(i+.5)*C,v=-half+(j+.5)*C,f2=i==5?3:2;seg(g,[u,v,0],[u,v,-f2*gap],{stroke:WF(.8*dim),'stroke-width':1.4})});
+ if(K>=3){const u=-half+4.5*C,v=-half+2.5*C;seg(g,[u,v,40],[u,v,-(K>=4?4:3)*gap],{stroke:G2,'stroke-width':3})}
+ const tl=PR(-half,-half,0);T_(sv,tl[0]-150,tl[1]-75,'bounded formal: every state, top floor only',{size:20,op:dim});
+ if(K>=2){const p=PR(half,half,-2*gap);T_(sv,Math.max(100,p[0]-420),p[1]-40,'simulation: a few threads',{size:20,op:dim})}
+ if(K>=3){const p=PR(-half,half,-3*gap);T_(sv,Math.max(100,p[0]-120),p[1]+70,'bitlevel: drops deep, then checks the whole floor',{size:20,fill:G2})}
+ if(K>=4){const u=-half+(BUG[0]+.5)*C,v=-half+(BUG[1]+.5)*C,p=PR(u,v,-4*gap);ring2(sv2,p[0],p[1],10,40);el('line',{x1:p[0],y1:p[1]-10,x2:p[0],y2:p[1]-60,stroke:RED,'stroke-width':1.6},sv2);T_(sv2,p[0]-20,p[1]+10,'deep, subtle bug',{size:24,anchor:'end'})}
+ return PR(0,0,-2*gap)}
+// D · THREE LANES: one depth axis, three ways to search it; only bitlevel reaches the bug
+function m10D(root){const g=plane(root,{x:100,y:440,s:.8,tilt:6,spin:-2}),L=720,bx=DX(3000)/720*L,lanes=[['bounded formal','every state, up to 30'],['simulation','deep, a few paths'],['bitlevel','hybrid simulation formal']];
+ [[0,'0'],[30,'30'],[300,'300'],[3000,'3,000 cycles']].forEach(([c,l])=>{const x=DX(c);el('line',{x1:x,y1:-14,x2:x,y2:388,stroke:WF(.12),'stroke-width':1},g);T_(g,x,-24,l,{size:18,anchor:c==3000?'end':'middle',op:.7})});
+ el('line',{x1:bx,y1:-6,x2:bx,y2:392,stroke:RF(K>=4?.85:.35),'stroke-width':1.4,'stroke-dasharray':'5 5'},g);
+ lanes.forEach(([n,sub],i)=>{const y=40+i*130,show=K>=i+1||(i==2&&K>=3),act=i==2;if(!show)return;const dim=K>=4&&!act?.45:1;const lg=el('g',{opacity:dim},g);
+  el('rect',{x:0,y:y-22,width:L,height:44,fill:'rgba(255,255,255,.04)',stroke:WF(.35),'stroke-width':1},lg);T_(lg,0,y-34,n,{size:24,fill:act?G2:'#fff',w:act?400:300});T_(lg,d10len(n),y-34,sub,{size:18,op:.65});
+  if(i==0){el('rect',{x:0,y:y-22,width:DX(30),height:44,fill:GF(.6)},lg);el('rect',{x:DX(30),y:y-34,width:6,height:68,fill:'#fff'},lg)}
+  if(i==1){const R=rng(5);for(let n2=0;n2<16;n2++){const x=R()*(bx-30);el('rect',{x,y:y-6+(R()-.5)*20,width:10+R()*16,height:3,fill:WF(.85)},lg)}}
+  if(i==2){const R=rng(8);const upto=K>=4?bx+20:520;for(let x=0;x<upto;){const w=14+R()*24;el('rect',{x,y:y-2,width:w,height:3,fill:WF(.85)},lg);x+=w+8;if(R()<.35&&x<upto){const fw=34+R()*20;el('rect',{x,y:y-22,width:Math.min(fw,upto-x),height:44,fill:GF(.55)},lg);x+=fw+6}}}
+  if(K>=4){if(act){el('circle',{cx:bx,cy:y,r:9,fill:RED},lg);ring2(lg,bx,y,12,40);TICK(lg,L+30,y,26,G2);T_(lg,L+52,y+8,'found',{size:22,fill:G2})}else{XMARK(lg,L+30,y,10,WF(.8));T_(lg,L+52,y+8,'missed',{size:22,op:.8})}}});
+ if(K>=4)T_(g,bx,398+24,'deep, subtle bug',{size:22,anchor:'end'});
+ return[420,560]}
+const d10len=n=>({'bounded formal':180,'simulation':130,'bitlevel':100})[n];
+
+// ======================= MG11 · COMPUTATIONAL DATAPATHS (right) =======================
+const CREDIT='with thanks to Leo de Moura and the Lean FRO';
+// A · THE SYSTOLIC ARRAY: 4x4 multiply-accumulate cells, weights down, activations in; solvers choke (data jams, cells flash red); bitlevel proves f(x, y) in Lean, cells go green; the actual RTL
+function m11A(root){const g=plane(root,{x:1560,y:620,s:.92,tilt:10,spin:4}),N=4,C=78,o0=-N*C/2,jam=K==2,ok=K>=3;
+ for(let i=0;i<N;i++){el('line',{x1:o0+i*C+C/2,y1:o0-70,x2:o0+i*C+C/2,y2:o0,stroke:WF(.6),'stroke-width':1.2},g);T_(g,o0+i*C+C/2,o0-78,'w'+(i+1),{size:16,anchor:'middle',op:.7});
+  el('line',{x1:o0-70,y1:o0+i*C+C/2,x2:o0,y2:o0+i*C+C/2,stroke:WF(.6),'stroke-width':1.2},g);T_(g,o0-78,o0+i*C+C/2+6,'x'+(i+1),{size:16,anchor:'end',op:.7})}
+ T_(g,o0,o0-104,'weights ↓',{size:16,op:.6});T_(g,o0-150,o0-24,'activations →',{size:16,op:.6});
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=o0+i*C,y=o0+j*C,wave=ok&&(i+j)<=(K>=4?7:5);
+  el('rect',{x:x+6,y:y+6,width:C-12,height:C-12,rx:4,fill:wave?GF(.45):jam&&(i+j)%3==0?RF(.25):WF(.05),stroke:wave?G2:jam&&(i+j)%3==0?RED:WF(.75),'stroke-width':1.3},g);
+  T_(g,x+C/2,y+C/2+8,'×+',{size:22,anchor:'middle',op:wave?1:.75,fill:wave?'#fff':'#fff'});
+  if(i<N-1)el('line',{x1:x+C-6,y1:y+C/2,x2:x+C+6,y2:y+C/2,stroke:WF(.5)},g);if(j<N-1)el('line',{x1:x+C/2,y1:y+C-6,x2:x+C/2,y2:y+C+6,stroke:WF(.5)},g)}
+ // data dots flowing (k1), piled up (k2)
+ if(K==1){const R=rng(3);for(let n=0;n<14;n++){const i=Math.floor(R()*N),t=R();el('circle',{cx:o0+i*C+C/2,cy:o0-60+t*(N*C+40),r:3.4,fill:'#fff'},g);el('circle',{cx:o0-60+t*(N*C+40),cy:o0+i*C+C/2,r:3.4,fill:'#fff'},g)}}
+ if(jam){for(let i=0;i<N;i++)for(let n=0;n<5;n++){el('circle',{cx:o0+i*C+C/2,cy:o0-12-n*11,r:3.4,fill:'#fff'},g);el('circle',{cx:o0-12-n*11,cy:o0+i*C+C/2,r:3.4,fill:'#fff'},g)}
+  el('rect',{x:o0,y:o0+N*C+24,width:N*C,height:8,rx:4,fill:WF(.12)},g);el('rect',{x:o0,y:o0+N*C+24,width:N*C*.12,height:8,rx:4,fill:RED},g);T_(g,o0,o0+N*C+60,'solver: stuck',{size:20,fill:RED})}
+ if(ok){T_(g,o0-10,o0-140,'f(x, y) = Σ wᵢ · xᵢ',{size:40,fill:G2,w:350});const lb=el('g',{},g);el('rect',{x:o0,y:o0+N*C+22,width:150,height:36,rx:18,fill:GF(.2),stroke:G2,'stroke-width':1.3},lb);T_(lb,o0+75,o0+N*C+47,'proved in Lean',{size:18,anchor:'middle',fill:G2})}
+ if(K>=4){el('path',{d:`M${o0+N*C+20},${o0} L${o0+N*C+34},${o0} L${o0+N*C+34},${o0+N*C} L${o0+N*C+20},${o0+N*C}`,fill:'none',stroke:'#fff','stroke-width':1.4},g);T_(g,o0+N*C+46,o0+N*C/2-6,'the actual',{size:20});T_(g,o0+N*C+46,o0+N*C/2+20,'RTL',{size:28,w:400});T_(g,o0,o0+N*C+96,CREDIT,{size:20,op:.8})}
+ return[1500,560]}
+// B · THE EQUATION AND THE BIT SOUP: the datapath is a clean equation; a traditional solver blasts it into millions of bits and chokes; bitlevel proves the equation itself, in Lean
+function m11B(root){const g=plane(root,{x:1260,y:560,s:1,tilt:6,spin:3});
+ if(K==1){T_(g,0,0,'f(x, y) = x · y + acc',{size:56,w:300});el('rect',{x:0,y:40,width:380,height:120,rx:6,fill:WF(.04),stroke:WF(.6)},g);T_(g,20,80,'datapath',{size:18,op:.6});
+  [['x',60],['y',100]].forEach(([n,yy])=>{el('line',{x1:-40,y1:yy+20,x2:120,y2:yy+20,stroke:WF(.7)},g);T_(g,-50,yy+26,n,{size:20,anchor:'end'})});el('circle',{cx:160,cy:100,r:34,fill:'none',stroke:'#fff','stroke-width':1.6},g);T_(g,160,110,'×',{size:34,anchor:'middle'});el('rect',{x:240,y:76,width:60,height:48,rx:4,fill:'none',stroke:'#fff','stroke-width':1.6},g);T_(g,270,108,'+',{size:30,anchor:'middle'});el('line',{x1:194,y1:100,x2:240,y2:100,stroke:WF(.7)},g);el('line',{x1:300,y1:100,x2:420,y2:100,stroke:WF(.7)},g)}
+ if(K==2){T_(g,0,0,'f(x, y) = x · y + acc',{size:56,op:.25});const R=rng(4);for(let n=0;n<520;n++){const x=R()*520-20,y=40+R()*300;T_(g,x,y,R()>.5?'1':'0',{size:10+R()*10,op:.25+R()*.6,fill:R()<.06?RED:'#fff'})}
+  el('rect',{x:0,y:370,width:480,height:8,rx:4,fill:WF(.12)},g);el('rect',{x:0,y:370,width:480*.09,height:8,rx:4,fill:RED},g);T_(g,0,404,'traditional solver: bit-blasted, stuck',{size:20,fill:RED})}
+ if(K>=3){T_(g,0,0,'f(x, y) = x · y + acc',{size:56,fill:G2});T_(g,0,60,'∀ x y,  rtl(x, y) = f(x, y)',{size:30,op:.9});el('rect',{x:0,y:84,width:170,height:36,rx:18,fill:GF(.2),stroke:G2,'stroke-width':1.3},g);T_(g,85,109,'proved in Lean',{size:18,anchor:'middle',fill:G2});el('rect',{x:440,y:44,width:20,height:20,fill:G2},g)}
+ if(K>=4){el('line',{x1:200,y1:120,x2:200,y2:180,stroke:'#fff','stroke-width':1.4},g);el('rect',{x:0,y:180,width:460,height:120,rx:6,fill:WF(.04),stroke:WF(.7)},g);T_(g,20,214,'the actual RTL',{size:24,w:400});for(let r=0;r<3;r++)el('rect',{x:20,y:232+r*20,width:120+r*90,height:6,rx:3,fill:WF(.35)},g);T_(g,0,340,'in the standard specification language',{size:20,op:.8});T_(g,0,372,CREDIT,{size:20,op:.8})}
+ return[1500,560]}
+// C · RTL AND PROOF, SIDE BY SIDE: the hardware on one card, the proof on the other; the solver between them chokes; then every proof line links to the RTL it is about, green
+function m11C(root){const g=plane(root,{x:1240,y:480,s:1,tilt:8,spin:5}),bars=(x,y,n,col)=>{for(let r=0;r<n;r++)el('rect',{x:x+20+(r%3)*12,y:y+60+r*28,width:110+((r*37)%90),height:7,rx:3.5,fill:col},g)};
+ el('rect',{x:0,y:0,width:270,height:300,rx:6,fill:WF(.04),stroke:WF(.75),'stroke-width':1.4},g);T_(g,20,36,'RTL',{size:26,w:400});T_(g,80,36,'multiply-accumulate datapath',{size:16,op:.6});bars(0,0,8,WF(.4));
+ el('rect',{x:390,y:0,width:270,height:300,rx:6,fill:K>=3?GF(.1):WF(.04),stroke:K>=3?G2:WF(.35),'stroke-width':1.4,opacity:K>=3?1:.6},g);T_(g,410,36,'Lean',{size:26,w:400,fill:K>=3?G2:'#fff',op:K>=3?1:.6});
+ if(K>=3){T_(g,410,84,'∀ x y,',{size:22,fill:G2});T_(g,410,112,'rtl(x, y) = x · y + acc',{size:20,fill:G2});bars(390,90,5,GF(.5))}
+ if(K==2){el('circle',{cx:330,cy:150,r:40,fill:'none',stroke:RF(.4),'stroke-width':6},g);el('path',{d:'M330,110 A40,40 0 0,1 370,150',fill:'none',stroke:RED,'stroke-width':6,'stroke-linecap':'round'},g);T_(g,330,224,'solver',{size:20,anchor:'middle',fill:RED});T_(g,330,250,'chokes',{size:20,anchor:'middle',fill:RED});for(let n=0;n<4;n++)el('line',{x1:270,y1:90+n*40,x2:292,y2:120+n*20,stroke:WF(.5)},g)}
+ if(K>=3){[0,1,2,3,4].forEach(r=>{const y1=60+r*28+3,y2=180+r*28+3;el('path',{d:`M390,${y2} C340,${y2} 320,${y1+(r*28)} 270,${y1+r*28}`,fill:'none',stroke:G2,'stroke-width':1.4},g);TICK(g,640,y2,16,G2)})}
+ if(K>=4){T_(g,0,340,'about the actual RTL',{size:24});T_(g,0,370,'in the standard specification language engineers already use',{size:18,op:.8});T_(g,0,400,CREDIT,{size:18,op:.8})}
+ return[1500,560]}
+// D · THE 3D DATAPATH: the multiplier as a 3D block of adder cells behind her; a solver probe sticks in it (red); a green proof plane sweeps through it, layer by layer
+function m11D(root){PR=mkPR({x:1500,y:600,s:1,tilt:56,spin:-34});const g=el('g',{},root),N=6,L=3,C=34,half=N*C/2,lh=46,sweep=K>=4?L:K>=3?1.6:0;
+ for(let l=0;l<L;l++)for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u=-half+i*C+3,v=-half+j*C+3,h=l*lh,green=l<sweep,hot=K==2&&Math.hypot(i-2.5,j-2.5)<1.6&&l==1;
+  const P=shRect(u,v,u+C-6,v+C-6);el('path',{d:dP(P,h+lh-14),fill:green?GF(.45):hot?RF(.4):WF(.05),stroke:green?G2:hot?RED:WF(.55),'stroke-width':.9},g);
+  if(i==N-1||j==N-1)[0,18,36,54].forEach(q=>seg(g,[P[q][0],P[q][1],h],[P[q][0],P[q][1],h+lh-14],{stroke:green?GF(.6):WF(.25),'stroke-width':.8}))}
+ if(K==2){seg(g,[0,0,lh*4],[0,0,lh*1.4],{stroke:RED,'stroke-width':3});const p=PR(0,0,lh*4);T_(sv,p[0]+10,p[1],'solver: stuck in the arithmetic',{size:20,fill:RED})}
+ if(K>=3){const h=Math.min(sweep,L)*lh;el('path',{d:dP(shRect(-half-30,-half-30,half+30,half+30),h),fill:GF(.12),stroke:G2,'stroke-width':1.6},g);const p=PR(half+30,-half-30,h);T_(sv,p[0]+12,p[1],'f(x, y) proved, layer by layer',{size:20,fill:G2})}
+ const t=PR(-half,half,0);T_(sv,t[0]-10,t[1]+40,'multiplier datapath',{size:18,op:.65,anchor:'end'});
+ if(K>=4){const p=PR(-half,-half,L*lh);T_(sv2,1260,880,'proved in Lean, about the actual RTL',{size:22,fill:G2});T_(sv2,1260,912,CREDIT,{size:18,op:.8})}
+ return PR(0,0,lh)}
+function go(){
+ const fn={10:{A:m10A,B:m10B,C:m10C,D:m10D},11:{A:m11A,B:m11B,C:m11C,D:m11D}}[M][OPT];
+ const g=SIDE=='L'?ctx.createLinearGradient(0,0,1000,0):ctx.createLinearGradient(1920,0,920,0);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.6,'rgba(0,0,0,.2)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);
+ const root=el('g',{filter:'url(#sh)'});const c=fn(root);grid(1,c[0],c[1]);
+ if(mt.naturalWidth)document.getElementById('her').getContext('2d').drawImage(mt,0,0,1920,1080);
+ if(M==10)head10();else head11();
+ // the graphic changes sides when she crosses: MG10 slides right on 2:27 (she walks left), MG11 slides left on 2:47.6 (she spreads her arms to the right)
+ const SH=M==10&&K==4?960:M==11&&K==4?-1100:0;if(SH)['cv','sv','sv2'].forEach(id=>document.getElementById(id).style.transform=`translateX(${SH}px)`);
+ document.title='done'}
+const ready=im=>new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r}});
+window.addEventListener('load',()=>{Promise.all([ready(bg),ready(mt),document.fonts.load("300 40px GeistL")]).finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}},30))});
+</script></body></html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI transitions + creative styles, storyboard stills. Akshit 11 Dec 2026:
+     "build like four different variation of transition styles ... full screen because it's just gonna come for 1 or 1.5 seconds ...
+      also give me two different creative styles ... Edit Lobby ... open a small window of talking head and they animate things around."
+     ?r=TA|TB|TC|TD|C1|C2&k=1..5
+     TA grid flip 0:57.2-0:58.45 (sim -> formal), TB line slice 2:14.9-2:16.15 (02 datapath), TC cell dive 3:01.6-3:02.85 (production),
+     TD bit wash 4:16.8-4:18.05 (team). C1 window + trace 3:04.6-3:16.4 (production list). C2 cut-out card + UI chips 3:19.2-3:25.6 (10 bugs, ECO). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}
+canvas{position:absolute;left:0;top:0}
+</style></head>
+<body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>
+const q=new URLSearchParams(location.search),R=q.get('r')||'TA',K=+(q.get('k')||1);
+const W=1920,H=1080,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const SANS="'GeistL',sans-serif",MONO="'Space Mono',Consolas,monospace";
+const INK='#0C0C0C',BODY='#444444',GREY='#9A9A9A',GRN='#0A7A53',GRNF='#2FB283',RED='#B9472F',BLUE='#2F6BB0',PAPER='#FFFFFF';
+const cl=x=>Math.max(0,Math.min(1,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const EO=x=>1-Math.pow(1-cl(x),3),EIO=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+const FR=t=>`../frames/f_${t}.jpg`,MT=t=>`../matte/m_${t}.png`;
+
+/* ---------- Voltai site grid (GRID_BACKGROUND_SPEC port, x1.333) ---------- */
+function grid(o){ // o:{cell,ox,oy,fx,fy,ink:'0,0,0'|'255,255,255',base,alpha,push,clipRect}
+  const c=o.cell||81,ink=o.ink||'0,0,0',base=o.base==null?.18:o.base,A=o.alpha==null?1:o.alpha,fx=o.fx,fy=o.fy,push=o.push==null?80:o.push;
+  const ox=o.ox==null?((W%c)/2):o.ox,oy=o.oy==null?((H%c)/2):o.oy,cols=Math.ceil(W/c)+3,rows=Math.ceil(H/c)+3,P=[];
+  for(let i=0;i<cols;i++){P[i]=[];for(let j=0;j<rows;j++){let x=ox+(i-1)*c,y=oy+(j-1)*c;
+    if(fx!=null){const dx=x-fx,dy=y-fy,d=Math.hypot(dx,dy),r=293*c/81;if(d<r&&d>0){const h=Math.pow(1-d/r,3);x+=dx/d*h*push*c/81;y+=dy/d*h*push*c/81}}P[i][j]={x,y}}}
+  ctx.save();if(o.clip){ctx.beginPath();ctx.rect(...o.clip);ctx.clip()}
+  if(fx!=null){const g=ctx.createRadialGradient(fx,fy,0,fx,fy,373);g.addColorStop(0,`rgba(${ink},${.06*A})`);g.addColorStop(.5,`rgba(${ink},${.02*A})`);g.addColorStop(1,`rgba(${ink},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  ctx.lineWidth=.67;ctx.strokeStyle=`rgba(${ink},${base*A})`;
+  for(let j=0;j<rows;j++){ctx.beginPath();for(let i=0;i<cols;i++){const p=P[i][j];i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
+  for(let i=0;i<cols;i++){ctx.beginPath();for(let j=0;j<rows;j++){const p=P[i][j];j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
+  if(fx!=null){ctx.lineWidth=1.07;const seg=(a,b)=>{const d=Math.hypot((a.x+b.x)/2-fx,(a.y+b.y)/2-fy);if(d>=373)return;const g=1-d/373,k=(.38-base)*g*g*A;if(k<=.01)return;ctx.strokeStyle=`rgba(${ink},${k})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){if(i<cols-1)seg(P[i][j],P[i+1][j]);if(j<rows-1)seg(P[i][j],P[i][j+1]);const p=P[i][j],d=Math.hypot(p.x-fx,p.y-fy);if(d<224){const f=1-d/224;ctx.fillStyle=`rgba(${ink},${f*f*.5*A})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}}
+  ctx.restore();return P}
+
+/* ---------- text helpers ---------- */
+function font(px,wt=300,fam=SANS){ctx.font=`${wt} ${px}px ${fam}`}
+// letter-by-letter reveal: n = letters revealed (float). each letter opacity ramp + blur + rise
+function letters(str,x,y,px,wt,col,n,opt={}){font(px,wt,opt.fam||SANS);ctx.textBaseline='alphabetic';let cx=x;const track=opt.track||0;
+  if(opt.align==='c'){let w=0;for(const ch of str)w+=ctx.measureText(ch).width+track;cx=x-w/2}
+  for(let i=0;i<str.length;i++){const ch=str[i],w=ctx.measureText(ch).width,a=cl(n-i);if(a>0){ctx.save();ctx.globalAlpha=a*(opt.alpha||1);if(a<1)ctx.filter=`blur(${(1-a)*6}px)`;ctx.fillStyle=col;ctx.fillText(ch,cx,y+(1-a)*10);ctx.restore()}cx+=w+track}return cx}
+function textW(str,px,wt,fam=SANS,track=0){font(px,wt,fam);return ctx.measureText(str).width+track*str.length}
+function mono(str,x,y,px,col,alpha=1,align='l',track=.08){ctx.save();font(px,400,MONO);ctx.globalAlpha=alpha;ctx.fillStyle=col;let w=0;for(const ch of str)w+=ctx.measureText(ch).width+px*track;let cx=align==='c'?x-w/2:align==='r'?x-w:x;for(const ch of str){ctx.fillText(ch,cx,y);cx+=ctx.measureText(ch).width+px*track}ctx.restore();return w}
+function ticks(x,y,w,h,col,len=14,lw=1.4){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([a,b,sx,sy])=>{ctx.moveTo(a+sx*len,b);ctx.lineTo(a,b);ctx.lineTo(a,b+sy*len)});ctx.stroke();ctx.restore()}
+function cross(x,y,col,s=8.5,lw=1){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y-s);ctx.lineTo(x,y+s);ctx.stroke();ctx.restore()}
+function dot(x,y,r,col,a=1){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.restore()}
+function plate(im,s=1,cx=W/2,cy=H/2,blur=0,dx=0,dy=0){ctx.save();if(blur)ctx.filter=`blur(${blur}px)`;ctx.translate(cx+dx,cy+dy);ctx.scale(s,s);ctx.drawImage(im,-cx,-cy,W,H);ctx.restore()}
+function stamp(t){ctx.save();font(22,400,MONO);ctx.fillStyle='rgba(255,255,255,.0)';ctx.restore()}
+
+/* ---------- cut-out helpers ---------- */
+function cutout(im,mt){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(mt,0,0,W,H);const d=x.getImageData(0,0,W,H);for(let i=0;i<d.data.length;i+=4){d.data[i+3]=d.data[i];}x.putImageData(d,0,0);x.globalCompositeOperation='source-in';x.drawImage(im,0,0,W,H);return c}
+function bbox(mt){const c=document.createElement('canvas');c.width=W/4;c.height=H/4;const x=c.getContext('2d');x.drawImage(mt,0,0,W/4,H/4);const d=x.getImageData(0,0,W/4,H/4).data;let x0=1e9,x1=-1,y0=1e9,y1=-1;
+  for(let j=0;j<H/4;j++)for(let i=0;i<W/4;i++)if(d[(j*W/4+i)*4]>128){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
+  // head centre: mean x of top 12% rows
+  let sx=0,n=0;for(let j=y0;j<y0+(y1-y0)*.12;j++)for(let i=x0;i<=x1;i++)if(d[(j*W/4+i)*4]>128){sx+=i;n++}
+  return {x0:x0*4,x1:x1*4,y0:y0*4,y1:y1*4,hx:(sx/n)*4}}
+// draw her inside a card [cx,cy,cw,ch] with head breaking out of the top edge by 'pop' px
+function card(im,mt,X,Y,CW,CH,opt={}){const b=bbox(mt),bh=b.y1-b.y0;
+  const srcH=bh*(opt.span||.55),s=CH/srcH,srcTop=b.y0+bh*(opt.top||.11),srcX=b.hx-(CW/s)/2;
+  const T=(c)=>{ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.translate(-srcX,-srcTop);ctx.drawImage(c,0,0,W,H);ctx.restore()};
+  if(opt.shadow!==false){ctx.save();ctx.shadowColor='rgba(12,12,12,.16)';ctx.shadowBlur=60;ctx.shadowOffsetY=24;ctx.fillStyle='#fff';ctx.fillRect(X,Y,CW,CH);ctx.restore()}
+  ctx.save();ctx.beginPath();ctx.rect(X,Y,CW,CH);ctx.clip();T(im);ctx.restore();
+  ctx.save();ctx.strokeStyle=opt.stroke||'rgba(12,12,12,.85)';ctx.lineWidth=1.2;ctx.strokeRect(X,Y,CW,CH);ctx.restore();
+  if(opt.pop){const co=cutout(im,mt);ctx.save();ctx.beginPath();ctx.rect(X-200,Y-opt.pop,CW+400,opt.pop+2);ctx.clip();T(co);ctx.restore()}
+  return {s,srcX,srcTop}}
+// footage in a window (landscape, whole frame scaled)
+function windowed(im,X,Y,w,h,crop){ctx.save();ctx.beginPath();ctx.rect(X,Y,w,h);ctx.clip();const c=crop||[0,0,W,H];ctx.drawImage(im,c[0],c[1],c[2],c[3],X,Y,w,h);ctx.restore()}
+
+/* ---------- bits ---------- */
+function bitsColumn(x,y0,y1,px,col,a,seed){const r=rng(seed);font(px,400,MONO);ctx.save();ctx.fillStyle=col;for(let y=y0;y<y1;y+=px*1.15){ctx.globalAlpha=a*(.35+.65*r());ctx.fillText(r()<.5?'0':'1',x,y)}ctx.restore()}
+
+/* =================== ROWS =================== */
+const ROWS={
+/* ---- TA · Grid flip: the site grid's own cells flip from her world to white, the chapter word lands, cells flip back into the next room ---- */
+async TA(){const A=await img(FR(57.2)),B=await img(FR(59.2));const c=135,ox=(W%c)/2,oy=(H%c)/2,cols=Math.ceil(W/c),rows=Math.ceil(H/c);
+  const prog=[0,.42,1,1,1][K-1],back=[0,0,0,.5,1][K-1];
+  const cellP=(i,j,p,rev)=>{const d=rev?((cols-1-i)+(rows-1-j))/(cols+rows-2):(i+j)/(cols+rows-2);return cl((p*1.6-d*.6-0)/1)*1.0<0?0:cl((p*1.6-d)/0.6)};
+  // base layer
+  if(K<=3)plate(A,1+.03*prog);else plate(B,1.03-.03*back);
+  if(K===1){ctx.fillStyle='rgba(0,0,0,.06)';ctx.fillRect(0,0,W,H);grid({cell:c,ink:'255,255,255',base:.34,fx:520,fy:430,push:60});mono('0:57.20',60,1030,20,'#fff',.0);return}
+  // tiles: each grid cell turns white as a square that grows from its centre (wave = diagonal from her open side); mid-turn tiles carry a green hairline
+  const P2=[];for(let i=-1;i<=cols;i++)for(let j=-1;j<=rows;j++){const x=ox+i*c,y=oy+j*c;let p=K<=3?cellP(i,j,prog,false):1-cellP(i,j,back,true);if(K===5)p=0;P2.push([x,y,p]);
+    if(p<=0)continue;const e=EIO(p),sz=c*e;ctx.fillStyle='#fff';ctx.fillRect(x+(c-sz)/2,y+(c-sz)/2,sz,sz);
+    if(p<1&&p>.05){ctx.save();ctx.strokeStyle=GRN;ctx.globalAlpha=.8*(1-p);ctx.lineWidth=1.4;ctx.strokeRect(x+(c-sz)/2,y+(c-sz)/2,sz,sz);ctx.restore()}}
+  if(K===2){grid({cell:c,ink:'255,255,255',base:.3,clip:[0,0,W,H]});ticks(ox+3*c,oy+2*c,c,c,GRN,16,2);return}
+  // white world
+  if(K!==5)grid({cell:c,base:.14,fx:960,fy:560,push:40,alpha:K===4?.6:1});
+  const n=K===3?9:99,str='Formal methods';
+  mono('IN THEORY',960,440,22,BODY,K===3?1:.9,'c');
+  if(K===5){grid({cell:c,ink:'255,255,255',base:.12,fx:1500,fy:300,push:20});return}
+  ctx.save();if(K===4){ctx.beginPath();P2.forEach(([x,y,p])=>{if(p>0){const sz=c*EIO(p);ctx.rect(x+(c-sz)/2,y+(c-sz)/2,sz,sz)}});ctx.clip()}
+  letters(str,960,600,132,300,INK,n,{align:'c',track:-2});
+  ctx.restore();
+  if(K===3){cross(ox+5*c,oy+3*c,INK);cross(ox+9*c,oy+5*c,INK);ticks(ox+4*c,oy+3*c,c*7,c*2,GRN,18,2)}
+},
+/* ---- TB · Line slice: one white hairline cuts the frame, the frame opens along it like a drawer, chapter card inside, closes on the next shot ---- */
+async TB(){const A=await img(FR(134.9)),B=await img(FR(136.4));const Y=540;
+  if(K===1){plate(A);const x=W*.58;ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y);ctx.lineTo(x,Y);ctx.stroke();ctx.restore();dot(x,Y,6,'#fff');mono('02',x+18,Y-16,24,'#fff');return}
+  const gap=[0,260,1080,300,0][K-1],im=K<=3?A:B;
+  // white world in the gap
+  ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);grid({cell:81,base:.16,fx:960,fy:540});
+  const tw=K===4?1:1;
+  // chapter card
+  ctx.save();if(K===4){ctx.translate(0,Y);ctx.scale(1,.42);ctx.translate(0,-Y)}
+  mono('02 / 03',300,470,24,GRN);
+  if(K!==5)letters('Computational datapath',300,596,112,300,INK,K===2?8:99,{track:-1.5});
+  ctx.restore();
+  // halves
+  const half=(top)=>{ctx.save();ctx.beginPath();if(top)ctx.rect(0,0,W,Y-gap/2);else ctx.rect(0,Y+gap/2,W,H);ctx.clip();ctx.translate(0,top?-gap/2:gap/2);ctx.drawImage(im,0,0,W,H);ctx.restore();
+    ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();const yy=top?Y-gap/2:Y+gap/2;ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.restore()};
+  if(K!==3){half(true);half(false)}
+  if(K===5){plate(B);const x=W*.86;ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,Y);ctx.lineTo(W,Y);ctx.stroke();ctx.restore();dot(x,Y,5,'#fff')}
+  if(K===3){ctx.save();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(300,632);ctx.lineTo(1620,632);ctx.stroke();ctx.restore();dot(1620,632,5,GRN);mono('DEPTH',300,700,20,GREY);mono('DATAPATHS',520,700,20,INK);mono('LIVENESS',790,700,20,GREY)}
+},
+/* ---- TC · Cell dive: the camera pushes into one cell of the grid beside her; the cell becomes the whole frame; pull out of it into the next place ---- */
+async TC(){const A=await img(FR(181.6)),B=await img(FR(183.4));const c=150,cx=690,cy=420;
+  if(K===1){plate(A);ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(0,0,W,H);grid({cell:c,ox:cx-c/2-c*6,oy:cy-c/2-c*4,ink:'255,255,255',base:.3,fx:cx,fy:cy,push:30});
+    ctx.save();ctx.strokeStyle=GRNF;ctx.lineWidth=2;ctx.strokeRect(cx-c/2,cy-c/2,c,c);ctx.restore();ticks(cx-c/2-10,cy-c/2-10,c+20,c+20,'#fff',12,1.5);mono('04',cx-c/2,cy-c/2-24,20,'#fff');return}
+  if(K===2){const s=2.6;plate(A,s,cx,cy,5);ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-cx,-cy);grid({cell:c,ox:cx-c/2-c*6,oy:cy-c/2-c*4,ink:'255,255,255',base:.3});ctx.restore();
+    const S=c*s;ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(cx-S/2,cy-S/2,S,S);ctx.save();ctx.strokeStyle=GRNF;ctx.lineWidth=3;ctx.strokeRect(cx-S/2,cy-S/2,S,S);ctx.restore();
+    mono('04',cx-S/2+16,cy-S/2+36,22,GRN);return}
+  if(K===3){ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);grid({cell:162,base:.14,fx:960,fy:540});ctx.save();ctx.strokeStyle=GRN;ctx.lineWidth=3;ctx.strokeRect(14,14,W-28,H-28);ctx.restore();
+    mono('04',960,452,24,GRN,1,'c');letters('In production',960,600,140,300,INK,99,{align:'c',track:-2});mono('GPUs · CPUs · NETWORKING · CUSTOM SILICON',960,690,20,GREY,1,'c');return}
+  if(K===4){plate(B,1.12,960,540,3);const S=560;ctx.fillStyle=PAPER;ctx.fillRect(960-S/2*1.7,540-S/2,S*1.7,S);ctx.save();ctx.strokeStyle=GRN;ctx.lineWidth=2;ctx.strokeRect(960-S/2*1.7,540-S/2,S*1.7,S);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(960-S/2*1.7,540-S/2,S*1.7,S);ctx.clip();grid({cell:162*.36,base:.14});ctx.restore();letters('In production',960,560,58,300,INK,99,{align:'c',track:-1});return}
+  plate(B);const S=40;ctx.save();ctx.strokeStyle=GRNF;ctx.lineWidth=2;ctx.globalAlpha=.9;ctx.strokeRect(1290-S/2,330-S/2,S,S);ctx.restore();dot(1290,330,3,GRNF);
+},
+/* ---- TD · Bit wash: a band of green 0/1 sweeps the frame (the bitlevel signature), behind it white; the bits settle into the chapter word; wash back the other way ---- */
+async TD(){const A=await img(FR(256.8)),B=await img(FR(258.6));const px=26;
+  const front=[0,.46,1.2,1.2,1.2][K-1]*W;
+  if(K<=2){plate(A);ctx.fillStyle=PAPER;ctx.fillRect(0,0,Math.max(0,front-220),H);
+    if(K===2){ctx.save();ctx.beginPath();ctx.rect(0,0,front-220,H);ctx.clip();grid({cell:81,base:.14});ctx.restore()}
+    for(let x=Math.max(0,front-420);x<front+40;x+=px*.78){const t=(x-(front-420))/460,a=Math.sin(Math.PI*cl(t));const onWhite=x<front-220;bitsColumn(x,-10+((x*7)%40),H+20,px,onWhite?GRN:GRNF,K===1?(x<60?.9:0):a,x|0)}
+    if(K===1){for(let x=0;x<90;x+=px*.78)bitsColumn(x,-10+((x*7)%40),H*.55,px,GRNF,.9,x|0)}
+    return}
+  if(K===3||K===4){ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);grid({cell:81,base:.14,fx:960,fy:560});
+    const str='The team',bx=960-textW(str,150,300,SANS,-2)/2;font(150,300);let x=bx;const r=rng(9);
+    for(let i=0;i<str.length;i++){const ch=str[i],w=ctx.measureText(ch).width;const done=K===4||r()<.45;
+      if(done){ctx.fillStyle=INK;font(150,300);ctx.fillText(ch,x,610)}else if(ch!==' '){font(56,400,MONO);ctx.fillStyle=GRN;for(let a=0;a<3;a++)for(let b=0;b<3;b++){ctx.globalAlpha=.4+.6*r();ctx.fillText(r()<.5?'0':'1',x+a*w/3,520+b*44)}ctx.globalAlpha=1;font(150,300)}x+=w-2}
+    mono('THE PEOPLE BEHIND BITLEVEL',960,420,20,GREY,K===4?1:.0,'c');
+    if(K===4){const f=W*.5;ctx.save();ctx.beginPath();ctx.rect(f+220,0,W,H);ctx.clip();ctx.drawImage(B,0,0,W,H);ctx.restore();
+      for(let x=f;x<f+460;x+=px*.78){const t=(x-f)/460,a=Math.sin(Math.PI*cl(t));bitsColumn(x,-10+((x*7)%40),H+20,px,x>f+220?GRNF:GRN,a,x|0)}}
+    else{for(let i=0;i<70;i++){const r2=rng(i+50);font(26,400,MONO);ctx.fillStyle=GRN;ctx.globalAlpha=.18;ctx.fillText(r2()<.5?'0':'1',r2()*W,r2()*H)}ctx.globalAlpha=1}
+    return}
+  plate(B);for(let x=W-90;x<W;x+=px*.78)bitsColumn(x,-10,H,px,GRNF,.35,x|0);
+},
+/* ---- C1 · The window and the trace (Edit Lobby "stamp frame + road", in Voltai's hairline language) ---- */
+async C1(){const T=[184.6,187.2,191.6,193.5,195.8][K-1],im=await img(FR(T)),mt=await img(MT(T));
+  if(K===1){ // footage shrinking into a window; white canvas appears around it
+    ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);grid({cell:81,base:.16,fx:700,fy:540});const s=.7,w=W*s,h=H*s,X=(W-w)/2-120,Y=(H-h)/2;
+    ctx.save();ctx.shadowColor='rgba(12,12,12,.14)';ctx.shadowBlur=50;ctx.shadowOffsetY=20;ctx.fillRect(X,Y,w,h);ctx.restore();windowed(im,X,Y,w,h);ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.strokeRect(X,Y,w,h);ticks(X-12,Y-12,w+24,h+24,INK,16,1.4);
+    letters('Bitlevel is being used',X,Y-40,44,300,INK,10);return}
+  // settled: portrait window at left, head breaks the top edge
+  const X=150,Y=330,CW=380,CH=480;
+  ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+  const chips=[['GPUs',191.51],['CPUs',192.35],['Networking silicon',193.23],['Custom silicon',194.13],['Hyperscalers',195.45]];
+  const lit=chips.map(c=>T>=c[1]),last=lit.lastIndexOf(true),all=T>=195.45;
+  const nodes=chips.map((c,i)=>({x:880+i*0,y:250+i*150,label:c[0]}));
+  const fx=last>=0?1180:800,fy=last>=0?nodes[last].y:560;
+  grid({cell:81,base:.16,fx,fy});
+  // heading
+  {let hx=letters('in ',X,Y-120,52,300,INK,99);hx=letters('production',hx,Y-120,52,420,GRN,99);letters(' designs',hx,Y-120,52,300,INK,K===2?4:99)}
+  mono('AT TOP SEMICONDUCTOR COMPANIES',X,Y-72,18,K>=3?BODY:GREY,K>=3?1:.0);
+  // trace: from window right edge, bus runs right then fans to chips with 45-degree bends
+  const sx=X+CW,sy=Y+CH*.55,busX=800;const prog=K===2?.55:1;
+  ctx.save();ctx.lineWidth=1.4;ctx.strokeStyle=all?GRN:INK;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+(busX-sx)*Math.min(1,prog*1.8),sy);ctx.stroke();
+  if(K>=3){nodes.forEach((n,i)=>{const on=lit[i];ctx.strokeStyle=all?GRN:(on?INK:'rgba(12,12,12,.22)');ctx.setLineDash(on?[]:[4,6]);const dy=n.y-sy,b=Math.min(Math.abs(dy),120)*Math.sign(dy);
+    ctx.beginPath();ctx.moveTo(busX,sy);ctx.lineTo(busX+Math.abs(b),sy+b);ctx.lineTo(busX+Math.abs(b),n.y);ctx.lineTo(1080,n.y);ctx.stroke()});ctx.setLineDash([])}
+  ctx.restore();dot(sx,sy,4,all?GRN:INK);
+  if(K===2){dot(sx+(busX-sx)*Math.min(1,prog*1.8),sy,5,INK)}
+  // chips
+  if(K>=3)nodes.forEach((n,i)=>{const on=lit[i],cur=i===last&&!all,a=all?1:on?(cur?1:.38):0;if(a<=0){cross(1100,n.y,'rgba(12,12,12,.3)');return}
+    ctx.save();ctx.globalAlpha=a;const cw=64;ctx.fillStyle=cur||all?'rgba(10,122,83,.10)':'#fff';ctx.fillRect(1080,n.y-cw/2,cw,cw);ctx.strokeStyle=cur||all?GRN:INK;ctx.lineWidth=1.3;ctx.strokeRect(1080,n.y-cw/2,cw,cw);
+    for(let p=0;p<4;p++){const o=-cw/2+10+p*14.5;ctx.beginPath();ctx.moveTo(1080+10+p*14.5,n.y-cw/2);ctx.lineTo(1080+10+p*14.5,n.y-cw/2-7);ctx.moveTo(1080+10+p*14.5,n.y+cw/2);ctx.lineTo(1080+10+p*14.5,n.y+cw/2+7);ctx.moveTo(1080+cw,n.y+o+0);ctx.lineTo(1080+cw+7,n.y+o);ctx.stroke()}
+    ctx.restore();letters(n.label,1180,n.y+16,cur?52:44,cur?400:300,cur||all?INK:BODY,99,{alpha:a})});
+  // her window with pop-out
+  card(im,mt,X,Y,CW,CH,{pop:70,span:.58,top:.1});ticks(X-12,Y-12,CW+24,CH+24,INK,14,1.2);mono('LIVE',X,Y+CH+34,16,GREY);
+  if(K===5){ctx.save();ctx.strokeStyle=GRN;ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.strokeRect(X-24,Y-24,CW+48,CH+48);ctx.restore();mono('→ window grows back to full frame on "scalers."',X,Y+CH+34,16,GRN)}
+},
+/* ---- C2 · Cut-out card + UI pieces (Edit Lobby "45-day sprint" card, counters, toggles), Voltai colours ---- */
+async C2(){const T=[199.2,201.8,202.8,203.8,205.3][K-1],im=await img(FR(T)),mt=await img(MT(T));
+  ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+  const X=K===1?700:250,Y=K===1?250:300,CW=K===1?520:420,CH=K===1?640:520;
+  grid({cell:81,base:.16,fx:K===1?960:1200,fy:540});
+  card(im,mt,X,Y,CW,CH,{pop:80,span:.6,top:.09});
+  mono('CUSTOMER DESIGN',X,Y+CH+36,18,GREY);
+  if(K===1){letters('Recently, with a customer',X,Y-60,44,300,INK,12);return}
+  // counter pill
+  const PX=820,PY=300,PW=460,PH=200;
+  ctx.save();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.strokeRect(PX,PY,PW,PH);ctx.restore();ticks(PX-10,PY-10,PW+20,PH+20,INK,12,1.2);
+  mono('BUGS FOUND',PX+28,PY+44,18,BODY);
+  // digits as reels
+  const digit=(d,x,blur,off)=>{ctx.save();ctx.beginPath();ctx.rect(x-6,PY+56,92,130);ctx.clip();if(blur)ctx.filter=`blur(0px)`;font(128,300);ctx.fillStyle=INK;
+    if(blur){for(let k=-1;k<=1;k++){ctx.globalAlpha=k===0?.75:.3;ctx.filter='blur(3px)';ctx.fillText(String((d+k+10)%10),x,PY+170+off+k*120)}}else ctx.fillText(String(d),x,PY+170);ctx.restore()};
+  if(K===2){digit(0,PX+30,1,30);digit(7,PX+108,1,-46)}else{digit(1,PX+30,0,0);digit(0,PX+108,0,0)}
+  if(K>=3){mono('ON ONE DESIGN',PX+28,PY+PH-22,16,GREY,0,'l')}
+  // ten bugs as red cells
+  if(K>=3){for(let i=0;i<10;i++){const bx=PX+250+(i%5)*38,by=PY+80+Math.floor(i/5)*44,a=K===3?cl(1.6-i*.12):1;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=RED;ctx.lineWidth=1.3;ctx.strokeRect(bx,by,28,28);ctx.fillStyle='rgba(185,71,47,.14)';ctx.fillRect(bx,by,28,28);ctx.restore();dot(bx+14,by+14,3,RED,a)}}
+  // sign-off toggle
+  if(K>=4){const TX=820,TY=560,TW=300,TH=84;const flipped=K===5;
+    ctx.save();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.strokeRect(TX,TY,TW,TH);ctx.restore();mono('SIGN-OFF',TX+24,TY+52,22,INK);
+    const sw=100,sh=44,swx=TX+TW-sw-20,swy=TY+(TH-sh)/2;ctx.save();ctx.fillStyle=flipped?'rgba(185,71,47,.14)':'rgba(10,122,83,.14)';ctx.strokeStyle=flipped?RED:GRN;ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(swx,swy,sw,sh,sh/2);ctx.fill();ctx.stroke();ctx.restore();
+    dot(flipped?swx+sh/2:swx+sw-sh/2,swy+sh/2,15,flipped?RED:GRN);
+    if(!flipped)letters('on a sign-off design',TX,TY+TH+70,40,300,INK,99);else{ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=1.2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(PX+PW/2,PY+PH);ctx.lineTo(PX+PW/2,TY);ctx.stroke();ctx.restore()}}
+  // ECO
+  if(K===5){const EX=1340,EY=560,EW=380,EH=200;ctx.save();ctx.fillStyle='rgba(10,122,83,.08)';ctx.fillRect(EX,EY,EW,EH);ctx.strokeStyle=GRN;ctx.lineWidth=1.6;ctx.strokeRect(EX,EY,EW,EH);ctx.restore();ticks(EX-10,EY-10,EW+20,EH+20,GRN,12,1.2);
+    letters('ECO',EX+30,EY+120,104,420,GRN,99,{track:4});mono('ENGINEERING CHANGE ORDER',EX+30,EY+168,16,GRN);
+    ctx.save();ctx.strokeStyle=GRN;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(1120,602);ctx.lineTo(EX,602);ctx.stroke();ctx.restore();dot(EX,602,4,GRN);letters('needed an ECO.',EX,EY+EH+70,40,300,INK,99)}
+}};
+(async()=>{await document.fonts.load("300 40px GeistL");await ROWS[R]();document.title='done'})();
+</script></body></html>

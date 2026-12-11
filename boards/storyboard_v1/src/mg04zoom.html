@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 ICEBERG ZOOM v1 (Akshit 11 Dec 2026: "make it a little more bigger, little more evident. Let it go behind... the lady... add a camera zoom... first it goes to 70%, then it moves up to 30%, and then it zooms out and shows the iceberg").
+     Built on floating A. Camera: push into the mass on 'time' (49.10), tilt up to the tip on 'designing' (51.50), pull out to the whole iceberg (52.55).
+     Cut-out: anim/clean2 (her only, cut at her own right edge so people and chairs behind her stay behind the graphic).
+     Earlier header, floating A, animated (Akshit 11 Dec 2026: "Animate A... a little bigger... behind her, her being masked out...
+     don't make the mask look ugly... very nicely, no pop... smooth animations, blur style animations, SaaS style effect...
+     the numbers should come with a scrolling effect, the rolling number effect").
+     Layers: footage > back (water slab, iceberg, waterline) > her cut-out (clean/her_NNN.png, feathered) > front (labels).
+     Fixed in frame. Goes behind her only at shoulder / hair height (y < 700), never where her hands go.
+     ?w=<seconds into window>, window = footage 0:47.0-0:55.0, frame i = round(w*23.976)+1.
+     Words: companies 47.78, spend 48.40, more 48.82, time 49.20, verifying 49.70-50.32, chip 50.60, actually 51.42,
+     designing 51.88-52.30, So 52.92, this problem 54.26-54.62, next "we're" 54.84. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+text{font-variant-numeric:tabular-nums}
+</style></head>
+<body><div id="cam" class="L" style="transform-origin:0 0"><img id="bg" class="L"><svg id="back" class="L" viewBox="0 0 1920 1080"></svg><img id="her" class="L"><svg id="front" class="L" viewBox="0 0 1920 1080"></svg></div>
+<script>
+const q=new URLSearchParams(location.search),WT=+(q.get('w')||5),FI=Math.round(WT*23.976)+1,T=47.0+WT,NN=String(FI).padStart(3,'0');
+bg.src='../mg04/anim/frames/f_'+NN+'.jpg';her.src='../mg04/anim/clean2/her_'+NN+'.png';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),ROLL=bez(.5,0,.06,1),SOFT=bez(.33,0,.15,1);
+const BACKE=x=>{x=cl(x);const c1=1.1,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const k=(t0,d,e=OUT,t=T)=>e(cl((t-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sx,sy,extra={}){sy=sy??sx;const id='b'+(fid++);if(sx<.05&&sy<.05)return el('g',extra,p);
+ el('defs',{},p).innerHTML=`<filter id="${id}" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="${Math.max(0,sx).toFixed(2)} ${Math.max(0,sy).toFixed(2)}"/></filter>`;return el('g',Object.assign({filter:`url(#${id})`},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,'text-anchor':o.anchor||'start',opacity:o.op??1},o.extra||{}),p);e.textContent=s;return e}
+// SaaS-style entrance: opacity + blur + rise + slight scale, all on one eased value (and the same in reverse to leave)
+function enter(p,t0,d,tOut,dOut,ox,oy,o={}){const a=k(t0,d,o.e||OUT),b=tOut?k(tOut,dOut,IN):0,v=a*(1-b),dy=(1-a)*(o.rise??18)-b*(o.lift??14),s=mix(o.s0??.965,1,a);
+ return blurG(p,mix(o.bl??12,0,a)+b*(o.bl??12),null,{opacity:v.toFixed(3),transform:`translate(${ox},${oy+dy}) scale(${s}) translate(${-ox},${-oy})`})}
+for(const s of [back,front])el('defs',{},s).innerHTML=`
+ <filter id="sh" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#000" flood-opacity=".42"/></filter>
+ <radialGradient id="soft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".40"/><stop offset=".6" stop-color="#000" stop-opacity=".20"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2FB283" stop-opacity=".40"/><stop offset="1" stop-color="#2FB283" stop-opacity="0"/></radialGradient>
+ <linearGradient id="slab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b7a64" stop-opacity=".56"/><stop offset=".55" stop-color="#0d4a3e" stop-opacity=".34"/><stop offset="1" stop-color="#0d4a3e" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity="1"/><stop offset=".9" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+ <linearGradient id="lineX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".15" stop-color="#fff" stop-opacity=".95"/><stop offset=".92" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+ <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="rollfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/><stop offset=".78" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+
+// ---------- layout (bigger than the still: s .62, the slab runs left behind her shoulder) ----------
+const WL=310,BX=1520,S=.82,X0=1250,X1=1920;
+const TOP=[[-170,0],[-128,-82],[-70,-118],[-24,-250],[38,-176],[96,-138],[152,-58],[200,0]];
+const BOT=[[200,0],[330,92],[384,250],[300,424],[160,502],[-40,472],[-232,404],[-334,232],[-292,80],[-170,0]];
+const TC=[6,-70],BC=[34,228],TOPA=[.62,.50,.70,.36,.28,.20,.14],BOTA=[.20,.30,.42,.34,.24,.16,.26,.38,.46,.30],TSY=(502*3/7)/250;
+
+// ---------- timeline ----------
+const OUTT=53.92;                                   // everything leaves 53.92-54.70, gone before "we're" 54.84
+const slabIn=k(47.62,1.0,SOFT),slabOut=k(54.20,.5,IN),slabV=slabIn*(1-slabOut);
+const lineIn=k(47.70,.95,EASE),lineOut=k(54.22,.48,IN);
+const tip=k(48.72,.72,BACKE),tipB=k(48.72,.5,OUT);
+const body=k(49.16,1.05,OUT);
+const sinkB=k(54.02,.55,IN);
+const design=k(51.82,.6,SOFT);
+const bob=2.6*Math.sin(2*Math.PI*(T-47)/3.1);
+const drift=mix(26,0,slabIn)+slabOut*18;            // the whole sea settles down into place, and lifts away at the end
+
+function build(){
+ // soft shade behind the whole graphic so white reads on the bright wall
+ el('ellipse',{cx:1580,cy:420,rx:560,ry:440,fill:'url(#soft)',opacity:(slabV*.95).toFixed(3)},back);
+ const G=blurG(back,mix(16,0,slabIn)+slabOut*14,null,{transform:`translate(0,${drift})`});
+ // water slab (fades at the left, under her shoulder, and towards the bottom)
+ if(slabV>0){const m=el('mask',{id:'mA'},el('defs',{},G));const pour=k(47.80,1.25,SOFT)*(1-k(54.16,.5,IN));const fy=el('linearGradient',{id:'fy',x1:0,y1:0,x2:0,y2:1},el('defs',{},G));el('stop',{offset:0,'stop-color':'#fff','stop-opacity':1},fy);el('stop',{offset:.55,'stop-color':'#fff','stop-opacity':.8},fy);el('stop',{offset:1,'stop-color':'#fff','stop-opacity':0},fy);
+  const m2=el('mask',{id:'mB'},el('defs',{},G));el('rect',{x:X0,y:WL-12,width:X1-X0,height:12+420*pour,fill:'url(#fy)'},m2);el('rect',{x:X0,y:WL-12,width:X1-X0,height:430,fill:'url(#fadeX)',mask:'url(#mB)'},m);
+  const sea=el('g',{mask:'url(#mA)',opacity:slabV.toFixed(3)},G);
+  const amp=mix(7,2.0,k(47.7,1.4,OUT));let d=`M${X0},${WL+420} L${X0},${WL}`;for(let x=X0;x<=X1;x+=8)d+=` L${x},${(WL+amp*Math.sin(x/28+T*2.3)+amp*.4*Math.sin(x/11-T*3)).toFixed(1)}`;d+=` L${X1},${WL+420} Z`;el('path',{d,fill:'url(#slab)'},sea);
+  for(let i=0;i<7;i++){let c='';for(let x=X0;x<=X1;x+=12)c+=(c?' L':'M')+x+','+(WL+30+i*44+6*Math.sin(x/46+T*.9+i*1.7)+2.5*Math.sin(x/17-T*1.3)).toFixed(1);el('path',{d:c,fill:'none',stroke:'#b6f3dd','stroke-width':1,opacity:(.17-i*.02).toFixed(3)},sea)}
+  // light shafts drifting through the water
+  for(let i=0;i<4;i++){const x=1360+i*140+30*Math.sin(T*.5+i*2),w=40+20*(i%2);el('polygon',{points:`${x},${WL} ${x+w},${WL} ${x+w+50},${WL+250} ${x+40},${WL+250}`,fill:'#d9fff1',opacity:(.025+.015*Math.sin(T*1.2+i)).toFixed(3)},sea)}}
+ // iceberg
+ const g0=el('g',{transform:`translate(${BX},${WL+bob+sinkB*90}) scale(${S})`},G),sw=1/S;
+ if(body>0){el('ellipse',{cx:20,cy:250,rx:500,ry:320,fill:'url(#glow)',opacity:(body*.85*(1-sinkB)).toFixed(3)},g0);
+  const g=blurG(g0,mix(14,0,body)+sinkB*12,null,{opacity:(cl(body*1.6)*(1-sinkB)).toFixed(3)}),sx=mix(.5,1,body),P=BOT.map(([x,y])=>[x*sx,y*body]),c=[BC[0]*sx,BC[1]*body];
+  for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(47,178,131,${Math.min(.8,BOTA[i]*1.45*cl(body*1.5-i*.05)).toFixed(3)})`,stroke:'rgba(150,240,205,.45)','stroke-width':.9*sw,'stroke-linejoin':'round'},g);
+  el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#5fe0b0','stroke-width':2.6*sw,'stroke-linejoin':'round'},g)}
+ if(tip>0){const g=blurG(g0,mix(10,0,tipB)+sinkB*10,null,{opacity:(cl(tipB*1.4)*(1-sinkB)).toFixed(3)}),P=TOP.map(([x,y])=>[x*mix(.7,1,tipB),y*tip*TSY]),c=[TC[0],TC[1]*tip*TSY],lift=mix(1,1.45,design);
+  for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(255,255,255,${Math.min(.95,TOPA[i]*lift).toFixed(3)})`,stroke:'rgba(255,255,255,.6)','stroke-width':.9*sw,'stroke-linejoin':'round'},g);
+  el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#fff','stroke-width':2.1*sw,'stroke-linejoin':'round'},g);
+  // a sheen glides across the ice as "designing" lands
+  const sh=k(51.86,.9,EASE);if(sh>0&&sh<1){const id='tipc';el('defs',{},g).innerHTML=`<clipPath id="${id}"><polygon points="${P.map(q=>q.join(',')).join(' ')}"/></clipPath>`;
+   el('rect',{x:mix(-420,260,sh),y:-260,width:150,height:280,fill:'url(#sheen)','clip-path':`url(#${id})`,transform:'skewX(-18)'},g)}}
+ // waterline: draws outward from the ice, retracts back into it at the end
+ const lw=lineIn*(1-lineOut);if(lw>0){const cx=BX,L=(cx-X0)*lw,R=(X1-cx)*lw;
+  const lg=blurG(G,lineOut*6,null,{opacity:cl(lw*2).toFixed(3)});el('rect',{x:cx-L,y:WL-1.5,width:L+R,height:3,fill:'url(#lineX)',filter:'url(#sh)'},lg);
+  el('rect',{x:cx-L,y:WL-5,width:L+R,height:10,fill:'#fff',opacity:.07},lg)}
+
+ // ---------- front: eyebrow + rolling numbers ----------
+ const eb=enter(front,47.52,.7,OUTT+.18,.42,1340,140);
+ txt(eb,1290,112,'Chip design time',{size:28,wt:400,op:.85,extra:{filter:'url(#sh)'}});
+ el('rect',{x:1290,y:128,width:mix(0,64,k(47.7,.8,EASE)),height:1.5,fill:'#fff',opacity:.55},eb);
+ roller(front,{x:1884,y:WL-104,target:30,t0:51.80,size:96,fill:'#fff',sub:'design',subT:52.0,out:OUTT,outD:.4});
+ roller(front,{mid:true,x:BX+24,y:WL+236,target:70,t0:49.60,size:132,fill:'#fff',sub:'verification',subT:49.92,out:OUTT+.08,outD:.4});
+}
+// ---------- rolling number: each digit is a reel that spins up into place, with vertical motion blur ----------
+function roller(p,o){
+ const a=k(o.t0-.06,.55,OUT),b=k(o.out,o.outD,IN);if(a<=0||b>=1)return;
+ const g=enter(p,o.t0-.06,.55,o.out,o.outD,o.x-60,o.y-o.size*.35,{rise:22,bl:10});
+ const meas=txt(g,0,-999,'0',{size:o.size,wt:500,ls:0});const dw=meas.getComputedTextLength();meas.remove();
+ const pm=txt(g,0,-999,'%',{size:o.size,wt:500,ls:0});const pw=pm.getComputedTextLength();pm.remove();
+ const L=o.size*1.04,tens=Math.floor(o.target/10),ones=o.target%10;
+ // reels: tens rolls blank->1..target, ones spins one full turn (0..9, then lands on its digit)
+ const reels=[{items:[' ',...Array.from({length:tens},(_,i)=>String(i+1))],to:tens,t0:o.t0+.04,d:1.05},
+              {items:[...Array.from({length:10},(_,i)=>String(i)),...Array.from({length:ones+1},(_,i)=>String(i))],to:10+ones,t0:o.t0-.02,d:1.2}];
+ const x0=o.mid?o.x-(pw+dw*2)/2:o.x-pw-dw*2,xe=x0+dw*2+pw;
+ const mid=el('mask',{id:'rm'+fid},el('defs',{},g));el('rect',{x:x0-10,y:o.y-L*.92,width:dw*2+20,height:L*1.18,fill:'url(#rollfade)'},mid);
+ const rg=el('g',{mask:`url(#rm${fid++})`},g);
+ reels.forEach((r,j)=>{const pos=t=>r.to*ROLL(cl((t-r.t0)/r.d)),v=Math.abs(pos(T+.012)-pos(T-.012))/.024;   // items per second
+  const bl=Math.min(9,v*L*.0042);const rr=blurG(rg,0,bl);const yy=o.y-pos(T)*L;
+  r.items.forEach((s,i)=>{if(Math.abs(i-pos(T))<1.6)txt(rr,x0+j*dw,yy+i*L,s,{size:o.size,wt:500,fill:o.fill,ls:0,extra:{filter:'url(#sh)'}})})});
+ txt(g,xe-pw,o.y,'%',{size:o.size,wt:500,fill:o.fill,ls:0,extra:{filter:'url(#sh)'}});
+ const sg=enter(g,o.subT,.55,0,0,o.x-60,o.y+40,{rise:12,bl:8});
+ txt(sg,o.mid?(x0+xe)/2:o.x-2,o.y+o.size*.44,o.sub,{size:Math.round(o.size*.36),wt:300,anchor:o.mid?'middle':'end',op:.92,extra:{filter:'url(#sh)'}});
+}
+// ---------- camera: push into the 70%, tilt up to the 30%, pull out to the whole iceberg ----------
+const PULL=bez(.7,0,.2,1);
+function camAt(t){const a=k(49.10,.85,PULL,t),b=k(51.30,.66,PULL,t),c=k(52.40,.85,PULL,t);
+ let z=mix(mix(1,1.6,a),1,c),tx=mix(mix(960,1548,a),960,c),ty=mix(mix(mix(540,530,a),270,b),540,c);
+ const hx=960/z,hy=540/z;return{z,cx:Math.max(hx,Math.min(1920-hx,tx)),cy:Math.max(hy,Math.min(1080-hy,ty))}}
+function camSet(){const c=camAt(T),p=(t)=>{const q=camAt(t);return[960+(1500-q.cx)*q.z,540+(450-q.cy)*q.z,q.z]};
+ const A=p(T-.02),B=p(T+.02),v=Math.hypot(B[0]-A[0],B[1]-A[1])/.04+Math.abs(B[2]-A[2])/.04*600;
+ cam.style.transform=`translate(${960-c.cx*c.z}px,${540-c.cy*c.z}px) scale(${c.z})`;cam.style.filter=v>40?`blur(${Math.min(5,v*.0028).toFixed(2)}px)`:'none'}
+let n=0;const go=()=>{if(++n<3)return;document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{build();camSet();document.title='done'}catch(e){document.title='ERR '+e.message}},30))};
+bg.onload=go;her.onload=go;window.addEventListener('load',go);
+</script></body></html>

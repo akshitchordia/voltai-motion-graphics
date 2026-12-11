@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- MG13 v2 (Akshit 12 Dec 2026: "in production design ... we can't get it transparent because ... the framing will change ... do it like the previous
+     motion graphics ... bring out 5 different segments and place every single thing there. Just keep the aesthetic same, just the white needs to be removed").
+     Her footage stays full frame (no shrink into a window, no white page). Same tree as C1 (header, trunk, 5 branches with check boxes) on her right, white
+     lines and text with a soft shadow, green boxes. Each item forms from bits on her word; earlier items dim. All falls back to bits and blurs out.
+     ?i=<frame> (mg13v2/frames, new base from 185.90 s). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=+(q.get('i')||1);var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,t=+(q.get('t')||(185.90+(I-1)/FPS));
+const HEAD=['in ','production',' designs'],T_HEAD=186.0,OUT=197.1;
+const ITEMS=[['GPUs',191.51],['CPUs',192.35],['Networking silicon',193.23],['Custom silicon',194.13],['Hyperscalers',195.45]];
+const HX=1220,HY=330,TX=1236,FX=1300,IX=1352,IY0=450,DY=88,PX=50;
+function layer(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function put(c,a,b){if(a<=0)return;ctx.save();ctx.globalAlpha=a;if(b>.3)ctx.filter=`blur(${b}px)`;ctx.drawImage(c,0,0);ctx.restore()}
+function onLayer(fn){const c=layer(),k=ctx;ctx=c.getContext('2d');ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=12;fn();ctx=k;return c}
+(async()=>{await document.fonts.load("400 40px GeistL");const F=await img(`../frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  const fin=cl((t-OUT)/.5),keepA=1-fin,keepB=fin*8;if(fin>=1){document.title='done';return}
+  // header: "in production designs" from bits, "production" in green
+  const hp=cl((t-T_HEAD)/.6)*.8*(1-fin);
+  put(onLayer(()=>{let x=HX;HEAD.forEach((s,i)=>{x=bitsWord(s,x,HY,52,0,.38,hp,61+i*5,{align:'l',wt:400,track:0,spread:.12,col:i===1?GRNF:'#fff'})})}),keepA,keepB);
+  // trunk down from the header, then one branch per item as she says it
+  const lines=onLayer(()=>{ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;
+    const tr=EO(cl((t-190.9)/.5)),yEnd=IY0+DY*(ITEMS.length-1);ctx.beginPath();ctx.moveTo(TX,HY+28);ctx.lineTo(TX,lerp(HY+24,IY0+DY*2,tr));ctx.stroke();
+    ITEMS.forEach(([s,ts],i)=>{const b=EO(cl((t-ts+.25)/.35));if(b<=0)return;const y=IY0+DY*i,my=IY0+DY*2;
+      ctx.beginPath();ctx.moveTo(TX,my);const kx=lerp(TX,FX,cl(b*2)),ky=lerp(my,y,cl(b*2));ctx.lineTo(kx,ky);if(b>.5)ctx.lineTo(lerp(FX,IX-22,(b-.5)*2),y);ctx.stroke();
+      if(b>=1){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(TX,my,3.5,0,6.283);ctx.fill()}})});
+  put(lines,keepA,keepB);
+  // items: check box + label from bits; the current one bright, earlier ones dim
+  ITEMS.forEach(([s,ts],i)=>{const p=cl((t-ts+.05)/.6);if(p<=0)return;const y=IY0+DY*i,nxt=ITEMS[i+1]?ITEMS[i+1][1]:OUT,dim=1-.45*cl((t-nxt)/.4);
+    const c=onLayer(()=>{const bx=IX-18,by=y-14,bs=28,bp=EO(cl(p/.4));ctx.strokeStyle=GRNF;ctx.lineWidth=1.8;ctx.globalAlpha=bp;ctx.strokeRect(bx,by,bs,bs);
+      ctx.fillStyle='rgba(47,178,131,.55)';ctx.fillRect(bx+5,by+5,(bs-10)*bp,bs-10);ctx.globalAlpha=1;
+      bitsWord(s,IX+30,y+PX*.36,PX,0,.38,p*.8*(1-fin),71+i*9,{align:'l',wt:400,track:0,spread:.12,col:'#fff'})});
+    put(c,keepA*dim,keepB)});
+  document.title='done'})();
+</script></body></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 C2 v2 "The hidden 70%" (Akshit 11 Dec 2026: v1 masking failed on her hand, it moved with the camera,
+     "looks prototype"). v2: FIXED in frame (no camera track), placed top-right where she never reaches in 0:47.0-0:55.0
+     (checked on every frame's matte: only other people pass there), so no cut-out is needed. Frosted glass panel,
+     faceted shaded iceberg, water with caustics and bubbles, blur-in/blur-out keyframes, shape morphs.
+     ?w=<seconds into window>. Window = footage 0:47.0-0:55.0, frame i = round(w*23.976)+1. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#panel{position:absolute;left:1316px;top:96px;width:564px;height:560px;border-radius:30px;overflow:hidden;transform-origin:100% 0}
+#glass{position:absolute;inset:0;border-radius:30px}
+#sv{position:absolute;left:0;top:0;width:564px;height:560px}
+</style></head>
+<body><img id="bg"><div id="panel"><div id="glass"></div><svg id="sv" viewBox="0 0 564 560"></svg></div>
+<script>
+const q=new URLSearchParams(location.search),WT=+(q.get('w')||5),FI=Math.round(WT*23.976)+1,T=47.0+WT;
+bg.src='../mg04/anim/frames/f_'+String(FI).padStart(3,'0')+'.jpg';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0);
+const BACK=x=>{x=cl(x);const c1=1.15,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const k=(t0,d,e=EASE)=>e(cl((T-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sd,extra={}){const id='b'+(fid++);el('defs',{},p).innerHTML=`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd.toFixed(2)}"/></filter>`;return el('g',Object.assign(sd>.05?{filter:`url(#${id})`}:{},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,'text-anchor':o.anchor||'start',opacity:o.op??1,'font-variant-numeric':'tabular-nums'},o.extra||{}),p);e.textContent=s;return e}
+
+// ---------- layout (panel-local px) ----------
+const PW=564,PH=560,WL=262,CX=178,S=.46;
+// iceberg: outline points (x right, y down; 0 = waterline). Tip above, mass below.
+const TOP=[[-170,0],[-128,-82],[-70,-118],[-24,-250],[38,-176],[96,-138],[152,-58],[200,0]];
+const BOT=[[200,0],[330,92],[384,250],[300,424],[160,502],[-40,472],[-232,404],[-334,232],[-292,80],[-170,0]];
+const TC=[6,-70], BC=[34,228];            // fan centres used for the facet shading
+// light from the upper left: per-facet brightness
+const TOPA=[.62,.50,.70,.36,.28,.20,.14], BOTA=[.20,.30,.42,.34,.24,.16,.26,.38,.46,.30];
+
+function go(){
+ const pin=k(47.52,.55,OUT), pout=k(54.14,.46,IN);
+ if(pin<=0||pout>=1){document.title='done';return}
+ const vis=pin*(1-pout);
+ // panel: frosted glass over the footage, scales and un-blurs in, reverses out
+ panel.style.opacity=vis.toFixed(3);
+ panel.style.transform=`scale(${mix(.955,1,pin)*mix(1,.975,pout)})`;
+ glass.style.backdropFilter=glass.style.webkitBackdropFilter=`blur(${(22*vis).toFixed(1)}px) saturate(1.1)`;
+ glass.style.background=`linear-gradient(160deg, rgba(20,28,26,${(.52*vis).toFixed(3)}), rgba(6,10,9,${(.62*vis).toFixed(3)}))`;
+ glass.style.boxShadow=`inset 0 0 0 1.5px rgba(255,255,255,${(.20*vis).toFixed(3)}), 0 24px 60px rgba(0,0,0,${(.25*vis).toFixed(3)})`;
+ sv.style.filter=`blur(${(mix(14,0,pin)+mix(0,14,pout)).toFixed(2)}px)`;
+ el('defs',{},sv).innerHTML=`
+  <clipPath id="clip"><rect x="0" y="0" width="${PW}" height="${PH}" rx="30"/></clipPath>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14594b" stop-opacity=".78"/><stop offset=".5" stop-color="#0a3a31" stop-opacity=".86"/><stop offset="1" stop-color="#031512" stop-opacity=".94"/></linearGradient>
+  <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6b5a" stop-opacity=".05"/><stop offset="1" stop-color="#031512" stop-opacity=".55"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2FB283" stop-opacity=".45"/><stop offset="1" stop-color="#2FB283" stop-opacity="0"/></radialGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation=".6"/></filter>`;
+ const root=el('g',{'clip-path':'url(#clip)'},sv);
+ // eyebrow
+ const eb=k(47.78,.5,OUT);
+ txt(root,36,58+(1-eb)*8,'Chip design time',{size:25,wt:400,op:.72*eb,ls:-.2});
+ el('line',{x1:36,y1:80,x2:36+(PW-72)*k(47.88,.6),y2:80,stroke:'#fff','stroke-width':1,opacity:.28},root);
+ // ----- water -----
+ const rise=k(47.92,.85,OUT), drain=k(54.06,.4,IN);
+ const level=WL+(1-rise)*(PH-WL+30)+drain*(PH-WL+30);
+ const amp=mix(14,1.6,k(48.0,1.0,OUT));
+ const wave=x=>level+amp*Math.sin(x/52+T*2.4)+amp*.5*Math.sin(x/23-T*3.3);
+ let d=`M-20,${PH+40} L-20,${wave(-20).toFixed(1)}`;for(let x=-20;x<=PW+20;x+=8)d+=` L${x},${wave(x).toFixed(1)}`;d+=` L${PW+20},${PH+40} Z`;
+ el('path',{d,fill:'url(#sea)'},root);
+ // caustic light ribbons under the surface
+ for(let i=0;i<9;i++){const y=level+26+i*30,ph=T*(.6+i*.07)+i*1.7;let c='';for(let x=-20;x<=PW+20;x+=12){const yy=y+5*Math.sin(x/38+ph)+3*Math.sin(x/17-ph*1.3);c+=(c?' L':'M')+x+','+yy.toFixed(1)}
+  el('path',{d:c,fill:'none',stroke:'#a8f0d6','stroke-width':1,opacity:(.10-i*.009)*rise*(1-drain)},root)}
+ // ----- iceberg -----
+ const tip=k(48.80,.62,BACK), body=k(49.18,1.0,OUT), design=k(51.82,.45,OUT), sink=k(54.0,.5,IN);
+ const bob=2.6*Math.sin(2*Math.PI*T/2.9), tilt=.5*Math.sin(2*Math.PI*T/3.7+.6);
+ const ib=el('g',{transform:`translate(${CX},${level+bob+sink*170}) rotate(${tilt}) scale(${S})`},root);
+ if(body>0){el('ellipse',{cx:20,cy:250,rx:470,ry:300,fill:'url(#glow)',opacity:body*.9},ib);
+  const g=blurG(ib,mix(12,0,body)),sx=mix(.55,1,body),P=BOT.map(([x,y])=>[x*sx,y*body]),c=[BC[0]*sx,BC[1]*body];
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],fk=cl(body*1.4-i*.04);
+   el('polygon',{points:`${a} ${b} ${c}`,fill:`rgba(47,178,131,${(BOTA[i]*fk).toFixed(3)})`,stroke:'rgba(140,235,200,.35)','stroke-width':1.6,'stroke-linejoin':'round'},g)}
+  el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:'none',stroke:GR,'stroke-width':3.2,'stroke-linejoin':'round'},g)}
+ if(tip>0){const g=blurG(ib,mix(9,0,k(48.8,.45,OUT))),P=TOP.map(([x,y])=>[x,y*tip]),c=[TC[0],TC[1]*tip],lift=mix(1,1.55,design);
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];el('polygon',{points:`${a} ${b} ${c}`,fill:`rgba(255,255,255,${Math.min(.95,TOPA[i]*lift).toFixed(3)})`,stroke:'rgba(255,255,255,.55)','stroke-width':1.4,'stroke-linejoin':'round'},g)}
+  el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#fff','stroke-width':3,'stroke-linejoin':'round'},g)
+  // foam where the ice meets the water
+  for(const [x,w] of [[-176,26],[206,22]])el('ellipse',{cx:x,cy:2,rx:w*tip,ry:4,fill:'#fff',opacity:.35*tip},ib)}
+ // the water over the submerged part: makes it read as under water (haze), then the surface line on top
+ el('path',{d,fill:'url(#haze)'},root);
+ // bubbles rising from the mass
+ if(body>.3)for(let i=0;i<10;i++){const per=2.2+i*.23,ph=((T*1.0+i*.37)%per)/per,x=CX+(-120+i*27)*S+6*Math.sin(T*2+i),y=mix(level+210,level+14,ph);
+  el('circle',{cx:x,cy:y,r:1.4+(i%3)*.7,fill:'none',stroke:'#c9f5e4','stroke-width':1,opacity:.45*Math.sin(Math.PI*ph)*(1-drain)},root)}
+ let dl='';for(let x=-20;x<=PW+20;x+=6)dl+=(dl?' L':'M')+x+','+wave(x).toFixed(1);
+ el('path',{d:dl,fill:'none',stroke:'#fff','stroke-width':1.8,opacity:.85*k(48.35,.5)*(1-drain)},root);
+ // ----- labels: right column, leaders to the ice -----
+ const LX=PW-36, outL=k(53.98,.3,IN);
+ const l70=k(49.62,.45,OUT);
+ if(l70>0){const g=blurG(root,mix(12,0,l70)+outL*12,{opacity:l70*(1-outL)}),y=level+178+(1-l70)*14;
+  txt(g,LX,y,Math.round(70*k(49.62,.70,OUT))+'%',{size:92,wt:500,fill:GR,anchor:'end',ls:-2});
+  txt(g,LX,y+40,'verification',{size:30,wt:300,anchor:'end',op:.9});
+}
+ if(design>0){const g=blurG(root,mix(12,0,design)+outL*12,{opacity:design*(1-outL)}),y=level-66+(1-design)*14;
+  txt(g,LX,y,'30%',{size:80,wt:500,anchor:'end',ls:-2});
+  txt(g,LX,y+36,'design',{size:30,wt:300,anchor:'end',op:.9});
+  const ld=k(52.0,.4);const x0=LX-160,y0=y-26,x1=CX+70*S,y1=level+bob-95*S;el('line',{x1:x0,y1:y0,x2:mix(x0,x1,ld),y2:mix(y0,y1,ld),stroke:'#fff','stroke-width':1.2,opacity:.75},g);if(ld>.95)el('circle',{cx:x1,cy:y1,r:3.5,fill:'#fff'},g)}
+ document.title='done'}
+window.addEventListener('load',()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message}},30))});
+</script></body></html>

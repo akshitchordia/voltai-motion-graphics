@@ -1,0 +1,182 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 iceberg round 2 (Akshit 11 Dec 2026: "give me 4 options... use the whole video or one side...
+     make it look really cool... similar iceberg style animations only"). All fixed in frame, none needs a cut-out of her.
+     ?v=1|2|3|4 &w=<seconds into window>. Window = footage 0:47.0-0:55.0, frame i = round(w*23.976)+1.
+     1 WATERLINE  whole frame: the room's lower third goes under water (refracted), she stands in it, iceberg on the right
+     2 DEEP COLUMN  right side, full height: column = 100% of the time, waterline at 30%, a scan descends through the 70%
+     3 SONAR  top right: a 3D wireframe iceberg turns slowly, a sonar scan reveals the hidden mass
+     4 THE DIVE  whole frame: the camera dips under the surface on "verifying" to show the mass, then comes back up
+     Words: companies 47.78, spend 48.40, more 48.82, time 49.20, verifying 49.70-50.32, chip 50.60, actually 51.42,
+     designing 51.88-52.30, it 52.64, this problem 54.26-54.62, next "we're" 54.84. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#glass{position:absolute;display:none}
+</style></head>
+<body><canvas id="cv" class="L" width="1920" height="1080"></canvas><div id="glass"></div><svg id="sv" class="L" viewBox="0 0 1920 1080"></svg>
+<script>
+const q=new URLSearchParams(location.search),V=+(q.get('v')||1),WT=+(q.get('w')||3),FI=Math.round(WT*23.976)+1,T=47.0+WT;
+const SRC='../mg04/anim/frames/f_'+String(FI).padStart(3,'0')+'.jpg';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const ctx=cv.getContext('2d');
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0),CAM=bez(.7,0,.2,1);
+const BACK=x=>{x=cl(x);const c1=1.15,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const k=(t0,d,e=EASE,t=T)=>e(cl((t-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sd,extra={}){const id='b'+(fid++);el('defs',{},p).innerHTML=`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(0,sd).toFixed(2)}"/></filter>`;return el('g',Object.assign(sd>.05?{filter:`url(#${id})`}:{},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,'text-anchor':o.anchor||'start',opacity:o.op??1,'font-variant-numeric':'tabular-nums'},o.extra||{}),p);e.textContent=s;return e}
+el('defs',{},sv).innerHTML=`
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14594b" stop-opacity=".50"/><stop offset=".55" stop-color="#0a3a31" stop-opacity=".70"/><stop offset="1" stop-color="#03130f" stop-opacity=".86"/></linearGradient>
+ <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16614f" stop-opacity=".93"/><stop offset=".5" stop-color="#0a3a31" stop-opacity=".97"/><stop offset="1" stop-color="#020d0b" stop-opacity="1"/></linearGradient>
+ <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff5e2" stop-opacity=".22"/><stop offset="1" stop-color="#bff5e2" stop-opacity="0"/></linearGradient>
+ <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c6b5a" stop-opacity=".04"/><stop offset="1" stop-color="#031512" stop-opacity=".5"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2FB283" stop-opacity=".42"/><stop offset="1" stop-color="#2FB283" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vig" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".65" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#000" flood-opacity=".42"/></filter>`;
+
+// ---------- shared iceberg (faceted, lit from the upper left; tip morphs up, body unfolds down) ----------
+const TOP=[[-170,0],[-128,-82],[-70,-118],[-24,-250],[38,-176],[96,-138],[152,-58],[200,0]];
+const BOT=[[200,0],[330,92],[384,250],[300,424],[160,502],[-40,472],[-232,404],[-334,232],[-292,80],[-170,0]];
+const TC=[6,-70],BC=[34,228],TOPA=[.62,.50,.70,.36,.28,.20,.14],BOTA=[.20,.30,.42,.34,.24,.16,.26,.38,.46,.30];
+function berg(p,o){ // o: x,y,s, tsy (tip height scale), bsy (body depth scale), tip, body, design, rot, tipBlur, bodyBlur, glow
+ const g0=el('g',{transform:`translate(${o.x},${o.y}) rotate(${o.rot||0}) scale(${o.s})`},p),tsy=o.tsy||1,bsy=o.bsy||1;
+ if(o.body>0){if(o.glow!==0)el('ellipse',{cx:20,cy:250*bsy,rx:480,ry:320*bsy,fill:'url(#glow)',opacity:o.body*(o.glow??.9)},g0);
+  const g=blurG(g0,o.bodyBlur??mix(12,0,o.body)),sx=mix(.55,1,o.body),P=BOT.map(([x,y])=>[x*sx,y*o.body*bsy]),c=[BC[0]*sx,BC[1]*o.body*bsy];
+  for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(47,178,131,${(BOTA[i]*cl(o.body*1.4-i*.04)).toFixed(3)})`,stroke:'rgba(140,235,200,.35)','stroke-width':1.6/o.s*.5,'stroke-linejoin':'round'},g);
+  el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:GR,'stroke-width':1.6/o.s,'stroke-linejoin':'round'},g)}
+ if(o.tip>0){const g=blurG(g0,o.tipBlur??0),P=TOP.map(([x,y])=>[x,y*o.tip*tsy]),c=[TC[0],TC[1]*o.tip*tsy],lift=mix(1,1.55,o.design||0);
+  for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(255,255,255,${Math.min(.95,TOPA[i]*lift).toFixed(3)})`,stroke:'rgba(255,255,255,.55)','stroke-width':1.4/o.s*.5,'stroke-linejoin':'round'},g);
+  el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#fff','stroke-width':1.5/o.s,'stroke-linejoin':'round'},g);
+  for(const [x,w] of [[-176,26],[206,22]])el('ellipse',{cx:x,cy:2,rx:w*o.tip,ry:4,fill:'#fff',opacity:.35*o.tip},g0)}
+ return g0}
+const waveF=(level,amp,f1=95,f2=41)=>x=>level+amp*Math.sin(x/f1+T*2.2)+amp*.45*Math.sin(x/f2-T*3.1);
+function waterPath(wave,x0,x1,bottom){let d=`M${x0},${bottom} L${x0},${wave(x0).toFixed(1)}`;for(let x=x0;x<=x1;x+=10)d+=` L${x},${wave(x).toFixed(1)}`;return d+` L${x1},${bottom} Z`}
+function surface(p,wave,x0,x1,op){let d='';for(let x=x0;x<=x1;x+=8)d+=(d?' L':'M')+x+','+wave(x).toFixed(1);el('path',{d,fill:'none',stroke:'#fff','stroke-width':1.8,opacity:op},p);
+ let h='';for(let x=x0;x<=x1;x+=8)h+=(h?' L':'M')+x+','+(wave(x)-3).toFixed(1);el('path',{d:h,fill:'none',stroke:'#fff','stroke-width':5,opacity:op*.08},p)}
+function caustics(p,top,x0,x1,n,op){for(let i=0;i<n;i++){const y=top+28+i*34,ph=T*(.6+i*.07)+i*1.7;let c='';for(let x=x0;x<=x1;x+=14){const yy=y+6*Math.sin(x/44+ph)+3*Math.sin(x/19-ph*1.3);c+=(c?' L':'M')+x+','+yy.toFixed(1)}
+ el('path',{d:c,fill:'none',stroke:'#a8f0d6','stroke-width':1.1,opacity:Math.max(0,(.12-i*.011))*op},p)}}
+function bubbles(p,cx,top,depth,spread,n,op){for(let i=0;i<n;i++){const per=2.0+i*.21,ph=((T+i*.37)%per)/per,x=cx+(-.5+i/n)*spread+6*Math.sin(T*2+i),y=mix(top+depth,top+12,ph);
+ el('circle',{cx:x,cy:y,r:1.6+(i%3)*.9,fill:'none',stroke:'#c9f5e4','stroke-width':1.1,opacity:.5*Math.sin(Math.PI*ph)*op},p)}}
+function label(p,x,y,big,sub,o){const g=blurG(p,o.blur||0,{opacity:o.op??1});txt(g,x,y,big,{size:o.size||100,wt:500,fill:o.fill||'#fff',anchor:o.anchor||'start',ls:-2,extra:{filter:'url(#sh)'}});
+ if(sub)txt(g,x+(o.anchor=='end'?-2:o.anchor=='middle'?0:4),y+(o.subdy||44),sub,{size:o.subsize||34,wt:300,anchor:o.anchor||'start',op:.92,extra:{filter:'url(#sh)'}});return g}
+function plate(dy=0,blur=0){ctx.filter=blur>.2?`blur(${blur.toFixed(1)}px)`:'none';ctx.drawImage(IMG,0,dy,1920,1080);ctx.filter='none'}
+
+// ======================= 1  WATERLINE (whole frame) =======================
+function v1(){
+ const rise=k(47.70,.95,OUT),drain=k(54.05,.5,IN),level=mix(1110,700,rise)+drain*410,amp=mix(16,2.4,k(47.8,1.1,OUT))+drain*8;
+ plate();
+ // refraction: the footage under the surface wobbles
+ if(level<1080){for(let y=Math.floor(level);y<1080;y+=2){const dpt=cl((y-level)/120),off=(5*Math.sin(y/17+T*5.2)+2.4*Math.sin(y/7-T*7))*dpt;ctx.drawImage(IMG,0,y,1920,2,off,y,1920,2)}}
+ const wave=waveF(level,amp);
+ el('path',{d:waterPath(wave,-20,1940,1100),fill:'url(#sea)'},sv);
+ caustics(sv,level,-20,1940,9,rise*(1-drain));
+ const tip=k(48.80,.62,BACK),body=k(49.18,1.0,OUT),design=k(51.82,.45,OUT),sink=k(53.98,.5,IN),bob=3*Math.sin(2*Math.PI*T/2.9);
+ const bx=1600,by=level+bob+sink*260;
+ berg(sv,{x:bx,y:by,s:.62,tip,body,design,rot:.5*Math.sin(2*Math.PI*T/3.7),tipBlur:mix(9,0,k(48.8,.45,OUT))+sink*8,bodyBlur:mix(12,0,body)+sink*10});
+ el('path',{d:waterPath(wave,-20,1940,1100),fill:'url(#haze)'},sv);
+ if(body>.3)bubbles(sv,bx,level,330,300,10,1-drain);
+ surface(sv,wave,-20,1940,.85*k(48.3,.5)*(1-drain));
+ const outL=k(53.92,.3,IN),l70=k(49.62,.45,OUT);
+ if(l70>0)label(sv,bx+10,by+215+(1-l70)*14,Math.round(70*k(49.62,.7,OUT))+'%','verification',{size:118,fill:'#fff',anchor:'middle',blur:mix(12,0,l70)+outL*12,op:l70*(1-outL)});
+ if(design>0)label(sv,1752,level-88+(1-design)*14,'30%','design',{size:80,anchor:'start',blur:mix(12,0,design)+outL*12,op:design*(1-outL),subdy:38,subsize:30});
+}
+// ======================= 2  DEEP COLUMN (right side, full height) =======================
+function v2(){
+ const X0=1496,W=424,TOPY=40,BOTY=1040,WL=TOPY+.3*(BOTY-TOPY);   // the column is 100% of the time; waterline at 30%
+ const pin=k(47.52,.6,OUT),pout=k(54.08,.5,IN),vis=pin*(1-pout),dx=(1-pin)*90+pout*90;
+ plate();
+ if(vis<=0)return;
+ glass.style.display='block';Object.assign(glass.style,{left:(X0+dx)+'px',top:'0px',width:(W+40)+'px',height:'1080px',opacity:vis,backdropFilter:`blur(${(20*vis).toFixed(1)}px)`,webkitBackdropFilter:`blur(${(20*vis).toFixed(1)}px)`,
+  background:'linear-gradient(180deg,rgba(14,20,19,.46),rgba(6,10,9,.52))',boxShadow:'inset 1.5px 0 0 rgba(255,255,255,.22)'});
+ const G=blurG(sv,mix(14,0,pin)+pout*14,{transform:`translate(${dx},0)`,opacity:vis});
+ // water fills the lower 70%
+ const fill=k(47.95,.8,OUT),lv=mix(BOTY+40,WL,fill),wave=x=>lv+mix(10,1.6,k(48.0,1.0,OUT))*Math.sin(x/40+T*2.6);
+ el('path',{d:waterPath(wave,X0,1940,1100),fill:'url(#sea)'},G);
+ caustics(G,lv,X0,1940,8,fill);
+ // gauge on the inner edge: 10 steps of 10%
+ const gx=X0+34;el('line',{x1:gx,y1:TOPY,x2:gx,y2:BOTY,stroke:'#fff','stroke-width':1.2,opacity:.45*k(47.7,.6)},G);
+ const scan=k(49.18,1.12,EASE),scanY=mix(WL,BOTY,scan);
+ for(let i=0;i<=10;i++){const y=mix(TOPY,BOTY,i/10),under=y>WL+1,lit=under&&y<=scanY+1,on=k(47.75+i*.04,.4,OUT);
+  el('line',{x1:gx,y1:y,x2:gx+(i%5==0?22:12),y2:y,stroke:lit?GR:'#fff','stroke-width':lit?2:1.2,opacity:on*(lit?1:.55)},G)}
+ txt(G,gx+30,TOPY+10,'0',{size:20,op:.55*k(47.8,.4)});txt(G,gx+30,BOTY+6,'100',{size:20,op:.55*k(47.8,.4)});
+ // iceberg: tip fills the top 30%, the mass the bottom 70%
+ const tip=k(48.80,.62,BACK),design=k(51.82,.45,OUT),bob=2.4*Math.sin(2*Math.PI*T/2.9),bx=X0+250;
+ const clipId='cc';el('defs',{},G).innerHTML=`<clipPath id="${clipId}"><rect x="${X0}" y="0" width="${W+40}" height="${scanY+bob+2}"/></clipPath>`;
+ const reveal=el('g',{'clip-path':`url(#${clipId})`},G);
+ berg(reveal,{x:bx,y:WL+bob,s:.40,tsy:1.75,bsy:1.62,tip:0,body:scan>0?1:0,glow:.8,bodyBlur:0});
+ berg(G,{x:bx,y:WL+bob,s:.40,tsy:1.75,tip,body:0,design,tipBlur:mix(9,0,k(48.8,.45,OUT))});
+ el('path',{d:waterPath(wave,X0,1940,1100),fill:'url(#haze)'},G);
+ if(scan>.2)bubbles(G,bx,WL,560,220,9,1);
+ // the scan line descending through the water
+ if(scan>0&&scan<1){el('line',{x1:X0,y1:scanY,x2:1940,y2:scanY,stroke:GR,'stroke-width':2,opacity:.9},G);el('rect',{x:X0,y:scanY-40,width:W+40,height:40,fill:GR,opacity:.10},G)}
+ let d='';for(let x=X0;x<=1940;x+=8)d+=(d?' L':'M')+x+','+wave(x).toFixed(1);el('path',{d,fill:'none',stroke:'#fff','stroke-width':1.8,opacity:.85*k(48.3,.5)},G);
+ const outL=k(53.95,.3,IN),l70=k(49.30,.4,OUT);
+ if(l70>0)label(G,1888,BOTY-70,Math.round(70*scan)+'%','verification',{size:104,fill:GR,anchor:'end',blur:mix(12,0,l70)+outL*12,op:l70*(1-outL),subdy:42,subsize:32});
+ if(design>0)label(G,1888,TOPY+92,'30%','design',{size:84,anchor:'end',blur:mix(12,0,design)+outL*12,op:design*(1-outL),subdy:38,subsize:30});
+}
+// ======================= 3  SONAR (top right, 3D wireframe) =======================
+function v3(){
+ plate();
+ const cx=1556,cy=338,pin=k(47.55,.6,OUT),pout=k(54.05,.5,IN),vis=pin*(1-pout);if(vis<=0)return;
+ el('ellipse',{cx,cy:cy+40,rx:520,ry:420,fill:'url(#vig)',opacity:vis},sv);
+ const G=blurG(sv,mix(14,0,pin)+pout*14,{opacity:vis});
+ const rot=T*.42+1.2, tiltX=-.30, f=1100, SC=1.12;
+ const P3=(x,y,z)=>{const c=Math.cos(rot),s=Math.sin(rot);let X=x*c+z*s,Z=-x*s+z*c;const ct=Math.cos(tiltX),st=Math.sin(tiltX);let Y=y*ct-Z*st;Z=y*st+Z*ct;const w=f/(f+Z+420);return[cx+X*w*SC,cy+Y*w*SC,Z]};
+ // water plane: perspective ring with ticks, and sonar pulses expanding on it
+ const plane=k(47.75,.7,OUT);
+ for(const [r,op] of [[300,.75],[220,.22]]){let d='';for(let a=0;a<=Math.PI*2*plane+.001;a+=.06){const[x,y]=P3(r*Math.cos(a),0,r*Math.sin(a));d+=(d?' L':'M')+x.toFixed(1)+','+y.toFixed(1)}el('path',{d,fill:'none',stroke:'#fff','stroke-width':1.3,opacity:op},G)}
+ for(let i=0;i<48;i++){const a=i/48*Math.PI*2;if(a>Math.PI*2*plane)break;const[x1,y1]=P3(300*Math.cos(a),0,300*Math.sin(a)),[x2,y2]=P3((i%4?310:322)*Math.cos(a),0,(i%4?310:322)*Math.sin(a));el('line',{x1,y1,x2,y2,stroke:'#fff','stroke-width':1,opacity:.6},G)}
+ if(T>48.4)for(let j=0;j<3;j++){const ph=((T-48.4)/1.8+j/3)%1,r=60+ph*300;let d='';for(let a=0;a<=Math.PI*2+.01;a+=.08){const[x,y]=P3(r*Math.cos(a),0,r*Math.sin(a));d+=(d?' L':'M')+x.toFixed(1)+','+y.toFixed(1)}el('path',{d,fill:'none',stroke:GR,'stroke-width':1.4,opacity:.5*(1-ph)*k(48.4,.4)},G)}
+ // the mesh: rings top->bottom, irregular radius. y<0 above water.
+ const RINGS=10,SEG=11,tip=k(48.80,.62,BACK),scan=k(49.18,1.1,EASE),design=k(51.82,.45,OUT);
+ const prof=v=>{if(v<.3){return[mix(-150,0,v/.3)*mix(.2,1,tip),70*Math.pow(v/.3,.9)]}const u=(v-.3)/.7;return[u*300,(70+560*u*(1-u))*(1-Math.pow(u,5))]};
+ const scanDepth=scan*300;
+ const V3=[];for(let j=0;j<=RINGS;j++){const v=j/RINGS,[y,r]=prof(v);V3.push([]);for(let i=0;i<SEG;i++){const a=i/SEG*Math.PI*2,n=1+.18*Math.sin(3*a+1.3+j)+.10*Math.sin(5*a+v*7);V3[j].push([r*n*Math.cos(a),y,r*n*Math.sin(a)])}}
+ const edge=(A,B)=>{const ya=A[1],yb=B[1],above=ya<=0&&yb<=0;if(!above&&(Math.max(ya,yb)>scanDepth))return;if(above&&tip<=0)return;
+  const[x1,y1,z1]=P3(...A),[x2,y2,z2]=P3(...B),zz=(z1+z2)/2,front=cl(.35+(-zz/300)*.65);
+  el('line',{x1,y1,x2,y2,stroke:above?'#fff':GR,'stroke-width':above?(1.2+design*.8):1.4,opacity:(above?mix(.45,1,front)*mix(.8,1,design):mix(.3,.95,front)),'stroke-linecap':'round'},G)};
+ for(let j=0;j<=RINGS;j++)for(let i=0;i<SEG;i++){if(j>0)edge(V3[j][i],V3[j][(i+1)%SEG]);if(j<RINGS)edge(V3[j][i],V3[j+1][i]);if(j<RINGS&&j>0)edge(V3[j][i],V3[j+1][(i+1)%SEG])}
+ // vertex dots on the revealed part
+ for(let j=1;j<RINGS;j++)for(let i=0;i<SEG;i++){const A=V3[j][i];if(A[1]>scanDepth)continue;const[x,y,z]=P3(...A);el('circle',{cx:x,cy:y,r:2.2,fill:A[1]<=0?'#fff':GR,opacity:cl(.3+(-z/300)*.7)},G)}
+ // scan plane sweeping down
+ if(scan>0&&scan<1){let d='';for(let a=0;a<=Math.PI*2+.01;a+=.08){const[x,y]=P3(230*Math.cos(a),scanDepth,230*Math.sin(a));d+=(d?' L':'M')+x.toFixed(1)+','+y.toFixed(1)}el('path',{d,fill:'rgba(47,178,131,.10)',stroke:GR,'stroke-width':1.6,opacity:.9},G)}
+ const outL=k(53.95,.3,IN),l70=k(49.62,.45,OUT);
+ if(l70>0)label(G,1878,cy+290,Math.round(70*k(49.62,.7,OUT))+'%','verification',{size:96,fill:GR,anchor:'end',blur:mix(12,0,l70)+outL*12,op:l70*(1-outL),subdy:40,subsize:30});
+ if(design>0)label(G,1878,cy-150,'30%','design',{size:76,anchor:'end',blur:mix(12,0,design)+outL*12,op:design*(1-outL),subdy:36,subsize:28});
+}
+// ======================= 4  THE DIVE (whole frame) =======================
+function v4(){
+ const WLw=870, D=720;                               // waterline in world px; dive depth
+ const dive=t=>k(49.12,.64,CAM,t)*D - k(51.50,.58,CAM,t)*D + k(49.80,1.7,x=>x,t)*(1-k(51.50,.58,CAM,t))*34;
+ const off=dive(T),vel=Math.abs(dive(T+.02)-dive(T-.02))/.04;   // px per second
+ const pb=Math.min(22,vel*.012);
+ plate(-off,pb);
+ const rise=k(47.70,.95,OUT),drain=k(54.05,.5,IN),lvW=mix(1130,WLw,rise)+drain*260,level=lvW-off,amp=mix(14,2.2,k(47.8,1.1,OUT))+drain*8;
+ const wave=waveF(level,amp);
+ const under=cl(off/D);
+ el('path',{d:waterPath(wave,-20,1940,2400),fill:under>0?'url(#deep)':'url(#sea)'},sv);
+ if(under>0)el('path',{d:waterPath(wave,-20,1940,2400),fill:'url(#sea)',opacity:1-under},sv);
+ // light rays from the surface, marine snow
+ if(under>.02){for(let i=0;i<6;i++){const x=[150,520,760,1130,1420,1700][i]+40*Math.sin(T*.7+i),w=[110,60,150,70,120,80][i],sk=160;el('polygon',{points:`${x},${level} ${x+w},${level} ${x+w+sk},${level+900} ${x+sk-60},${level+900}`,fill:'url(#ray)',opacity:under*[.55,.25,.4,.18,.5,.3][i]*(.6+.4*Math.sin(T*1.1+i*2.3))},sv)}
+  for(let i=0;i<46;i++){const x=(i*137.5%1920),y=level+40+((i*91+T*14)%900),r=1+(i%3)*.6;el('circle',{cx:x+8*Math.sin(T+i),cy:y,r,fill:'#cfeee3',opacity:.28*under},sv)}}
+ caustics(sv,level,-20,1940,9,rise*(1-drain));
+ const tip=k(48.80,.62,BACK),body=k(49.20,.9,OUT),design=k(51.82,.45,OUT),sink=k(53.98,.5,IN),bob=3*Math.sin(2*Math.PI*T/2.9);
+ const bx=1690,by=level+bob+sink*260;
+ berg(sv,{x:bx,y:by,s:1.32,tsy:.55,bsy:1,tip,body,design,rot:.4*Math.sin(2*Math.PI*T/3.7),tipBlur:mix(9,0,k(48.8,.45,OUT))+sink*8+pb*.5,bodyBlur:mix(12,0,body)+pb*.6,glow:.9});
+ el('path',{d:waterPath(wave,-20,1940,2400),fill:'url(#haze)',opacity:1-under*.6},sv);
+ if(body>.3)bubbles(sv,bx-120,level,640,500,14,under);
+ surface(sv,wave,-20,1940,.85*k(48.3,.5)*(1-drain));
+ // underwater title: the hidden 70%
+ const l70=k(49.62,.45,OUT)*(1-k(51.30,.3,IN));
+ if(l70>0){const g=label(sv,150,level+330+(1-l70)*16,Math.round(70*k(49.62,.7,OUT))+'%','',{size:240,fill:'#fff',blur:mix(14,0,l70)+pb*.4,op:l70});
+  const s2=k(49.95,.45,OUT)*(1-k(51.30,.3,IN));if(s2>0){const g2=blurG(sv,mix(10,0,s2),{opacity:s2});txt(g2,160,level+400,'of chip design time',{size:46,wt:300,extra:{filter:'url(#sh)'}});txt(g2,160,level+456,'goes to verification',{size:46,wt:300,fill:'#fff',extra:{filter:'url(#sh)'}})}}
+ const outL=k(53.92,.3,IN);
+ if(design>0)label(sv,bx,level-224+(1-design)*14,'30%','design',{size:80,anchor:'middle',blur:mix(12,0,design)+outL*12,op:design*(1-outL),subdy:38,subsize:30});
+}
+const IMG=new Image();IMG.onload=()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{[0,v1,v2,v3,v4][V]();document.title='done'}catch(e){document.title='ERR '+e.message}},30))};IMG.src=SRC;
+</script></body></html>

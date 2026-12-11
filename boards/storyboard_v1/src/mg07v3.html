@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG07 v3 (11 Dec 2026). Akshit: "from the logic gate, switch to that doubling tree ... shape morphing ... use the entire screen and just mask her out
+     ... From left to right is growing, and as it's growing to the right, the left part just dissolve ... Smooth blur animation ... ease in ease out."
+     New base, window 87.003-94.218 s (frames 2086-2258). ?f=N, f_N time = (2085+N)/23.976.
+     Words: "formal" 87.48, "scale" 88.24, "large" 88.66, "designs" 88.92, silence to 94.28.
+     The MG03 gate (born green) -> its output fans out -> a doubling tree of gates, behind her (cut-out on top), growing right; levels blur away on the left. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv,#her{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="7" flood-color="#000" flood-opacity=".35"/></filter></defs></svg>
+<canvas id="her" width="1920" height="1080"></canvas>
+<script>
+const q=new URLSearchParams(location.search),F=+(q.get('f')||1),T=(2085+F)/23.976,FN=String(F).padStart(3,'0');
+const bg=document.getElementById('bg');bg.src=`../mg07/anim_v3/frames/f_${FN}.jpg`;
+const mt=new Image();mt.src=`../mg07/anim_v3/matte/f_${FN}.png`;
+const sv=document.getElementById('sv'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),SOFT=bez(.33,0,.15,1),GLIDE=bez(.45,0,.2,1);
+const k=(t0,d,e=MORPH)=>e(cl((T-t0)/d));
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);par.appendChild(e);return e}
+const BLUR={};function blurId(sd){const r=Math.round(sd*2)/2;if(r<.5)return null;const id='bl'+String(r).replace('.','_');if(!BLUR[id]){const f=el('filter',{id,x:'-30%',y:'-30%',width:'160%',height:'160%'},sv.querySelector('defs'));el('feGaussianBlur',{stdDeviation:r},f);BLUR[id]=1}return id}
+const grp=(par,sd,op)=>{const b=blurId(sd);return el('g',Object.assign({opacity:op.toFixed(3)},b?{filter:`url(#${b})`}:{}),par)};
+// ---- shapes: every outline 72 points, so any shape morphs into any other point by point (MG03 method) ----
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shDot=(x,y,r)=>resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[x+r*Math.cos(a),y+r*Math.sin(a)]}));
+function shGate(x,y,s){const p=[[x-s,y-.8*s],[x,y-.8*s]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([x+.8*s*Math.cos(a),y+.8*s*Math.sin(a)])}p.push([x,y+.8*s],[x-s,y+.8*s]);return resample(p)}
+const lerpSh=(A,B,m)=>A.map((p,i)=>[mix(p[0],B[i][0],m),mix(p[1],B[i][1],m)]);
+const dS=P=>'M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')+' Z';
+
+// ---- the tree ----
+const LV=11,DX=158,X0=430,CY=540;
+const TB=[87.40,88.24,88.58,88.90,89.20,89.48,89.76,90.04,90.32,90.60,90.88];     // level k is born on her words, then every 0.28 s
+const SP=[0,210,430,640,830,1000,1160,1320,1480,1640,1800];                      // vertical spread: from level 5 the branches run past the frame
+const GS=[40,32,25,19,14,10.5,7.5,5.5,4,3,2.2];                                    // gate size per level
+const GREEN=k=>k<=3;                                                                // formal keeps up to "designs", then the design outruns it
+const nodeY=(kk,i)=>CY+((i+.5)/2**kk-.5)*SP[kk];
+// the frontier, smoothed: the camera glides so the newest level sits near x 1640; the drift never stops dead
+const front=t=>{let f=0;for(let kk=1;kk<LV;kk++)f+=GLIDE(cl((t-TB[kk])/.55));return f};
+const camRaw=t=>Math.max(0,X0+front(t)*DX-1640)+Math.max(0,t-91.4)*26;
+const CAM=(()=>{let s=0,w=0;for(let i=-10;i<=10;i++){const ww=1-Math.abs(i)/11;s+=camRaw(T+i*.045)*ww;w+=ww}return s/w})();
+const sx=x=>x-CAM;
+// dissolve on the left: everything past x 520 on screen fades and blurs away
+const leftFade=x=>SOFT(cl((x-60)/520));
+
+function go(){
+ // panel in / out (whole graphic): born 87.40, leaves through blur 93.30-94.05
+ const OUT=k(93.50,.65,SOFT),VIS=k(87.30,.5,SOFT)*(1-OUT);
+ if(VIS>0){ctx.fillStyle=`rgba(0,0,0,${.2*VIS})`;ctx.fillRect(0,0,1920,1080);
+  const rg=ctx.createRadialGradient(1100,540,100,1100,540,1100);rg.addColorStop(0,`rgba(0,0,0,${.16*VIS})`);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,1920,1080)}
+ const root=el('g',{filter:'url(#sh)'});
+ // the hero: one gate born big on "formal", then on "scale" it shrinks and slides into the root of the tree (one shape, morphing)
+ const hb=k(87.40,.55),hm=k(88.0,.5);
+ for(let kk=0;kk<LV;kk++){if(T<TB[kk]-.05)continue;const n=2**kk,xs=sx(X0+kk*DX),fade=leftFade(xs);if(fade<=0)continue;
+  const green=GREEN(kk),born=k(TB[kk]+(kk?.2:0),.45),lvBlur=7*(1-fade);
+  const G=grp(root,lvBlur,fade);
+  // wires from every parent's output, fanning into two curves (draw on, eased)
+  if(kk>0){const wd=k(TB[kk]-.04,.5),xp=sx(X0+(kk-1)*DX),x1=xs-GS[kk]*1.25,x0=xp+GS[kk-1]*1.1;let d='';
+   for(let i=0;i<n;i++){const y0=nodeY(kk-1,i>>1),y1=nodeY(kk,i);const P=[[x0,y0],[mix(x0,x1,.5),y0],[mix(x0,x1,.5),y1],[x1,y1]],u=wd;
+    // de Casteljau: the part of the curve drawn so far
+    const L=(a,b)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)],A=L(P[0],P[1]),B=L(P[1],P[2]),C=L(P[2],P[3]),D=L(A,B),E=L(B,C),Q=L(D,E);
+    d+=`M${x0.toFixed(1)},${y0.toFixed(1)} C${A[0].toFixed(1)},${A[1].toFixed(1)} ${D[0].toFixed(1)},${D[1].toFixed(1)} ${Q[0].toFixed(1)},${Q[1].toFixed(1)}`}
+   const lw=Math.max(.6,2.4-kk*.2),wa=kk<=5?.75-kk*.03:[.5,.36,.26,.19,.14][kk-6];el('path',{d,fill:'none',stroke:green?'rgba(120,222,182,.85)':`rgba(255,255,255,${wa.toFixed(2)})`,'stroke-width':lw,'stroke-linecap':'round'},G)}
+  if(born<=0)continue;
+  // the gates of this level: each morphs out of a dot (blur clears as it lands)
+  const s=GS[kk],nb=grp(G,6*(1-born),1);
+  if(kk==0){const s0=mix(64,GS[0],hm),x=mix(sx(X0)-40,xs,hm),y=mix(470,CY,hm),P=lerpSh(shDot(x,y,3),shGate(x,y,s0),hb),g2=grp(G,7*(1-hb)+2*Math.sin(Math.PI*hm),1);
+   el('path',{d:dS(P),fill:`rgba(47,178,131,${(.55*hb).toFixed(3)})`,stroke:'rgb(165,232,205)','stroke-width':mix(3.4,2.2,hm),'stroke-linejoin':'round'},g2);
+   const wl=hb*s0*.5;if(wl>1){const o={stroke:'rgb(165,232,205)','stroke-width':mix(3.4,2.2,hm),'stroke-linecap':'round'};
+    el('line',Object.assign({x1:x-s0,y1:y-.4*s0,x2:x-s0-wl,y2:y-.4*s0},o),g2);el('line',Object.assign({x1:x-s0,y1:y+.4*s0,x2:x-s0-wl,y2:y+.4*s0},o),g2);el('line',Object.assign({x1:x+.8*s0,y1:y,x2:x+.8*s0+wl*.6,y2:y},o),g2)}
+   continue}
+  let d='';if(kk<=6){for(let i=0;i<n;i++){const y=nodeY(kk,i),P=lerpSh(shDot(xs,y,1.5),shGate(xs,y,s),born);d+=dS(P)}
+   el('path',{d,fill:green?'rgba(47,178,131,.55)':'rgba(255,255,255,.08)',stroke:green?'rgb(165,232,205)':'rgba(255,255,255,.9)','stroke-width':Math.max(.8,2.2-kk*.2),'stroke-linejoin':'round'},nb)}
+  // deeper than 6: no nodes, only the fan of wires (a dense field, never a solid bar)
+  // the newest level glows once as it lands
+  const gl=cl((T-TB[kk]-.2)/.6);if(gl>0&&gl<1&&kk>0&&kk<=6){const gg=grp(G,0,(Math.sin(Math.PI*gl)*.5));gg.setAttribute('filter','url(#glow)');
+   el('line',{x1:xs,y1:nodeY(kk,0)-s,x2:xs,y2:nodeY(kk,n-1)+s,stroke:green?'rgb(120,222,182)':'#fff','stroke-width':2,'stroke-linecap':'round',opacity:.5},gg)}}
+ if(mt.naturalWidth)document.getElementById('her').getContext('2d').drawImage(mt,0,0,1920,1080);
+ if(OUT>0){['cv','sv'].forEach(id=>{const e=document.getElementById(id);e.style.opacity=(1-OUT).toFixed(3);e.style.filter=`blur(${(9*OUT).toFixed(2)}px)`})}
+ if(T<87.3)['cv','sv'].forEach(id=>document.getElementById(id).style.opacity=0);
+ document.title='done'}
+const ready=im=>new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r}});
+window.addEventListener('load',()=>{Promise.all([ready(bg),ready(mt)]).finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message}},20))});
+</script></body></html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>VOLTAI SFX review v2</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#f6f7f5;color:#111;margin:0;padding:32px 48px 120px}
+h1{font-size:26px;margin:0 0 6px} .sub{color:#555;margin:0 0 20px;max-width:900px;line-height:1.5}
+section{background:#fff;border:1px solid #e2e5e0;border-radius:14px;padding:20px 24px;margin:0 0 18px}
+.hd{display:flex;align-items:center;gap:12px} .hd h2{font-size:19px;margin:0}
+.id{background:#0f6b3a;color:#fff;font-weight:700;border-radius:8px;padding:4px 10px;font-size:15px}
+p{margin:8px 0;font-size:14px;line-height:1.45} .pl{margin-top:14px}
+.takes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0}
+.take{border:1px solid #e6e8e4;border-radius:10px;padding:10px} .tl{font-weight:700;margin-bottom:6px}
+.ok{background:#effaf3;border-color:#bfe0cb}
+audio{width:100%;height:34px} .meta{font-size:11.5px;color:#666;margin:6px 0} .warn{color:#b3261e;display:block}
+.pick{font-size:14px;cursor:pointer} .redo{margin-right:16px}
+.note{width:50%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:12px 48px;display:flex;gap:16px;align-items:center}
+#bar button{background:#2bd46b;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+#out{font-family:monospace;font-size:12px;white-space:pre;overflow:auto;max-height:60px;flex:1}
+</style></head><body>
+<h1>VOLTAI sound effects — review round 2</h1>
+<p class="sub">7 redone sounds, 8 takes each (two short prompts x 4). Previews are loudness-matched to -20 LUFS. E5 logo is cut. Pick one per sound or “redo”, then <b>Copy my picks</b> and paste in chat.</p>
+<section><div class="hd"><h2>Already locked</h2></div><div class="takes"><div class="take ok"><div class="tl">M1 Short whoosh ✓</div>
+<audio controls preload="none" src="review_v2_preview/approved_M1.mp3"></audio></div><div class="take ok"><div class="tl">M2 Slow swoosh ✓</div>
+<audio controls preload="none" src="review_v2_preview/approved_M2.mp3"></audio></div><div class="take ok"><div class="tl">M3 Transition whoosh ✓</div>
+<audio controls preload="none" src="review_v2_preview/approved_M3.mp3"></audio></div><div class="take ok"><div class="tl">E4 Error / bug ✓</div>
+<audio controls preload="none" src="review_v2_preview/approved_E4.mp3"></audio></div></div></section>
+<section><div class="hd"><span class="id">D1</span><h2>Mouse click</h2></div>
+<p><b>Used for:</b> A small word or label lands, plus the pitch-stepped runs (MG13 x5, MG18 x12). Your note: very mouse-like.</p>
+<p><b>Cues (s, full proxy v4):</b> 2.42 / 50.34 / 71.20 / 104.48 / 120.00 / 145.90 / 146.35 / 161.41 / 170.90 / 186.69 / 193.48-196.45 (x5) / 208.47 / 215.71 / 223.41 / 244.05 (x12)</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS style mouse click”</p>
+<div class="takes"><div class="take"><div class="tl">D1-A</div>
+<audio controls preload="none" src="review_v2_preview/D1-A.mp3"></audio>
+<div class="meta">0.48 s · raw -41.8 LUFS <span class="warn">very quiet raw, may be near-empty</span></div>
+<label class="pick"><input type="radio" name="pick_D1" value="A"> pick</label></div><div class="take"><div class="tl">D1-B</div>
+<audio controls preload="none" src="review_v2_preview/D1-B.mp3"></audio>
+<div class="meta">0.48 s · raw -33.1 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="B"> pick</label></div><div class="take"><div class="tl">D1-C</div>
+<audio controls preload="none" src="review_v2_preview/D1-C.mp3"></audio>
+<div class="meta">0.48 s · raw -39.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="C"> pick</label></div><div class="take"><div class="tl">D1-D</div>
+<audio controls preload="none" src="review_v2_preview/D1-D.mp3"></audio>
+<div class="meta">0.48 s · raw -38.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “Clean computer mouse click for SaaS product animation”</p>
+<div class="takes"><div class="take"><div class="tl">D1-E</div>
+<audio controls preload="none" src="review_v2_preview/D1-E.mp3"></audio>
+<div class="meta">0.48 s · raw -29.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="E"> pick</label></div><div class="take"><div class="tl">D1-F</div>
+<audio controls preload="none" src="review_v2_preview/D1-F.mp3"></audio>
+<div class="meta">0.48 s · raw -34.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="F"> pick</label></div><div class="take"><div class="tl">D1-G</div>
+<audio controls preload="none" src="review_v2_preview/D1-G.mp3"></audio>
+<div class="meta">0.48 s · raw -29.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="G"> pick</label></div><div class="take"><div class="tl">D1-H</div>
+<audio controls preload="none" src="review_v2_preview/D1-H.mp3"></audio>
+<div class="meta">0.48 s · raw -30.2 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D1" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_D1" value="REDO"> none of these, redo</label>
+<input class="note" data-id="D1" placeholder="note for D1 (optional)">
+</section><section><div class="hd"><span class="id">D2</span><h2>Pop</h2></div>
+<p><b>Used for:</b> A block, card or chip appears. Your note: the typical SaaS-animation pop.</p>
+<p><b>Cues (s, full proxy v4):</b> 2.80 / 23.27 / 35.41 / 50.6, 51.4, 52.1 / 59.23 / 62.44 / 88.30 / 111.86 / 144.94 / 145.56 / 177.97 / 179.99 / 220.49 / 232.75 / 247.47 / 266.31, 267.50, 268.20, 272.00</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS animation pop sound”</p>
+<div class="takes"><div class="take"><div class="tl">D2-A</div>
+<audio controls preload="none" src="review_v2_preview/D2-A.mp3"></audio>
+<div class="meta">0.48 s · raw -40.8 LUFS <span class="warn">very quiet raw, may be near-empty</span></div>
+<label class="pick"><input type="radio" name="pick_D2" value="A"> pick</label></div><div class="take"><div class="tl">D2-B</div>
+<audio controls preload="none" src="review_v2_preview/D2-B.mp3"></audio>
+<div class="meta">0.48 s · raw -17.4 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="B"> pick</label></div><div class="take"><div class="tl">D2-C</div>
+<audio controls preload="none" src="review_v2_preview/D2-C.mp3"></audio>
+<div class="meta">0.48 s · raw -18.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="C"> pick</label></div><div class="take"><div class="tl">D2-D</div>
+<audio controls preload="none" src="review_v2_preview/D2-D.mp3"></audio>
+<div class="meta">1.00 s · raw -37.9 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “SaaS motion graphics bubble pop, element appears”</p>
+<div class="takes"><div class="take"><div class="tl">D2-E</div>
+<audio controls preload="none" src="review_v2_preview/D2-E.mp3"></audio>
+<div class="meta">1.48 s · raw -18.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="E"> pick</label></div><div class="take"><div class="tl">D2-F</div>
+<audio controls preload="none" src="review_v2_preview/D2-F.mp3"></audio>
+<div class="meta">1.48 s · raw -23.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="F"> pick</label></div><div class="take"><div class="tl">D2-G</div>
+<audio controls preload="none" src="review_v2_preview/D2-G.mp3"></audio>
+<div class="meta">1.00 s · raw -23.4 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="G"> pick</label></div><div class="take"><div class="tl">D2-H</div>
+<audio controls preload="none" src="review_v2_preview/D2-H.mp3"></audio>
+<div class="meta">1.00 s · raw -23.2 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D2" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_D2" value="REDO"> none of these, redo</label>
+<input class="note" data-id="D2" placeholder="note for D2 (optional)">
+</section><section><div class="hd"><span class="id">D3</span><h2>Sparkle / bits</h2></div>
+<p><b>Used for:</b> Bits resolving into a word or shape.</p>
+<p><b>Cues (s, full proxy v4):</b> 11.55 / 22.27 / 60.69 / 98.77 / 171.70 / 206.00 / 219.95-220.75 / 256.01 / 276.20</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS animation digital sparkle”</p>
+<div class="takes"><div class="take"><div class="tl">D3-A</div>
+<audio controls preload="none" src="review_v2_preview/D3-A.mp3"></audio>
+<div class="meta">2.00 s · raw -26.2 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="A"> pick</label></div><div class="take"><div class="tl">D3-B</div>
+<audio controls preload="none" src="review_v2_preview/D3-B.mp3"></audio>
+<div class="meta">2.00 s · raw -26.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="B"> pick</label></div><div class="take"><div class="tl">D3-C</div>
+<audio controls preload="none" src="review_v2_preview/D3-C.mp3"></audio>
+<div class="meta">2.00 s · raw -21.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="C"> pick</label></div><div class="take"><div class="tl">D3-D</div>
+<audio controls preload="none" src="review_v2_preview/D3-D.mp3"></audio>
+<div class="meta">2.00 s · raw -20.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “SaaS motion graphics glitter reveal”</p>
+<div class="takes"><div class="take"><div class="tl">D3-E</div>
+<audio controls preload="none" src="review_v2_preview/D3-E.mp3"></audio>
+<div class="meta">3.00 s · raw -24.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="E"> pick</label></div><div class="take"><div class="tl">D3-F</div>
+<audio controls preload="none" src="review_v2_preview/D3-F.mp3"></audio>
+<div class="meta">3.00 s · raw -27.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="F"> pick</label></div><div class="take"><div class="tl">D3-G</div>
+<audio controls preload="none" src="review_v2_preview/D3-G.mp3"></audio>
+<div class="meta">3.00 s · raw -15.5 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="G"> pick</label></div><div class="take"><div class="tl">D3-H</div>
+<audio controls preload="none" src="review_v2_preview/D3-H.mp3"></audio>
+<div class="meta">3.00 s · raw -20.4 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D3" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_D3" value="REDO"> none of these, redo</label>
+<input class="note" data-id="D3" placeholder="note for D3 (optional)">
+</section><section><div class="hd"><span class="id">D4</span><h2>Rolling number</h2></div>
+<p><b>Used for:</b> Numbers counting up. Your note: rolling number sound.</p>
+<p><b>Cues (s, full proxy v4):</b> MG04 32.40-33.00 (70%) / MG16 216.65-217.90</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS animation rolling number sound effect”</p>
+<div class="takes"><div class="take"><div class="tl">D4-A</div>
+<audio controls preload="none" src="review_v2_preview/D4-A.mp3"></audio>
+<div class="meta">2.00 s · raw -39.5 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="A"> pick</label></div><div class="take"><div class="tl">D4-B</div>
+<audio controls preload="none" src="review_v2_preview/D4-B.mp3"></audio>
+<div class="meta">3.00 s · raw -35.4 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="B"> pick</label></div><div class="take"><div class="tl">D4-C</div>
+<audio controls preload="none" src="review_v2_preview/D4-C.mp3"></audio>
+<div class="meta">3.00 s · raw -39.0 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="C"> pick</label></div><div class="take"><div class="tl">D4-D</div>
+<audio controls preload="none" src="review_v2_preview/D4-D.mp3"></audio>
+<div class="meta">3.00 s · raw -41.6 LUFS <span class="warn">very quiet raw, may be near-empty</span></div>
+<label class="pick"><input type="radio" name="pick_D4" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “Rolling numbers counting up, SaaS motion graphics”</p>
+<div class="takes"><div class="take"><div class="tl">D4-E</div>
+<audio controls preload="none" src="review_v2_preview/D4-E.mp3"></audio>
+<div class="meta">4.00 s · raw -30.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="E"> pick</label></div><div class="take"><div class="tl">D4-F</div>
+<audio controls preload="none" src="review_v2_preview/D4-F.mp3"></audio>
+<div class="meta">4.00 s · raw -37.9 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="F"> pick</label></div><div class="take"><div class="tl">D4-G</div>
+<audio controls preload="none" src="review_v2_preview/D4-G.mp3"></audio>
+<div class="meta">4.00 s · raw -32.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="G"> pick</label></div><div class="take"><div class="tl">D4-H</div>
+<audio controls preload="none" src="review_v2_preview/D4-H.mp3"></audio>
+<div class="meta">4.00 s · raw -30.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_D4" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_D4" value="REDO"> none of these, redo</label>
+<input class="note" data-id="D4" placeholder="note for D4 (optional)">
+</section><section><div class="hd"><span class="id">E1</span><h2>Riser</h2></div>
+<p><b>Used for:</b> Builds into the MG07 tree.</p>
+<p><b>Cues (s, full proxy v4):</b> MG07 88.30 to 90.70</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS animation riser”</p>
+<div class="takes"><div class="take"><div class="tl">E1-A</div>
+<audio controls preload="none" src="review_v2_preview/E1-A.mp3"></audio>
+<div class="meta">5.00 s · raw -16.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="A"> pick</label></div><div class="take"><div class="tl">E1-B</div>
+<audio controls preload="none" src="review_v2_preview/E1-B.mp3"></audio>
+<div class="meta">4.00 s · raw -27.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="B"> pick</label></div><div class="take"><div class="tl">E1-C</div>
+<audio controls preload="none" src="review_v2_preview/E1-C.mp3"></audio>
+<div class="meta">4.00 s · raw -35.2 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="C"> pick</label></div><div class="take"><div class="tl">E1-D</div>
+<audio controls preload="none" src="review_v2_preview/E1-D.mp3"></audio>
+<div class="meta">4.00 s · raw -38.0 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “SaaS motion graphics build-up riser, 2 seconds”</p>
+<div class="takes"><div class="take"><div class="tl">E1-E</div>
+<audio controls preload="none" src="review_v2_preview/E1-E.mp3"></audio>
+<div class="meta">2.00 s · raw -25.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="E"> pick</label></div><div class="take"><div class="tl">E1-F</div>
+<audio controls preload="none" src="review_v2_preview/E1-F.mp3"></audio>
+<div class="meta">2.00 s · raw -22.5 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="F"> pick</label></div><div class="take"><div class="tl">E1-G</div>
+<audio controls preload="none" src="review_v2_preview/E1-G.mp3"></audio>
+<div class="meta">2.00 s · raw -23.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="G"> pick</label></div><div class="take"><div class="tl">E1-H</div>
+<audio controls preload="none" src="review_v2_preview/E1-H.mp3"></audio>
+<div class="meta">2.00 s · raw -24.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E1" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_E1" value="REDO"> none of these, redo</label>
+<input class="note" data-id="E1" placeholder="note for E1 (optional)">
+</section><section><div class="hd"><span class="id">E2</span><h2>Impact</h2></div>
+<p><b>Used for:</b> Hero hits.</p>
+<p><b>Cues (s, full proxy v4):</b> MG04 33.00 / MG08 100.27 / MG14 204.83 (giant 10) / MG15 211.62 / MG16 217.90</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS animation impact”</p>
+<div class="takes"><div class="take"><div class="tl">E2-A</div>
+<audio controls preload="none" src="review_v2_preview/E2-A.mp3"></audio>
+<div class="meta">1.48 s · raw -28.6 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="A"> pick</label></div><div class="take"><div class="tl">E2-B</div>
+<audio controls preload="none" src="review_v2_preview/E2-B.mp3"></audio>
+<div class="meta">1.48 s · raw -28.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="B"> pick</label></div><div class="take"><div class="tl">E2-C</div>
+<audio controls preload="none" src="review_v2_preview/E2-C.mp3"></audio>
+<div class="meta">1.00 s · raw -40.5 LUFS <span class="warn">very quiet raw, may be near-empty</span></div>
+<label class="pick"><input type="radio" name="pick_E2" value="C"> pick</label></div><div class="take"><div class="tl">E2-D</div>
+<audio controls preload="none" src="review_v2_preview/E2-D.mp3"></audio>
+<div class="meta">1.48 s · raw -19.5 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “SaaS motion graphics deep cinematic hit”</p>
+<div class="takes"><div class="take"><div class="tl">E2-E</div>
+<audio controls preload="none" src="review_v2_preview/E2-E.mp3"></audio>
+<div class="meta">3.00 s · raw -20.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="E"> pick</label></div><div class="take"><div class="tl">E2-F</div>
+<audio controls preload="none" src="review_v2_preview/E2-F.mp3"></audio>
+<div class="meta">3.00 s · raw -22.2 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="F"> pick</label></div><div class="take"><div class="tl">E2-G</div>
+<audio controls preload="none" src="review_v2_preview/E2-G.mp3"></audio>
+<div class="meta">3.00 s · raw -18.0 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="G"> pick</label></div><div class="take"><div class="tl">E2-H</div>
+<audio controls preload="none" src="review_v2_preview/E2-H.mp3"></audio>
+<div class="meta">3.00 s · raw -23.5 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E2" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_E2" value="REDO"> none of these, redo</label>
+<input class="note" data-id="E2" placeholder="note for E2 (optional)">
+</section><section><div class="hd"><span class="id">E3</span><h2>Success</h2></div>
+<p><b>Used for:</b> Something passes / turns green.</p>
+<p><b>Cues (s, full proxy v4):</b> MG06 72.95 / MG10 130.40 / MG12a 166.21 / MG18 242.47</p>
+<p class="pl"><b>A-D prompt:</b> “SaaS style success sound”</p>
+<div class="takes"><div class="take"><div class="tl">E3-A</div>
+<audio controls preload="none" src="review_v2_preview/E3-A.mp3"></audio>
+<div class="meta">2.00 s · raw -25.3 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="A"> pick</label></div><div class="take"><div class="tl">E3-B</div>
+<audio controls preload="none" src="review_v2_preview/E3-B.mp3"></audio>
+<div class="meta">2.00 s · raw -25.0 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="B"> pick</label></div><div class="take"><div class="tl">E3-C</div>
+<audio controls preload="none" src="review_v2_preview/E3-C.mp3"></audio>
+<div class="meta">2.00 s · raw -22.4 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="C"> pick</label></div><div class="take"><div class="tl">E3-D</div>
+<audio controls preload="none" src="review_v2_preview/E3-D.mp3"></audio>
+<div class="meta">2.00 s · raw -28.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="D"> pick</label></div></div>
+<p class="pl"><b>E-H prompt:</b> “SaaS app task complete ding”</p>
+<div class="takes"><div class="take"><div class="tl">E3-E</div>
+<audio controls preload="none" src="review_v2_preview/E3-E.mp3"></audio>
+<div class="meta">2.00 s · raw -17.0 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="E"> pick</label></div><div class="take"><div class="tl">E3-F</div>
+<audio controls preload="none" src="review_v2_preview/E3-F.mp3"></audio>
+<div class="meta">2.00 s · raw -17.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="F"> pick</label></div><div class="take"><div class="tl">E3-G</div>
+<audio controls preload="none" src="review_v2_preview/E3-G.mp3"></audio>
+<div class="meta">2.00 s · raw -25.8 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="G"> pick</label></div><div class="take"><div class="tl">E3-H</div>
+<audio controls preload="none" src="review_v2_preview/E3-H.mp3"></audio>
+<div class="meta">2.00 s · raw -21.7 LUFS </div>
+<label class="pick"><input type="radio" name="pick_E3" value="H"> pick</label></div></div>
+<label class="pick redo"><input type="radio" name="pick_E3" value="REDO"> none of these, redo</label>
+<input class="note" data-id="E3" placeholder="note for E3 (optional)">
+</section>
+<div id="bar"><button onclick="copyPicks()">Copy my picks</button><div id="out">no picks yet</div></div>
+<script>
+function picks(){return ["D1", "D2", "D3", "D4", "E1", "E2", "E3"].map(id=>{const r=document.querySelector('input[name=pick_'+id+']:checked');
+ const n=document.querySelector('.note[data-id='+id+']').value.trim();return id+': '+(r?r.value:'-')+(n?'  ('+n+')':'');}).join('\n');}
+document.addEventListener('change',()=>{document.getElementById('out').textContent=picks()});
+document.addEventListener('input',()=>{document.getElementById('out').textContent=picks()});
+function copyPicks(){const t=picks();navigator.clipboard.writeText(t).catch(()=>{});document.getElementById('out').textContent=t+'\n(copied)';}
+document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()})},true);
+</script></body></html>

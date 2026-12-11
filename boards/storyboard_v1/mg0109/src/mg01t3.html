@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG01 T v2: one tracked text box, 3.3 s. Akshit 11 Dec 2026: "Can the white box also come with the bit style animation? Blur it and then unblur it,
+     like reveal it with the bit style animation. The bit style animation should be extremely quick ... should look very natural ... As soon as she opens the
+     gate, the name tag comes and then it stays for a bit and then ... it's done ... 3 seconds to 3.5 seconds, not more than that."
+     ?i=<frame 1..96> (mg01t2/frames, new base from 1.00 s). She opens the door 1.0-1.3 s: tag in 1.30, gone 4.62.
+     Box on her right (over the door), at head height, above her arm; rides her head (mg01t2/head.js, smoothed). Grid on that side only.
+     Reveal (0.45 s): a field of green bits flickers in blurred, the white panel condenses out of it (blur 10 -> 0), the full name resolves from bits at once,
+     VOLTAI beneath. Out (0.32 s): the reverse, panel melts back into bits with blur. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=+(q.get('i')||1);var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script src="../mg01t3/head.js"></script>
+<script>
+const FPS=23.976,t=+(q.get('t')||(2.2+(I-1)/FPS)),NAME='Priyanka Mathikshara';let LOGO=null;
+const IN=2.45,OUT=4.15,OD=.42;
+function gridV(c,f){const ox=(W%c)/2,oy=(H%c)/2;return(i,j)=>{let x=ox+i*c,y=oy+j*c;const dx=x-f.x,dy=y-f.y,d=Math.hypot(dx,dy);if(d<f.r&&d>0){const h=Math.pow(1-d/f.r,3);x+=dx/d*h*f.p;y+=dy/d*h*f.p}return[x,y]}}
+function sideGrid(f,A,xStart){/* voltai.com grid on her right only, fading in from xStart */
+  if(A<=0)return;const c=81,V=gridV(c,f),cols=Math.ceil(W/c)+2,rows=Math.ceil(H/c)+2;
+  const L=document.createElement('canvas');L.width=W;L.height=H;const k=ctx;ctx=L.getContext('2d');ctx.lineWidth=.9;ctx.strokeStyle=`rgba(12,12,12,${.26*A})`;
+  for(let j=-1;j<rows;j++){ctx.beginPath();for(let i=-1;i<cols;i++){const[x,y]=V(i,j);i>-1?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  for(let i=-1;i<cols;i++){ctx.beginPath();for(let j=-1;j<rows;j++){const[x,y]=V(i,j);j>-1?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  for(let i=-1;i<cols;i++)for(let j=-1;j<rows;j++){const[x,y]=V(i,j),d=Math.hypot(x-f.x,y-f.y);if(d<240){const e=1-d/240;ctx.fillStyle=`rgba(12,12,12,${e*e*.5*A})`;ctx.beginPath();ctx.arc(x,y,2,0,6.283);ctx.fill()}}
+  const g=ctx.createLinearGradient(xStart,0,xStart+260,0);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalCompositeOperation='destination-out';ctx.fillStyle=g;ctx.fillRect(0,0,xStart+260,H);
+  ctx=k;ctx.drawImage(L,0,0)}
+/* bit field over the panel: dense green 0/1, blurred, flickering (new glyphs every frame) */
+function bitField(x,y,w,h,a,blur,seed){if(a<=0)return;const r=rng(seed*131+I*17),s=15;ctx.save();if(blur>.3)ctx.filter=`blur(${blur}px)`;font(13,400,MONO);ctx.fillStyle=GRN;
+  for(let yy=y+13;yy<y+h;yy+=s)for(let xx=x+4;xx<x+w-6;xx+=s*.72){if(r()<.32)continue;ctx.globalAlpha=a*(.35+.65*r());ctx.fillText(r()<.5?'0':'1',xx,yy)}ctx.restore()}
+(async()=>{await document.fonts.load("400 40px GeistL");LOGO=await img('file:///C:/VOLTAI/01_intake/logo/voltai-wordmark_white.png');
+  const F=await img(`../mg01t3/frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  const [hx,hy,cx,cy]=window.HEAD[I-1];
+  font(50,400);const nw=ctx.measureText(NAME).width,BW=nw+64,BH=148,bx=Math.min(W-48-BW,hx+230),by=hy+40;
+  const u=t-IN,o=cl((t-OUT)/OD),gA=cl((u+.1)/.4)*(1-cl((t-OUT+.05)/.35));
+  // light wash + grid on her right side only
+  const wsh=ctx.createLinearGradient(bx-260,0,W,0);wsh.addColorStop(0,'rgba(255,255,255,0)');wsh.addColorStop(.25,`rgba(255,255,255,${.14*gA})`);wsh.addColorStop(1,`rgba(255,255,255,${.2*gA})`);/* v5: no white wash (Akshit 12 Dec: transparent) */
+  sideGrid({x:bx+BW/2,y:by+BH/2,p:80*EO(cl(u/.45)),r:340},gA,bx-240);
+  if(u>0&&o<1){
+    // 1) bits flicker in (0 -> .10 s, blurred, sharpening), 2) panel condenses out of them (.06 -> .30 s, blur 10 -> 0), bits thin out
+    const bIn=EO(cl(u/.08)),pIn=EO(cl((u-.04)/.2)),bOut=cl((u-.12)/.14);
+    const pa=pIn*(1-o*1.0),pb=(1-pIn)*10+o*10;            // panel alpha / blur
+    const fa=bIn*(1-bOut)+(o>0?Math.sin(o*Math.PI)*1.0:0);   // bit field alpha (comes back during the out)
+    ctx.save();ctx.globalAlpha=pa;if(pb>.3)ctx.filter=`blur(${pb}px)`;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=10;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.3;ctx.strokeRect(bx,by,BW,BH);ctx.restore();
+    bitField(bx,by,BW,BH,fa,(1-bIn)*5+o*4,3);
+    ticks(bx-10,by-10,BW+20,BH+20,'#fff',16,1.3,cl((u-.18)/.15)*(1-o));
+    { // dot-ended leader to her (collar, right of centre): elbow out of the box, then straight to the dot
+      const la=EO(cl((u-.16)/.28))*(1-o),dx=cx,dy=cy,p0=[bx,by+BH*.72],p1=[bx-34,by+BH*.72];
+      if(la>0){ctx.save();if(o>0)ctx.filter=`blur(${o*6}px)`;ctx.globalAlpha=Math.min(1,la*1.4)*(1-o);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=4;
+        const L1=34,L2=Math.hypot(dx-p1[0],dy-p1[1]),k=la*(L1+L2);ctx.beginPath();ctx.moveTo(...p0);
+        if(k<=L1)ctx.lineTo(p0[0]-k,p0[1]);else{ctx.lineTo(...p1);const f=(k-L1)/L2;ctx.lineTo(lerp(p1[0],dx,f),lerp(p1[1],dy,f))}ctx.stroke();
+        if(la>.97){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(dx,dy,5,0,6.283);ctx.fill()}ctx.restore()}}
+    // 3) full name from bits, all letters together (.14 -> .45 s); VOLTAI (.24 -> .55 s)
+    const pn=cl((u-.08)/.26),back=o;                        // on the way out the letters fall back to bits
+    ctx.save();if(o>0){ctx.globalAlpha=1-o;ctx.filter=`blur(${o*6}px)`}
+    ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=14;bitsWord(NAME,bx+32,by+70,50,0,.36,Math.max(0,pn*.8-back*.6),31,{align:'l',wt:400,track:0,spread:.08,col:'#fff'});ctx.restore();
+    const lp=cl((u-.16)/.26),lh=26,lw=lh*LOGO.width/LOGO.height,lb=cl(lp/.3)*(1-cl((lp-.5)/.3));
+    if(lb>0){ctx.save();font(12,400,MONO);ctx.fillStyle=GRN;const r=rng(9+I);for(let x=0;x<lw;x+=9)for(let y=0;y<lh;y+=11){if(r()<.5)continue;ctx.globalAlpha=lb*(.4+.6*r());ctx.fillText(r()<.5?'0':'1',bx+33+x,by+BH-30-lh+y+10)}ctx.restore()}
+    const la=cl((lp-.4)/.35)*(1-o);if(la>0){ctx.save();ctx.globalAlpha=la;if(la<1)ctx.filter=`blur(${(1-la)*6}px)`;ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.drawImage(LOGO,bx+33,by+BH-30-lh,lw,lh);ctx.restore()}}
+  document.title='done'})();
+</script></body></html>

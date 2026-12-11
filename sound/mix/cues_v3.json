@@ -1,0 +1,1008 @@
+[
+ {
+  "t": 2.42,
+  "sound": "GT-D",
+  "desc": "MG01 tag line draws to her",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 2.41
+ },
+ {
+  "t": 2.8,
+  "sound": "D2",
+  "desc": "MG01 name tag lands",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 2.8
+ },
+ {
+  "t": 11.3,
+  "sound": "M3",
+  "desc": "TX hook full-screen grid x bits",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 10.8
+ },
+ {
+  "t": 11.5,
+  "sound": "GH-E",
+  "desc": "superintelligence (glitch, v3 -8 dB)",
+  "gain": -8,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 11.5
+ },
+ {
+  "t": 21.8,
+  "sound": "WL",
+  "desc": "MG03 gate glides right",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": [
+   -0.8,
+   0.8
+  ],
+  "placed_start": 21.44
+ },
+ {
+  "t": 22.27,
+  "sound": "GB-A",
+  "desc": "MG03 tiles gather",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 22.24
+ },
+ {
+  "t": 23.27,
+  "sound": "D2",
+  "desc": "MG03 chip formed",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 23.27
+ },
+ {
+  "t": 32.4,
+  "sound": "ZI",
+  "desc": "MG04 camera zooms into the hidden 70%",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 31.55
+ },
+ {
+  "t": 32.19,
+  "sound": "NS-C",
+  "desc": "MG04 70% number scroll",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": 1.25,
+  "pan": null,
+  "placed_start": 32.15
+ },
+ {
+  "t": 33.0,
+  "sound": "E2",
+  "desc": "MG04 70% verification (hero)",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 33.0
+ },
+ {
+  "t": 34.3,
+  "sound": "WS",
+  "desc": "MG04 tilt up to the tip",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 33.73
+ },
+ {
+  "t": 34.43,
+  "sound": "NS-B",
+  "desc": "MG04 30% number scroll",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": 1.25,
+  "pan": null,
+  "placed_start": 34.41
+ },
+ {
+  "t": 35.45,
+  "sound": "ZO",
+  "desc": "MG04 camera pulls out",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 34.94
+ },
+ {
+  "t": 50.34,
+  "sound": "GT-B",
+  "desc": "MG05 Simulation",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 50.33
+ },
+ {
+  "t": 50.6,
+  "sound": "D2",
+  "desc": "MG05 test card 1",
+  "gain": -2,
+  "st": 0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 50.6
+ },
+ {
+  "t": 51.4,
+  "sound": "D2",
+  "desc": "MG05 test card 2",
+  "gain": -2,
+  "st": 2,
+  "dur": null,
+  "pan": null,
+  "placed_start": 51.4
+ },
+ {
+  "t": 52.1,
+  "sound": "D2",
+  "desc": "MG05 test card 3",
+  "gain": -2,
+  "st": 4,
+  "dur": null,
+  "pan": null,
+  "placed_start": 52.1
+ },
+ {
+  "t": 52.47,
+  "sound": "ZI",
+  "desc": "MG05 camera zooms into the field",
+  "gain": -2,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 51.62
+ },
+ {
+  "t": 53.09,
+  "sound": "E4",
+  "desc": "MG05 the bug",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 53.09
+ },
+ {
+  "t": 59.23,
+  "sound": "D2",
+  "desc": "MG06 answer card",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 59.23
+ },
+ {
+  "t": 60.4,
+  "sound": "M3",
+  "desc": "TX formal full-screen",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 59.9
+ },
+ {
+  "t": 60.69,
+  "sound": "GB-D",
+  "desc": "TX formal bits",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 60.62
+ },
+ {
+  "t": 62.44,
+  "sound": "D2",
+  "desc": "MG06 Formal + for-all box",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 62.44
+ },
+ {
+  "t": 71.2,
+  "sound": "GT-C",
+  "desc": "MG06 property line",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 71.19
+ },
+ {
+  "t": 72.95,
+  "sound": "LK-A",
+  "desc": "MG06 proof locks in",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 72.88
+ },
+ {
+  "t": 77.41,
+  "sound": "E4",
+  "desc": "MG06 the exact bug",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 77.41
+ },
+ {
+  "t": 88.3,
+  "sound": "D2",
+  "desc": "MG07 gate born from a dot",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 88.3
+ },
+ {
+  "t": 90.7,
+  "sound": "E1",
+  "desc": "MG07 tree doubles, riser peaks at 90.70",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 88.43
+ },
+ {
+  "t": 98.77,
+  "sound": "GB-A",
+  "desc": "MG08 bits appear",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 98.74
+ },
+ {
+  "t": 100.27,
+  "sound": "E2",
+  "desc": "MG08 bitlevel (hero)",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 100.27
+ },
+ {
+  "t": 104.48,
+  "sound": "GT-D",
+  "desc": "MG08 subline",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 104.47
+ },
+ {
+  "t": 111.86,
+  "sound": "D2",
+  "desc": "MG09 giant 3",
+  "gain": 0.0,
+  "st": -4,
+  "dur": null,
+  "pan": null,
+  "placed_start": 111.86
+ },
+ {
+  "t": 113.78,
+  "sound": "M1",
+  "desc": "MG10 depth axis arrives",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 113.25
+ },
+ {
+  "t": 120.0,
+  "sound": "D1",
+  "desc": "MG10 Depth panels",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 119.91
+ },
+ {
+  "t": 129.88,
+  "sound": "E4",
+  "desc": "MG10 deep bug",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 129.88
+ },
+ {
+  "t": 130.4,
+  "sound": "LK-D",
+  "desc": "MG10 bug caught",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 130.26
+ },
+ {
+  "t": 139.81,
+  "sound": "M1",
+  "desc": "MG11 Datapaths window",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 139.28
+ },
+ {
+  "t": 144.94,
+  "sound": "D2",
+  "desc": "MG11 RTL panel",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 144.94
+ },
+ {
+  "t": 145.56,
+  "sound": "D2",
+  "desc": "MG11 Lean panel",
+  "gain": 0.0,
+  "st": 2,
+  "dur": null,
+  "pan": null,
+  "placed_start": 145.56
+ },
+ {
+  "t": 145.9,
+  "sound": "DP-A",
+  "desc": "MG11 link line 1",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 145.88
+ },
+ {
+  "t": 146.35,
+  "sound": "DP-A",
+  "desc": "MG11 link line 2",
+  "gain": 0.0,
+  "st": 2,
+  "dur": null,
+  "pan": null,
+  "placed_start": 146.332
+ },
+ {
+  "t": 161.41,
+  "sound": "D1",
+  "desc": "MG12a Safety",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 161.32
+ },
+ {
+  "t": 162.33,
+  "sound": "M1",
+  "desc": "MG12a 3D floor arrives",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 161.8
+ },
+ {
+  "t": 164.12,
+  "sound": "E4",
+  "desc": "MG12a red state",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 164.12
+ },
+ {
+  "t": 166.21,
+  "sound": "LK-A",
+  "desc": "MG12a liveness path locks in",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 166.14
+ },
+ {
+  "t": 170.9,
+  "sound": "GT-B",
+  "desc": "MG12b Liveness",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 170.89
+ },
+ {
+  "t": 171.7,
+  "sound": "GB-D",
+  "desc": "MG12b blocks rise from bits",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 171.63
+ },
+ {
+  "t": 174.6,
+  "sound": "WL",
+  "desc": "MG12b blocks glide right",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": [
+   -0.6,
+   0.9
+  ],
+  "placed_start": 174.24
+ },
+ {
+  "t": 177.97,
+  "sound": "D2",
+  "desc": "MG12b pulse liveness",
+  "gain": -6,
+  "st": -3,
+  "dur": null,
+  "pan": null,
+  "placed_start": 177.97
+ },
+ {
+  "t": 179.99,
+  "sound": "D2",
+  "desc": "MG12b pulse safety",
+  "gain": -6,
+  "st": -3,
+  "dur": null,
+  "pan": null,
+  "placed_start": 179.99
+ },
+ {
+  "t": 185.95,
+  "sound": "WS",
+  "desc": "MG13 tree enters on her right",
+  "gain": -2,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 185.38
+ },
+ {
+  "t": 186.69,
+  "sound": "GT-C",
+  "desc": "MG13 in production designs",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 186.68
+ },
+ {
+  "t": 191.41,
+  "sound": "DP-A",
+  "desc": "MG13 GPUs",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 191.39
+ },
+ {
+  "t": 192.25,
+  "sound": "DP-D",
+  "desc": "MG13 CPUs",
+  "gain": 0.0,
+  "st": 1.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 192.222
+ },
+ {
+  "t": 193.13,
+  "sound": "DP-A",
+  "desc": "MG13 Networking silicon",
+  "gain": 0.0,
+  "st": 3.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 193.113
+ },
+ {
+  "t": 194.03,
+  "sound": "DP-D",
+  "desc": "MG13 Custom silicon",
+  "gain": 0.0,
+  "st": 4.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 194.007
+ },
+ {
+  "t": 195.35,
+  "sound": "DP-A",
+  "desc": "MG13 Hyperscalers",
+  "gain": 0.0,
+  "st": 6.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 195.336
+ },
+ {
+  "t": 204.83,
+  "sound": "E2",
+  "desc": "MG14 giant 10 (hero)",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 204.83
+ },
+ {
+  "t": 205.46,
+  "sound": "M1",
+  "desc": "MG14 ECO swaps in",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 204.93
+ },
+ {
+  "t": 206.0,
+  "sound": "GB-A",
+  "desc": "MG14 ECO decodes",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 205.97
+ },
+ {
+  "t": 208.47,
+  "sound": "GT-D",
+  "desc": "MG15 post",
+  "gain": -6,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 208.46
+ },
+ {
+  "t": 211.62,
+  "sound": "E2",
+  "desc": "MG15 debugging (hero)",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 211.62
+ },
+ {
+  "t": 213.0,
+  "sound": "M1",
+  "desc": "MG15 months settles",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 212.47
+ },
+ {
+  "t": 213.5,
+  "sound": "E4",
+  "desc": "MG15 red bar",
+  "gain": -4,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 213.5
+ },
+ {
+  "t": 215.71,
+  "sound": "WS",
+  "desc": "MG16 heading slides in",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 215.14
+ },
+ {
+  "t": 216.65,
+  "sound": "NS-H",
+  "desc": "MG16 odometer number scroll",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": 1.25,
+  "pan": null,
+  "placed_start": 216.65
+ },
+ {
+  "t": 217.9,
+  "sound": "E2",
+  "desc": "MG16 1,000,000 (hero, lighter)",
+  "gain": -3,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 217.9
+ },
+ {
+  "t": 218.45,
+  "sound": "E4",
+  "desc": "MG16 heavy bug",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 218.45
+ },
+ {
+  "t": 219.95,
+  "sound": "GB-D",
+  "desc": "MG17 infinity draws",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 219.88
+ },
+ {
+  "t": 220.49,
+  "sound": "D2",
+  "desc": "MG17 proofs",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 220.49
+ },
+ {
+  "t": 223.41,
+  "sound": "GT-B",
+  "desc": "MG17 never achieved before",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 223.4
+ },
+ {
+  "t": 232.75,
+  "sound": "D2",
+  "desc": "MG18 chip draws",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 232.75
+ },
+ {
+  "t": 236.41,
+  "sound": "M1",
+  "desc": "MG18 splits into a queue",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 235.88
+ },
+ {
+  "t": 238.83,
+  "sound": "E4",
+  "desc": "MG18 jam at the gate",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 238.83
+ },
+ {
+  "t": 242.47,
+  "sound": "LK-D",
+  "desc": "MG18 gate locks green",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 242.33
+ },
+ {
+  "t": 244.05,
+  "sound": "DP-A",
+  "desc": "MG18 chip 1 passes",
+  "gain": -5,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 244.03
+ },
+ {
+  "t": 244.31,
+  "sound": "DP-D",
+  "desc": "MG18 chip 2 passes",
+  "gain": -5,
+  "st": 0.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 244.281
+ },
+ {
+  "t": 244.57,
+  "sound": "DP-A",
+  "desc": "MG18 chip 3 passes",
+  "gain": -5,
+  "st": 1.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 244.551
+ },
+ {
+  "t": 244.83,
+  "sound": "DP-D",
+  "desc": "MG18 chip 4 passes",
+  "gain": -5,
+  "st": 1.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 244.803
+ },
+ {
+  "t": 245.09,
+  "sound": "DP-A",
+  "desc": "MG18 chip 5 passes",
+  "gain": -5,
+  "st": 2.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 245.072
+ },
+ {
+  "t": 245.35,
+  "sound": "DP-D",
+  "desc": "MG18 chip 6 passes",
+  "gain": -5,
+  "st": 2.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 245.324
+ },
+ {
+  "t": 245.61,
+  "sound": "DP-A",
+  "desc": "MG18 chip 7 passes",
+  "gain": -5,
+  "st": 3.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 245.593
+ },
+ {
+  "t": 245.87,
+  "sound": "DP-D",
+  "desc": "MG18 chip 8 passes",
+  "gain": -5,
+  "st": 3.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 245.845
+ },
+ {
+  "t": 246.13,
+  "sound": "DP-A",
+  "desc": "MG18 chip 9 passes",
+  "gain": -5,
+  "st": 4.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 246.114
+ },
+ {
+  "t": 246.39,
+  "sound": "DP-D",
+  "desc": "MG18 chip 10 passes",
+  "gain": -5,
+  "st": 4.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 246.367
+ },
+ {
+  "t": 246.65,
+  "sound": "DP-A",
+  "desc": "MG18 chip 11 passes",
+  "gain": -5,
+  "st": 5.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 246.635
+ },
+ {
+  "t": 246.91,
+  "sound": "DP-D",
+  "desc": "MG18 chip 12 passes",
+  "gain": -5,
+  "st": 5.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 246.888
+ },
+ {
+  "t": 247.47,
+  "sound": "D2",
+  "desc": "MG18 final pulse",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 247.47
+ },
+ {
+  "t": 255.17,
+  "sound": "M3",
+  "desc": "TX hook full-screen",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 254.67
+ },
+ {
+  "t": 256.01,
+  "sound": "GH-H",
+  "desc": "AI-generated silicon (glitch)",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 256.0
+ },
+ {
+  "t": 260.84,
+  "sound": "WS",
+  "desc": "MG19 left panel arrives",
+  "gain": -2,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 260.27
+ },
+ {
+  "t": 266.54,
+  "sound": "GT-C",
+  "desc": "MG19 IC3 from bits",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 266.53
+ },
+ {
+  "t": 267.54,
+  "sound": "GT-D",
+  "desc": "MG19 Murphi from bits",
+  "gain": 0.0,
+  "st": 1.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 267.531
+ },
+ {
+  "t": 268.18,
+  "sound": "GT-B",
+  "desc": "MG19 Symbolic model checking from bits",
+  "gain": 0.0,
+  "st": 3.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 268.172
+ },
+ {
+  "t": 270.85,
+  "sound": "GB-A",
+  "desc": "MG19 group falls back to bits",
+  "gain": -4,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 270.82
+ },
+ {
+  "t": 271.22,
+  "sound": "GT-C",
+  "desc": "MG20 Stanford",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 271.21
+ },
+ {
+  "t": 272.0,
+  "sound": "GT-D",
+  "desc": "MG20 Olympiad medalists",
+  "gain": 0.0,
+  "st": 1.5,
+  "dur": null,
+  "pan": null,
+  "placed_start": 271.991
+ },
+ {
+  "t": 275.76,
+  "sound": "M1",
+  "desc": "MG21 Hardware / superintelligence slide out",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 275.23
+ },
+ {
+  "t": 276.16,
+  "sound": "GH-F",
+  "desc": "MG21 superintelligence (glitch, v3 -8 dB)",
+  "gain": -8,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 276.13
+ },
+ {
+  "t": 278.24,
+  "sound": "GB-D",
+  "desc": "MG21 voltai.com from bits",
+  "gain": 0.0,
+  "st": 0.0,
+  "dur": null,
+  "pan": null,
+  "placed_start": 278.17
+ }
+]

@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG01 C v1: box row, animated. Akshit 11 Dec 2026: "Let's build on C, but make it very cool animation ... pixel style ... Low shutter 1/10 style
+     shutter animation. And only the animation should be 1/10 shutter. The video should be perfectly fine ... the name should come properly, and there
+     should not be any discrepancies in that."
+     ?i=<frame 1..176> (footage mg01c/frames, new base from 3.50 s). Graphics layer = average of N sub-frames across 0.1 s (1/10 shutter), footage untouched.
+     Boxes grow out of the voltai.com grid on "Hey," (Priyanka, left), "thanks" (Mathikshara, right, high), "us" (VOLTAI, top); on "So" they whip into one
+     tag box: the two word boxes become the tag's two words (no second copy of the name, no cross-fade). Out: the tag breaks into pixels. Nothing goes over her. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=+(q.get('i')||1);const MAIN=document.getElementById('cv').getContext('2d');var ctx=MAIN;</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script src="../mg01c/body.js"></script>
+<script>
+const FPS=23.976,T=3.5035+(I-1)/FPS,N=+(q.get('n')||12),SH=+(q.get('sh')||0.1);
+const NAME1='Priyanka',NAME2='Mathikshara';let LOGO=null;
+function bw(str,x,y,px,p,seed,opt={}){if(p<=0)return x;return bitsWord(str,x,y,px,0,.42,p*.82,seed,Object.assign({spread:.3},opt))}
+function spring(u){/* 0..1 with a soft overshoot */u=cl(u);return 1-Math.cos(u*Math.PI*1.5)*Math.exp(-u*4.2)}
+function wobble(u){u=cl(u);return Math.sin(u*Math.PI*2.2)*Math.exp(-u*4.5)}
+function gridV(c,foci){const ox=(W%c)/2,oy=(H%c)/2;return(i,j)=>{let x=ox+i*c,y=oy+j*c,X=x,Y=y;foci.forEach(f=>{const dx=x-f.x,dy=y-f.y,d=Math.hypot(dx,dy),r=f.r;if(d<r&&d>0){const h=Math.pow(1-d/r,3);X+=dx/d*h*f.p;Y+=dy/d*h*f.p}});return[X,Y]}}
+function gridM(c,foci,A,base){if(A<=0)return;const V=gridV(c,foci),cols=Math.ceil(W/c)+2,rows=Math.ceil(H/c)+2;ctx.save();ctx.lineWidth=.9;ctx.strokeStyle=`rgba(12,12,12,${base*A})`;
+  for(let j=-1;j<rows;j++){ctx.beginPath();for(let i=-1;i<cols;i++){const[x,y]=V(i,j);i>-1?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  for(let i=-1;i<cols;i++){ctx.beginPath();for(let j=-1;j<rows;j++){const[x,y]=V(i,j);j>-1?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  foci.forEach(f=>{if(f.p<2)return;for(let i=-1;i<cols;i++)for(let j=-1;j<rows;j++){const[x,y]=V(i,j),d=Math.hypot(x-f.x,y-f.y);if(d<260){const k=1-d/260;ctx.fillStyle=`rgba(12,12,12,${k*k*.55*A})`;ctx.beginPath();ctx.arc(x,y,2.2,0,6.283);ctx.fill()}}});ctx.restore()}
+function logoAt(x,y,h,a){if(!LOGO||a<=0)return;ctx.save();ctx.globalAlpha*=a;if(a<1)ctx.filter=`blur(${(1-a)*6}px)`;ctx.drawImage(LOGO,x,y-h,h*LOGO.width/LOGO.height,h);ctx.restore()}
+function logoBits(x,y,h,p,seed){if(!LOGO||p<=0)return;const w=h*LOGO.width/LOGO.height,r=rng(seed),b=cl(p/.4)*(1-cl((p-.6)/.35));
+  if(b>0){font(Math.round(h*.42),400,MONO);ctx.save();ctx.fillStyle=GRN;for(let gx=0;gx<w;gx+=h*.32)for(let gy=0;gy<h;gy+=h*.36){if(r()<.5)continue;ctx.globalAlpha=b*(.35+.65*r());ctx.fillText(r()<.5?'0':'1',x+gx,y-h+gy+h*.32)}ctx.restore()}
+  logoAt(x,y,h,cl((p-.45)/.4))}
+/* pixel build: the box arrives as 18 px blocks in random order (green outline + bit first, then white), then its frame draws on */
+function pixelBox(x,y,w,h,pb,seed,fillA=.94){if(pb<=0)return;const B=18,r=rng(seed);font(12,400,MONO);
+  for(let by=0;by<h;by+=B)for(let bx=0;bx<w;bx+=B){const d=(bx/w)*.55+r()*.45,k=cl((pb-d*.7)/.3);if(k<=0)continue;const bw2=Math.min(B,w-bx),bh=Math.min(B,h-by);
+    if(k<1){ctx.save();ctx.globalAlpha=1-k*.4;ctx.strokeStyle=GRN;ctx.lineWidth=1;ctx.strokeRect(x+bx+.5,y+by+.5,bw2-1,bh-1);ctx.fillStyle=GRN;ctx.fillText(r()<.5?'0':'1',x+bx+4,y+by+13);ctx.restore()}
+    ctx.fillStyle=`rgba(255,255,255,${fillA*cl(k*1.4-.2)})`;ctx.fillRect(x+bx,y+by,bw2,bh)}}
+function frameOn(x,y,w,h,a,col=INK){if(a<=0)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=1.4;const L=2*(w+h)*EO(a);ctx.beginPath();ctx.setLineDash([L,1e5]);ctx.rect(x,y,w,h);ctx.stroke();ctx.restore();
+  if(a>.6)ticks(x-10,y-10,w+20,h+20,col,16,1.4,cl((a-.6)/.4))}
+const bez=(p0,p1,p2,p3,u)=>{const v=1-u;return[v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1]]};
+
+/* ---- layout (screen space; her body is x ~540-1420, head top >= y 290 while the graphics are up) ---- */
+const B1={x:80,y:400,w:560,h:170,t:4.11,px:104,wt:300},  // Priyanka
+      B2={x:1290,y:150,w:600,h:150,t:5.03,px:92,wt:300},  // Mathikshara
+      B3={x:760,y:60,w:400,h:110,t:5.49};                // VOLTAI
+const TG={x:96,y:752,h:156,px:54,wt:400,ny:832,ly:884};  // final tag
+let TW1,TWS,TW2;function measure(){font(TG.px,TG.wt);TW1=ctx.measureText(NAME1).width;TWS=ctx.measureText(' ').width;TW2=ctx.measureText(NAME2).width}
+const F0=6.45;                                           // fold on "So" 6.47
+function foldU(k){return CAM((T_-F0-k*.06)/.62)}
+let T_=T;
+function word(str,b,px,wt,x,y,a){font(px,wt);ctx.save();ctx.globalAlpha*=a;ctx.fillStyle=INK;ctx.fillText(str,x,y);ctx.restore()}
+
+function scene(t){T_=t;
+  const gA=cl((t-3.85)/.5)*(1-cl((t-9.15)/.6)),out=cl((t-8.95)/.6);
+  const u1=foldU(0),u2=foldU(1),u3=foldU(2),done=cl((t-(F0+.62+.12))/.15);
+  const tagW=TW1+TWS+TW2+64;
+  // where each box is (lerp along a curved path during the fold)
+  const P1=bez([B1.x,B1.y],[B1.x,B1.y+200],[TG.x,TG.y-120],[TG.x,TG.y],u1);
+  const P2=bez([B2.x,B2.y],[900,40],[260,140],[TG.x+32+TW1+TWS-24,TG.y],u2);   // over the top, down the left side, never across her
+  const P3=bez([B3.x,B3.y],[560,40],[TG.x-60,520],[TG.x,TG.y+TG.h-62],u3);
+  const s1=[lerp(B1.w,32+TW1+TWS*.5,u1),lerp(B1.h,TG.h-58,u1)],s2=[lerp(B2.w,tagW-(32+TW1+TWS*.5),u2),lerp(B2.h,TG.h-58,u2)],s3=[lerp(B3.w,tagW,u3),lerp(B3.h,58,u3)];
+  const pb1=cl((t-B1.t+.06)/.36),pb2=cl((t-B2.t+.06)/.36),pb3=cl((t-B3.t+.06)/.36);
+  // grid: one focus per box (the cell grows into the box), all foci walk to the tag
+  const foci=[[P1,s1,pb1],[P2,s2,pb2],[P3,s3,pb3]].map(([p,s,pb])=>({x:p[0]+s[0]/2,y:p[1]+s[1]/2,p:150*EO(pb)*(1-done*.6),r:440}));
+  // grid + veil layer, kept off her
+  const L=document.createElement('canvas');L.width=W;L.height=H;const keep=ctx;ctx=L.getContext('2d');
+  ctx.fillStyle=`rgba(255,255,255,${.16*gA})`;ctx.fillRect(0,0,W,H);gridM(108,foci,gA,.24);
+  const bb=window.BODY[I-1];if(bb){const Mk=document.createElement('canvas');Mk.width=W;Mk.height=H;const mx=Mk.getContext('2d');mx.filter='blur(60px)';mx.fillStyle='#000';mx.fillRect(bb[0]-10,bb[1]-20,bb[2]-bb[0]+20,H);ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=.85;ctx.drawImage(Mk,0,0);ctx.restore()}
+  ctx=keep;ctx.drawImage(L,0,0);
+  if(out>=1)return;
+  // the tag as one image for the pixel break-out
+  const drawBoxes=()=>{
+    [[B1,P1,s1,pb1,u1,11],[B2,P2,s2,pb2,u2,12],[B3,P3,s3,pb3,u3,13]].forEach(([b,p,s,pb,u,sd])=>{if(pb<=0)return;
+      const sc=1+.06*wobble((t-b.t-.25)/.9)*(1-u),cx=p[0]+s[0]/2,cy=p[1]+s[1]/2;ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
+      pixelBox(p[0],p[1],s[0],s[1],pb,sd);if(done<1)frameOn(p[0],p[1],s[0],s[1],cl((pb-.55)/.45)*(1-done));ctx.restore()});
+    if(done>0){ctx.save();ctx.fillStyle=`rgba(255,255,255,${.94*done})`;ctx.fillRect(TG.x,TG.y,tagW,TG.h);ctx.restore();frameOn(TG.x,TG.y,tagW,TG.h,done)}
+    // words: build from bits in their boxes, then the same words travel into the tag (size + weight move together)
+    const w1x=lerp(B1.x+40,TG.x+32,u1),w1y=lerp(B1.y+B1.h/2+B1.px*.36,TG.ny,u1),w1p=lerp(B1.px,TG.px,u1),w1w=lerp(B1.wt,TG.wt,u1);
+    const w2x=lerp(B2.x+40,TG.x+32+TW1+TWS,u2),w2y=lerp(B2.y+B2.h/2+B2.px*.36,TG.ny,u2),w2p=lerp(B2.px,TG.px,u2),w2w=lerp(B2.wt,TG.wt,u2);
+    if(u1<=0)bw(NAME1,B1.x+40,w1y,B1.px,cl((t-4.22)/.7),21,{align:'l',wt:B1.wt,track:0});else word(NAME1,0,w1p,w1w,w1x+(P1[0]-lerp(B1.x,TG.x,u1)),w1y+(P1[1]-lerp(B1.y,TG.y,u1)),1);
+    if(u2<=0)bw(NAME2,B2.x+40,w2y,B2.px,cl((t-5.14)/.7),22,{align:'l',wt:B2.wt,track:0});else word(NAME2,0,w2p,w2w,w2x+(P2[0]-lerp(B2.x,TG.x+32+TW1+TWS-24,u2)),w2y+(P2[1]-lerp(B2.y,TG.y,u2)),1);
+    const lh=lerp(54,26,u3),lx=lerp(B3.x+(B3.w-54*LOGO.width/LOGO.height)/2,TG.x+33,u3)+(P3[0]-lerp(B3.x,TG.x,u3)),ly=lerp(B3.y+B3.h/2+27,TG.ly,u3)+(P3[1]-lerp(B3.y,TG.y+TG.h-62,u3));
+    if(u3<=0)logoBits(lx,ly,lh,cl((t-5.56)/.6),23);else logoAt(lx,ly,lh,1)};
+  if(out<=0){drawBoxes();return}
+  // out: the finished tag breaks into 24 px pixels that whip up and away (left of her), turning to green bits
+  const R=document.createElement('canvas');R.width=W;R.height=H;const k2=ctx;ctx=R.getContext('2d');T_=9.8;const tt=t;t=9.8;drawBoxes();t=tt;ctx=k2;
+  const S=24,x0=TG.x-20,y0=TG.y-20,x1=TG.x+tagW+20,y1=TG.y+TG.h+20,r=rng(77);
+  for(let y=y0;y<y1;y+=S)for(let x=x0;x<x1;x+=S){const d=(x-x0)/(x1-x0)*.5+r()*.5,u=cl((out-d*.55)/.45),e=u*u*u;if(u>=1)continue;
+    const dx=-80*e-r()*60*e,dy=-(260+r()*260)*e,a=1-u;ctx.save();ctx.globalAlpha=a;ctx.drawImage(R,x,y,S,S,x+dx,y+dy,S*(1-e*.5),S*(1-e*.5));
+    if(u>.15){ctx.globalAlpha=a*u;font(14,400,MONO);ctx.fillStyle=GRN;ctx.fillText(r()<.5?'0':'1',x+dx+6,y+dy+16)}ctx.restore()}}
+
+(async()=>{await document.fonts.load("300 40px GeistL");await document.fonts.load("400 40px GeistL");LOGO=await img('file:///C:/VOLTAI/01_intake/logo/voltai-wordmark_ink.png');measure();
+  const F=await img(`../mg01c/frames/f_${pad(I)}.jpg`);
+  // 1/10 shutter on the graphics only: average N sub-frames across SH seconds centred on the frame
+  const ACC=document.createElement('canvas');ACC.width=W;ACC.height=H;const A=ACC.getContext('2d');A.globalCompositeOperation='lighter';
+  const L=document.createElement('canvas');L.width=W;L.height=H;
+  for(let k=0;k<N;k++){const ts=T+(N>1?(k/(N-1)-.5)*SH:0);ctx=L.getContext('2d');ctx.clearRect(0,0,W,H);scene(ts);A.globalAlpha=1/N;A.drawImage(L,0,0)}
+  ctx=MAIN;ctx.drawImage(F,0,0,W,H);ctx.drawImage(ACC,0,0);document.title='done'})();
+</script></body></html>

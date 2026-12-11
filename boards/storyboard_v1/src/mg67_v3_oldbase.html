@@ -1,0 +1,404 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG06 / MG07 ANIMATED (11 Dec 2026). Akshit: "MG06 animate D ... it should have that same motion as that of the girl" and "for MG07 ... give me a video version of A and ... of C".
+     ?m=6&o=D&w=  (chip follows her tracked motion, from her cut-out, no visible marker; track in ../mg06/anim/track.js)
+     ?m=7&o=A|C&w=
+     Built on the storyboard page (src/sb67.html), same library.
+     Original storyboard header follows:
+     VOLTAI storyboard stills for MG06 and MG07, four options each (Akshit 11 Dec 2026: "give me a storyboard of 4 different animations ... for MG06. No videos, just storyboard ... And also MG07").
+     Same language as the LOCKED MG03 v3 / MG05: 3D plane + perspective, born in final colour, blur on morphs, no dark fills, her clean cut-out on top, site grid on the graphic side.
+     ?m=6|7&o=A|B|C|D&k=1|2|3
+     MG06 (left): k1 0:85.7 "a mathematical proof", k2 1:29.6 "every possible input", k3 1:33.9 "the exact bug". ORDER LOCKED (Priyanka): all green first, then red.
+     MG07 (right): k1 1:45.7 "scale", k2 1:46.3 "designs", k3 1:50.5 (the pause). Client: "show the growth - one becomes 2 - 2 becomes 4", "text not needed". -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv,#her,#sv2{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<canvas id="her" width="1920" height="1080"></canvas>
+<svg id="sv2" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh2" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter></defs></svg>
+<script src="../mg06/anim/track.js"></script>
+<script>
+const q=new URLSearchParams(location.search),M=+(q.get('m')||6),OPT=q.get('o')||'D',W=+(q.get('w')||0),K=2;
+const T0={6:76.6,7:104.6,8:115.9}[M],T=T0+W,FI=Math.round(W*23.976),FN=String(FI+1).padStart(3,'0');
+const LT={6:[86.0,89.9,94.4],7:[105.75,106.4,110.5],8:[116.55,117.4,121.9]};
+const SIDE=M==7?'R':'L';
+const bg=document.getElementById('bg');bg.src=`../mg0${M}/anim/frames/f_${FN}.jpg`;
+const mt=new Image();mt.src=`../mg0${M}/anim/matte/f_${FN}.png`;
+const sv=document.getElementById('sv'),sv2=document.getElementById('sv2'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const RED='#E2603F',GRN='#2FB283',GL='120,222,182';
+const cl=x=>Math.max(0,Math.min(1,x)),EX=x=>x>=1?1:1-Math.pow(2,-10*x);
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const PULL=bez(.7,0,.2,1),MORPH=bez(.65,0,.25,1),k=(t0,d)=>MORPH(cl((T-t0)/d)),mix=(a,b,m)=>a+(b-a)*m,f1=n=>n.toFixed(1);
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);par.appendChild(e);return e}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BLUR={};function blurId(sd){const q=Math.round(sd*2)/2;if(q<.5)return null;const id='bl'+String(q).replace('.','_');if(!BLUR[id]){const f=el('filter',{id,x:'-50%',y:'-50%',width:'200%',height:'200%'},sv.querySelector('defs'));el('feGaussianBlur',{stdDeviation:q},f);BLUR[id]=1}return id}
+const G_=(par,sd,extra={})=>{const b=blurId(sd);return el('g',Object.assign(b?{filter:`url(#${b})`}:{},extra),par)};
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shCirc=(x,y,r)=>resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[x+r*Math.cos(a),y+r*Math.sin(a)]}));
+const shRect=(x0,y0,x1,y1)=>resample([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+function shGate(x,y,s){const p=[[x-s,y-.8*s],[x,y-.8*s]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([x+.8*s*Math.cos(a),y+.8*s*Math.sin(a)])}p.push([x,y+.8*s],[x-s,y+.8*s]);return resample(p)}
+const FOC=1500,RAD=Math.PI/180;
+function mkPR(p){const ct=Math.cos(p.tilt*RAD),st=Math.sin(p.tilt*RAD),cz=Math.cos(p.spin*RAD),sz=Math.sin(p.spin*RAD);
+ return(u,v,h=0)=>{u=(u-(p.ou||0))*p.s;v=(v-(p.ov||0))*p.s;h*=p.s;const X=u*cz-v*sz,Y=u*sz+v*cz,Zh=-h,Y2=Y*ct+Zh*st,Z2=-Y*st+Zh*ct,kk=FOC/(FOC+Z2);return[p.x+X*kk,p.y+Y2*kk,Z2]}}
+let PR;
+const dP=(P,h=0)=>'M'+P.map(p=>{const s=PR(p[0],p[1],h);return f1(s[0])+','+f1(s[1])}).join(' L')+' Z';
+const dL=(pts,h=0)=>'M'+pts.map(p=>{const s=PR(p[0],p[1],p[2]!==undefined?p[2]:h);return f1(s[0])+','+f1(s[1])}).join(' L');
+function seg(par,a,b,o){const A=PR(a[0],a[1],a[2]||0),B=PR(b[0],b[1],b[2]||0);return el('line',Object.assign({x1:f1(A[0]),y1:f1(A[1]),x2:f1(B[0]),y2:f1(B[1]),'stroke-linecap':'round'},o),par)}
+function box(par,u,v,s,h,o){const P=shRect(u-s,v-s,u+s,v+s);if(h>.5){el('path',{d:dP(P,0),fill:o.side||'none',stroke:o.edge||o.stroke,'stroke-width':o.lw*.8},par);[0,18,36,54].forEach(i=>seg(par,[P[i][0],P[i][1],0],[P[i][0],P[i][1],h],{stroke:o.edge||o.stroke,'stroke-width':o.lw*.8}))}
+ el('path',{d:dP(P,h),fill:o.fill||'none',stroke:o.stroke,'stroke-width':o.lw,'stroke-linejoin':'round'},par)}
+function rings(par,u,v,r0,r1,h=0,sq=1){[0,.33,.66].forEach(p=>{const r=mix(r0,r1,EX(p));el('path',{d:dP(sq?shRect(u-r,v-r,u+r,v+r):shCirc(u,v,r),h),fill:'none',stroke:RED,'stroke-width':1.6,opacity:((1-p)*.9).toFixed(2)},par)})}
+
+// ---------- site-exact grid on the graphic side (settled) ----------
+const GS1=1920/1440,PAD=76.8,GC=(1920-2*PAD)/22,R_P=220*GS1,PU=60*GS1,R_L=280*GS1,R_D=168*GS1,COLS=23,ROWS=Math.ceil(1080/GC)+5;
+function grid(G,fx,fy){const mask=(x)=>SIDE=='L'?cl((1000-x)/260)*G:cl((x-920)/260)*G;const pt=[];
+ for(let i=0;i<COLS;i++){pt[i]=[];for(let j=0;j<ROWS;j++){const bx=PAD+i*GC,by=-2*GC+j*GC,dx=bx-fx,dy=by-fy,d=Math.hypot(dx,dy);let x=bx,y=by;if(d<R_P&&d>0){const h=Math.pow(1-d/R_P,3),a=Math.atan2(dy,dx);x+=Math.cos(a)*h*PU;y+=Math.sin(a)*h*PU}pt[i][j]={x,y}}}
+ const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,R_L);gr.addColorStop(0,`rgba(255,255,255,${.05*G})`);gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const sg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2,m=mask(x);if(m<=.005)return;const d=Math.hypot(x-fx,y-fy);let kk=0;if(d<R_L){const g=1-d/R_L;kk=.25*g*g}ctx.lineWidth=kk>.01?1.1:.9;ctx.strokeStyle=`rgba(255,255,255,${((.15+kk)*m).toFixed(3)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS-1;i++)sg(pt[i][j],pt[i+1][j]);for(let i=0;i<COLS;i++)for(let j=0;j<ROWS-1;j++)sg(pt[i][j],pt[i][j+1]);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const p=pt[i][j],d=Math.hypot(p.x-fx,p.y-fy);if(d>=R_D)continue;const f=1-d/R_D,g=f*f*.5*mask(p.x);if(g<=.02)continue;ctx.fillStyle=`rgba(255,255,255,${g})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+function txt(par,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':SANS,'font-size':o.size||40,'font-weight':o.w||300,fill:o.fill||'#fff','letter-spacing':o.ls!==undefined?o.ls:-.5,opacity:o.op===undefined?1:o.op,filter:'url(#sh2)'},o.anchor?{'text-anchor':o.anchor}:{}),par);e.textContent=s;return e}
+function label(P,s,dx=10){el('line',{x1:f1(P[0]),y1:f1(P[1]-10),x2:f1(P[0]),y2:f1(P[1]-62),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,P[0]+dx,P[1]-66,s,{size:30})}
+function titles6(){txt(sv2,108,236,'Formal',{size:52});txt(sv2,110,282,['a mathematical proof','for every possible input','or the exact bug'][K-1],{size:30,op:.85})}
+
+// ======================= MG06 =======================
+// A · EVERY TILE: the MG05 floor comes back; formal turns every tile green, then the red path goes straight to the bug
+function m6A(root){const C=34,NT=12,half=C*NT/2,BUG=[9,2],LIT=new Set(),rl=rng(5);while(LIT.size<30){const i=Math.floor(rl()*NT),j=Math.floor(rl()*NT);if(!(i==9&&j==2))LIT.add(i+','+j)}const tc=(i,j)=>[-half+C*(i+.5),-half+C*(j+.5)];const bu=tc(...BUG);
+ PR=mkPR({x:410,y:585,s:K==3?1.24:1.12,tilt:K==3?56:60,spin:-30,ou:K==3?bu[0]*.45:0,ov:K==3?bu[1]*.45:0});
+ const T2=[];for(let j=0;j<NT;j++)for(let i=0;i<NT;i++)T2.push([i,j]);T2.sort((a,b)=>PR(...tc(...b))[2]-PR(...tc(...a))[2]);
+ T2.forEach(([i,j])=>{const [u,v]=tc(i,j),isBug=i==BUG[0]&&j==BUG[1],tg=88.8+(i+j)/22*1.0,g=!isBug&&T>=tg?k(tg,.35):0,g2=G_(root,4*(g>0&&g<1?1-g:0));
+  if(isBug&&T>=93.92){box(g2,u,v,14,8,{stroke:RED,fill:'rgba(226,96,63,.3)',edge:'rgba(226,96,63,.6)',lw:1.6});return}
+  if(g==0&&LIT.has(i+','+j)){box(g2,u,v,14,5,{stroke:'rgba(255,255,255,.95)',fill:'rgba(255,255,255,.55)',side:'rgba(255,255,255,.18)',edge:'rgba(255,255,255,.5)',lw:1.2});return}
+  if(g>0)box(g2,u,v,14,mix(14,5,k(tg+.12,.4)),{stroke:`rgb(${GL})`,fill:'rgba(47,178,131,.5)',side:'rgba(47,178,131,.16)',edge:`rgba(${GL},.5)`,lw:1.2});
+  else el('path',{d:dP(shRect(u-14,v-14,u+14,v+14)),fill:'none',stroke:'rgba(255,255,255,.5)','stroke-width':1.1},g2)});
+ const rp=k(91.1,2.3);if(rp>0){const pts=[];for(let s=0;s<=9;s++){const c=tc(s,11-s);pts.push([c[0],c[1],10])}el('path',{d:dL(pts),fill:'none',stroke:RED,'stroke-width':2.6,pathLength:1,'stroke-dasharray':`${rp.toFixed(3)} 1`},root)}
+ if(T>=93.92){rings(root,...bu,14,40);label(PR(...bu,10),'the exact bug')}
+ return PR(0,0)}
+// B · EVERY STATE: a cone of all states; simulation's few spokes, then formal sweeps all of them green, then one red spoke
+function m6B(root){PR=mkPR({x:400,y:640,s:1,tilt:64,spin:-10});const R=240,NS_=72,BUG=50,H=120,rn=rng(3),sim=[4,17,23,38,61,66];
+ const ang=i=>i/NS_*2*Math.PI-Math.PI/2,rim=i=>[R*Math.cos(ang(i)),R*Math.sin(ang(i)),0],apex=[0,0,H];
+ el('path',{d:dP(shCirc(0,0,R)),fill:'rgba(255,255,255,.04)',stroke:'rgba(255,255,255,.4)','stroke-width':1.2},root);
+ const sweep=k(88.8,1.0)*NS_;
+ for(let i=0;i<NS_;i++){const p=rim(i),isBug=i==BUG,on=!isBug&&i<sweep;
+  if(on)seg(root,apex,p,{stroke:`rgba(${GL},.75)`,'stroke-width':1.1});else if(sim.includes(i))seg(root,apex,p,{stroke:'rgba(255,255,255,.45)','stroke-width':1});
+  const s=PR(...p);el('circle',{cx:f1(s[0]),cy:f1(s[1]),r:isBug&&T>=93.92?6:3.4,fill:isBug&&T>=93.92?RED:on?GRN:'rgba(255,255,255,.55)'},root)}
+ if(sweep>0&&sweep<NS_){const a=ang(sweep);seg(root,apex,[R*Math.cos(a),R*Math.sin(a),0],{stroke:'#fff','stroke-width':2.2})}
+ const rp=k(91.1,2.3);if(rp>0){const p=rim(BUG);seg(root,apex,[mix(0,p[0],rp),mix(0,p[1],rp),mix(H,0,rp)],{stroke:RED,'stroke-width':2.6})}
+ const A=PR(...apex);el('circle',{cx:f1(A[0]),cy:f1(A[1]),r:5,fill:'#fff'},root);
+ if(T>=93.92){const p=rim(BUG);rings(root,p[0],p[1],8,30,0,0);label(PR(...p),'the exact bug')}
+ return PR(0,0)}
+// C · PROOF OR COUNTER-EXAMPLE: a proof card that turns green, then flips to the stimulus that shows the bug (a waveform)
+function m6C(root){const back=K==3;PR=mkPR({x:410,y:600,s:1,tilt:14,spin:-6});
+ const A=PR(0,0),X=PR(1,0),Y=PR(0,1),g=el('g',{transform:`matrix(${(X[0]-A[0]).toFixed(4)},${(X[1]-A[1]).toFixed(4)},${(Y[0]-A[0]).toFixed(4)},${(Y[1]-A[1]).toFixed(4)},${f1(A[0])},${f1(A[1])})`},root);
+ const W=250,H=150,ok=K>=2&&!back;
+ el('rect',{x:-W,y:-H,width:2*W,height:2*H,rx:6,fill:ok?'rgba(47,178,131,.16)':'rgba(255,255,255,.05)',stroke:ok?`rgb(${GL})`:'rgba(255,255,255,.75)','stroke-width':1.5},g);
+ if(!back){const t=el('text',{x:-W+34,y:-30,'font-family':SANS,'font-size':44,'font-weight':300,fill:ok?`rgb(${GL})`:'#fff','letter-spacing':-.5},g);t.textContent='∀ input :';
+  const t2=el('text',{x:-W+34,y:30,'font-family':SANS,'font-size':44,'font-weight':300,fill:ok?`rgb(${GL})`:'#fff','letter-spacing':-.5},g);t2.textContent='property holds';
+  el('line',{x1:-W+34,y1:80,x2:W-34,y2:80,stroke:'rgba(255,255,255,.25)','stroke-width':2},g);el('line',{x1:-W+34,y1:80,x2:mix(-W+34,W-34,ok?1:.42),y2:80,stroke:ok?`rgb(${GL})`:'#fff','stroke-width':2.4},g);
+  if(ok){el('circle',{cx:W-70,cy:-62,r:34,fill:'rgba(47,178,131,.35)',stroke:`rgb(${GL})`,'stroke-width':2},g);el('path',{d:`M${W-86},${-62} l11,12 l22,-25`,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},g)}}
+ else{const lanes=['clk','in_a','in_b','out'],x0=-W+90,cw=(2*W-120)/12,BUGC=9;const rn=rng(9);
+  lanes.forEach((nm,li)=>{const y=-H+42+li*64,lt=el('text',{x:-W+24,y:y+8,'font-family':SANS,'font-size':22,fill:'rgba(255,255,255,.7)'},g);lt.textContent=nm;
+   let d='',lv=0;for(let c=0;c<12;c++){const nv=nm=='clk'?(c%2):(nm=='out'?(c==BUGC?1:(c%3==0?1:0)):(rn()>.5?1:0));const x=x0+c*cw,yy=y+(nv?-14:14);d+=(c==0?`M${x},${yy}`:` L${x},${y+(lv?-14:14)} L${x},${yy}`)+` L${x+cw},${yy}`;lv=nv}
+   el('path',{d,fill:'none',stroke:nm=='out'?'rgba(255,255,255,.9)':'rgba(255,255,255,.65)','stroke-width':1.6},g)});
+  const xb=x0+BUGC*cw;el('rect',{x:xb,y:-H+18,width:cw,height:2*H-36,fill:'rgba(226,96,63,.18)',stroke:'none'},g);el('line',{x1:xb,y1:-H+12,x2:xb,y2:H-12,stroke:RED,'stroke-width':2},g);
+  const yo=-H+42+3*64;el('path',{d:`M${xb},${yo-14} L${xb+cw},${yo-14}`,stroke:RED,'stroke-width':3},g)}
+ return PR(0,0)}
+// D · LIGHTS ON: the MG05 flashlight chip; formal turns every light on (green), then a red trace runs from an input pin to the bug
+function m6D(root){const S2=43,HALF=258,R=rng(11),BUG=[-178,170];PR=mkPR({x:420,y:600,s:.84,tilt:40,spin:-6});
+ const FP=[[.5,.5,3,3,[2,2]],[3.8,.5,3,3,[2,2]],[.5,3.8,6.3,3.1,[6,1]],[7.1,.5,4.4,6.4,[2,4]],[.5,7.2,3,4.3,[1,2]],[3.8,7.2,3,4.3,[1,1]],[7.1,7.2,4.4,4.3,[3,3]]];
+ const cells=[];FP.forEach(([u,v,w,h,[na,nb]])=>{for(let a=0;a<na;a++)for(let b=0;b<nb;b++){const cu=u+a*w/na,cv=v+b*h/nb,cw=w/na,ch=h/nb,p=.1;cells.push([(cu+p-6)*S2,(cv+p-6)*S2,(cu+cw-p-6)*S2,(cv+ch-p-6)*S2])}});
+ const wires=[];for(let n=0;n<170;n++){let x=Math.round((R()*2-1)*11)*21.5,y=Math.round((R()*2-1)*11)*21.5;const pts=[[x,y]];for(let s=0;s<2+Math.floor(R()*3);s++){const L=Math.round((R()*2-1)*5)*21.5;if(s%2==0)x=Math.max(-HALF+8,Math.min(HALF-8,x+L));else y=Math.max(-HALF+8,Math.min(HALF-8,y+L));pts.push([x,y])}wires.push(pts)}
+ const lit=k(88.8,1.0),dim=T>=91.1?.55:1;
+ el('path',{d:dP(shRect(-HALF,-HALF,HALF,HALF)),fill:lit>0?`rgba(47,178,131,${(.1*lit).toFixed(3)})`:'none',stroke:lit>0?`rgb(${GL})`:'rgba(255,255,255,.75)','stroke-width':1.6},root);
+ const on=(u,v)=>lit>=1||((u+v)/(2*HALF)+1)/2<lit;
+ const draw=(sel,col,lw)=>{cells.forEach(c=>{if(sel((c[0]+c[2])/2,(c[1]+c[3])/2))el('path',{d:dP(shRect(...c)),fill:'none',stroke:col,'stroke-width':lw},root)});wires.forEach(w=>{if(sel(w[0][0],w[0][1]))el('path',{d:dL(w),fill:'none',stroke:col,'stroke-width':lw*.9},root)})};
+ draw((u,v)=>!on(u,v),'rgba(255,255,255,.16)',1);draw(on,`rgba(${GL},${(.9*dim).toFixed(2)})`,1.25);
+ if(K==1){[[-60,-120],[110,-40],[-20,60],[150,150],[-150,-10],[60,-190]].forEach(([u,v])=>el('path',{d:dP(shCirc(u,v,44)),fill:'rgba(255,255,255,.12)',stroke:'rgba(255,255,255,.4)','stroke-width':1},root))}
+ const rp=k(91.1,2.3);if(rp>0){const path=[[-HALF-30,-64.5],[-HALF,-64.5],[-86,-64.5],[-86,107.5],[-178,107.5],[-178,170]];el('path',{d:dL(path),fill:'none',stroke:RED,'stroke-width':2.8,pathLength:1,'stroke-dasharray':`${rp.toFixed(3)} 1`},root)}
+ if(T>=93.92){const d=10,p=[[BUG[0],BUG[1]-d],[BUG[0]+d,BUG[1]],[BUG[0],BUG[1]+d],[BUG[0]-d,BUG[1]]];el('path',{d:dL(p)+' Z',fill:'rgba(226,96,63,.6)',stroke:RED,'stroke-width':1.6},root);rings(root,...BUG,10,34,0,0);label(PR(...BUG),'the exact bug')}
+ return PR(0,0)}
+
+// ======================= MG07 (right side, no words) =======================
+const LEVELS=()=>T<105.63?0:T<106.05?1:T<106.31?2:Math.min(10,3+Math.floor((T-106.31)/.25));
+// A · THE DOUBLING TREE: one state becomes 2, 4, 8 ... on her words, then on its own, running off into the distance
+function m7A(root){PR=mkPR({x:[1330,1350,1390][K-1],y:470,s:[2.4,1.8,1][K-1],tilt:16,spin:-3});const L=LEVELS(),dx=52;
+ const span=l=>Math.min(760,40*Math.pow(1.75,l)),pos=(l,i)=>{const n=Math.pow(2,l);return[l*dx,((i+.5)/n-.5)*span(l)]};
+ for(let l=1;l<=L;l++){const n=Math.pow(2,l),lw=Math.max(.45,2.4-l*.21),a=Math.max(.3,1-l*.07);const grow=l==L&&K<3?k(LT[7][K-1]-.2,.32):1,g=G_(root,l==L&&grow<1?1:0);
+  for(let i=0;i<n;i++){const A=pos(l-1,i>>1),B=pos(l,i);seg(g,A,[mix(A[0],B[0],grow),mix(A[1],B[1],grow)],{stroke:`rgba(255,255,255,${a.toFixed(2)})`,'stroke-width':lw.toFixed(2)})}}
+ const AX=Math.min(440,span(Math.max(1,L))/2+50);seg(root,[-10,AX],[Math.max(1,L)*dx+20,AX],{stroke:'rgba(255,255,255,.35)','stroke-width':1});
+ for(let l=0;l<=L;l++){const c=PR(l*dx,AX);if(c[0]<1900){seg(root,[l*dx,AX-10],[l*dx,AX+10],{stroke:'rgba(255,255,255,.5)','stroke-width':1});txt(sv2,c[0],c[1]+30,String(Math.pow(2,l)),{size:l>6?14:20,op:.8,anchor:'middle',ls:0})}}
+ const r=PR(0,0);el('circle',{cx:f1(r[0]),cy:f1(r[1]),r:6,fill:GRN},root);
+ return PR(0,0)}
+// B · THE FIELD OUTGROWS THE PROOF: the green floor from MG06; the design doubles and doubles, the proven patch stays the same size
+function m7B(root){const n=[24,48,192][K-1],C=34,s=[.62,.36,.12][K-1];PR=mkPR({x:1520,y:640,s,tilt:60,spin:-30});
+ const half=C*n/2,ph=C*6;
+ el('path',{d:dP(shRect(-half,-half,half,half)),fill:'rgba(255,255,255,.03)',stroke:'rgba(255,255,255,.5)','stroke-width':1.2},root);
+ const step=n>60?Math.ceil(n/64):1;for(let i=0;i<=n;i+=step){const x=-half+i*C;seg(root,[x,-half],[x,half],{stroke:'rgba(255,255,255,.2)','stroke-width':.8});seg(root,[-half,x],[half,x],{stroke:'rgba(255,255,255,.2)','stroke-width':.8})}
+ if(K==1){const g=G_(root,3);el('path',{d:dP(shRect(-half,-half,half,half)),fill:'none',stroke:'#fff','stroke-width':1.6,opacity:.6},g)}
+ el('path',{d:dP(shRect(-ph,-ph,ph,ph),3),fill:'rgba(47,178,131,.55)',stroke:`rgb(${GL})`,'stroke-width':1.4},root);
+ for(let i=0;i<=12;i++){const x=-ph+i*C;seg(root,[x,-ph,3],[x,ph,3],{stroke:`rgba(${GL},.5)`,'stroke-width':.8});seg(root,[-ph,x,3],[ph,x,3],{stroke:`rgba(${GL},.5)`,'stroke-width':.8})}
+ return PR(0,0)}
+// C · CELL DIVISION: one cube splits into 2, 4, 8 ... and fills the space; the first (proven) cube stays green and gets lost
+function m7C(root){PR=mkPR({x:1490,y:640,s:K==3?.62:1,tilt:58,spin:-28});const L=[1,3,9][K-1],cnt=Math.pow(2,L),side=Math.ceil(Math.cbrt(cnt)-1e-9);
+ const sz=40/Math.pow(cnt,.1),gap=sz*2.5,items=[];
+ for(let n=0;n<cnt;n++){const a=n%side,b=Math.floor(n/side)%side,c=Math.floor(n/side/side);const u=(a-(side-1)/2)*gap,v=(b-(side-1)/2)*gap,h=c*gap*1.05;items.push({u,v,h,green:n==0,z:PR(u,v,h)[2]})}
+ if(K==1){items[0].u-=sz*.4;items[1]&&(items[1].u+=sz*.4)}
+ items.sort((a,b)=>b.z-a.z).forEach(it=>{const g=G_(root,K==1?2.5:0),P=shRect(it.u-sz,it.v-sz,it.u+sz,it.v+sz),hh=sz*1.6;
+  el('path',{d:dP(P,it.h),fill:it.green?'rgba(47,178,131,.3)':'rgba(255,255,255,.02)',stroke:it.green?`rgba(${GL},.6)`:'rgba(255,255,255,.4)','stroke-width':.9},g);
+  [0,18,36,54].forEach(i=>seg(g,[P[i][0],P[i][1],it.h],[P[i][0],P[i][1],it.h+hh],{stroke:it.green?`rgba(${GL},.7)`:'rgba(255,255,255,.5)','stroke-width':.9}));
+  el('path',{d:dP(P,it.h+hh),fill:it.green?'rgba(47,178,131,.7)':'rgba(255,255,255,.07)',stroke:it.green?`rgb(${GL})`:'rgba(255,255,255,.8)','stroke-width':1},g)});
+ return PR(0,0)}
+// D · PULL OUT, THE PROOF STAYS SMALL: MG03 in reverse. One proven gate, then a block of unproven gates, then chips as far as you can see
+function m7D(root){PR=mkPR({x:1500,y:540,s:1,tilt:K==3?54:20,spin:K==3?-30:-6});
+ if(K==1){const P=shGate(0,0,120);el('path',{d:dP(P),fill:'rgba(47,178,131,.5)',stroke:`rgb(${GL})`,'stroke-width':3},root);[[-120,-48],[-120,48]].forEach(([u,v])=>seg(root,[u,v],[u-60,v],{stroke:`rgb(${GL})`,'stroke-width':3}));seg(root,[96,0],[156,0],{stroke:`rgb(${GL})`,'stroke-width':3});return PR(0,0)}
+ if(K==2){for(let b=0;b<7;b++)for(let a=0;a<9;a++){const u=(a-4)*70,v=(b-3)*60,g=a==4&&b==3;el('path',{d:dP(shGate(u,v,22)),fill:g?'rgba(47,178,131,.6)':'none',stroke:g?`rgb(${GL})`:'rgba(255,255,255,.75)','stroke-width':g?2:1.3},root)}return PR(0,0)}
+ const chip=(cu,cv,s,main)=>{el('path',{d:dP(shRect(cu-s,cv-s,cu+s,cv+s)),fill:'rgba(255,255,255,.04)',stroke:'rgba(255,255,255,.6)','stroke-width':main?1.4:.9},root);
+  const n=main?8:4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const w=2*s/n;el('path',{d:dP(shRect(cu-s+i*w+3,cv-s+j*w+3,cu-s+(i+1)*w-3,cv-s+(j+1)*w-3)),fill:'none',stroke:'rgba(255,255,255,.28)','stroke-width':.7},root)}};
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)chip(i*150,j*150,62,i==0&&j==0);
+ const p=PR(-62+7.75*3.5,-62+7.75*3.5,0);el('circle',{cx:f1(p[0]),cy:f1(p[1]),r:4.5,fill:GRN},root);el('circle',{cx:f1(p[0]),cy:f1(p[1]),r:16,fill:'none',stroke:`rgb(${GL})`,'stroke-width':1.6,opacity:.8},root);
+ return PR(0,0)}
+
+// ======================= MG08 (left): "bitlevel" + "A formal-powered verification suite." No trailing dot, no ornament (Akshit 11 Dec 2026). =======================
+// words: "bitlevel." 1:56.75, "Bitlevel" 1:57.31, "is a formal powered verification suite" 1:58.37 to 2:01.57
+const WX=96,WY=520,WS=172,SUBY=588,SUBS=36,SUBW=[['A',118.97],['formal-powered',119.43],['verification',120.79],['suite.',121.57]];
+function word(par,o={}){const t=el('text',{x:o.x??WX,y:o.y??WY,'font-family':SANS,'font-size':o.size??WS,'font-weight':250,fill:'#fff','letter-spacing':-4,opacity:o.op??1,filter:o.f??'url(#sh2)'},par);t.textContent='bitlevel';if(o.anchor)t.setAttribute('text-anchor',o.anchor);return t}
+function subline(par,land=.3){let x=WX+4;SUBW.forEach(([w,t0])=>{const a=cl((T-t0)/land);const e=el('text',{x,y:SUBY+(1-EX(a))*14,'font-family':SANS,'font-size':SUBS,'font-weight':300,fill:'#fff',opacity:(.9*a).toFixed(2),filter:'url(#sh2)'},par);e.textContent=w;x+=e.getComputedTextLength()+SUBS*.28})}
+// A · CLEAN: the word lands whole on "bitlevel", the grid lens pulses once outward from it. Nothing else.
+function m8A(root){const land=k(116.4,.35),g=G_(sv2,8*(1-land));word(g,{op:land});
+ if(T>=116.75){const p=cl((T-116.75)/.5);el('circle',{cx:420,cy:470,r:(120+380*EX(p)).toFixed(1),fill:'none',stroke:'#fff','stroke-width':1.4,opacity:(.5*(1-p)+.08).toFixed(2)},sv)}
+ subline(sv2);return[420,470]}
+// B · BITS RESOLVE: each letter starts as a green 0/1 and resolves into the word; the line under it resolves word by word on her words
+function m8B(root){const t=word(sv2,{op:T<116.3?0:1}),R=rng(Math.floor(T*12)),n=8,ord=[0,5,2,7,1,4,6,3];
+ for(let i=0;i<n;i++){const tl=116.3+ord.indexOf(i)*.06,done=T>=tl+.25;if(done)continue;
+  const ts=t.querySelector?null:null;const box=t.getExtentOfChar(i);
+  const tsn=el('rect',{x:box.x,y:box.y,width:box.width,height:box.height,fill:'none'},sv2);
+  t.setAttribute('fill','none');}
+ // draw resolved letters individually so unresolved ones can show a digit
+ t.remove();const base=word(sv2,{op:0});let out=[];
+ for(let i=0;i<n;i++){const b=base.getExtentOfChar(i),tl=116.3+ord.indexOf(i)*.06;
+  if(T>=tl+.25){const e=el('text',{x:b.x,y:WY,'font-family':SANS,'font-size':WS,'font-weight':250,fill:'#fff',filter:'url(#sh2)'},sv2);e.textContent='bitlevel'[i]}
+  else{const d=el('text',{x:b.x+b.width/2,y:WY,'text-anchor':'middle','font-family':SANS,'font-size':WS*.62,'font-weight':200,fill:`rgb(${GL})`,opacity:T>=tl?1:.45,filter:'url(#sh2)'},sv2);d.textContent=R()>.5?'1':'0'}}
+ let x=WX+4;SUBW.forEach(([w,t0])=>{if(T<t0)return;const e=el('text',{x,y:SUBY,'font-family':SANS,'font-size':SUBS,'font-weight':300,fill:'#fff',opacity:.9,filter:'url(#sh2)'},sv2);
+  e.textContent=w;const adv=e.getComputedTextLength();const lt=t0+.4;let str='';for(let c=0;c<w.length;c++){str+=(T>=lt||c<(w.length*(T-t0)/.4|0))?w[c]:(R()>.5?'1':'0')}e.textContent=str;x+=adv+SUBS*.28});
+ return[420,470]}
+// C · BEHIND HER: the word is born huge on a 3D plane behind her, then glides left and settles at display size (the MG03 move)
+function m8C(root){const P=[{x:980,y:500,s:1,tilt:18,spin:-3,sd:3},{x:690,y:490,s:.62,tilt:10,spin:-2,sd:2.5},{x:420,y:470,s:.4,tilt:0,spin:0,sd:0}][K-1];PR=mkPR(P);
+ const A=PR(0,0),X=PR(1,0),Y=PR(0,1),par=K==3?sv2:sv,g=el('g',{transform:`matrix(${(X[0]-A[0]).toFixed(4)},${(X[1]-A[1]).toFixed(4)},${(Y[0]-A[0]).toFixed(4)},${(Y[1]-A[1]).toFixed(4)},${f1(A[0])},${f1(A[1])})`},par);
+ const b=blurId(P.sd);if(K<3)word(g,{x:0,y:150,size:430,anchor:'middle',f:b?`url(#${b})`:'url(#sh)'});
+ if(K==3){g.remove();word(sv2);subline(sv2)}return[420,470]}
+// D · TILES FLIP: a wall of tiles stands where the word will be; they flip in a wave from the left and the word is on their backs
+function m8D(root){const cols=12,rows=3,x0=80,y0=360,tw=56,th=68,defs=sv2.querySelector('defs');
+ if(K==3){word(sv2);subline(sv2);return[420,470]}
+ const wave=K==1?.42:1.15;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const f=cl((wave*(cols+rows)-(c+r*.6))/2.2),cx=x0+c*tw+tw/2,sx=Math.abs(Math.cos(Math.PI*f)),x=x0+c*tw,y=y0+r*th;
+  if(f<.5){el('rect',{x:cx-tw/2*sx+2,y:y+2,width:Math.max(.5,(tw-4)*sx),height:th-4,fill:'rgba(255,255,255,.16)',stroke:'rgba(255,255,255,.8)','stroke-width':1.2},sv2)}
+  else{const id=`tc${r}_${c}`,cp=el('clipPath',{id},defs);el('rect',{x:x+1,y:y+1,width:tw-2,height:th-2},cp);
+   const g=el('g',{'clip-path':`url(#${id})`},sv2),gi=el('g',{transform:`translate(${cx},0) scale(${sx.toFixed(3)},1) translate(${-cx},0)`},g);
+   el('rect',{x:x+1,y:y+1,width:tw-2,height:th-2,fill:`rgba(255,255,255,${(.06*(K==1?1:.5)).toFixed(2)})`,stroke:`rgba(255,255,255,${K==1?.35:.15})`,'stroke-width':1},gi);word(gi,{f:'none'})}}
+ return[420,470]}
+// ======================= ANIMATED =======================
+const OUT=(t0=94.8)=>1-k(t0,.3);
+function ringsT(par,u,v,r0,r1,t,h=0,sq=0){[0,.33,.66].forEach(p=>{const ph=((t*1.1+p)%1+1)%1,r=mix(r0,r1,EX(ph));el('path',{d:dP(sq?shRect(u-r,v-r,u+r,v+r):shCirc(u,v,r),h),fill:'none',stroke:RED,'stroke-width':1.6,opacity:((1-ph)*.9).toFixed(2)},par)})}
+function titlesA(){const o=OUT(),tb=k(77.96,.35);if(tb<=0)return;
+ const g=G_(sv2,7*(1-tb)+8*(1-o),{opacity:(tb*o).toFixed(3)});txt(g,108,236,'Formal',{size:52});
+ (OPT=='D'?[['a mathematical proof',85.38,88.7],['for every possible input',88.8,92.5],['or the exact bug',92.6,99]]:[['the same technique used to prove AI math problems',79.42,83.3],['a mathematical proof',83.48,86.4],['that a property holds for every possible input',86.46,90.2],['or the stimulus that shows the exact bug',90.3,99]]).forEach(([w,a,b])=>{const i=k(a,.3),x=1-k(b,.25),v=i*x;if(v<=.001)return;const gg=G_(g,6*(1-v));txt(gg,110,282+(1-i)*10,w,{size:30,op:.85*v})})}
+// MG06 D · LIGHTS ON, the chip moves with her (tracked from her cut-out, smoothed; no marker on screen)
+function a6D(root){const S2=43,HALF=258,R=rng(11),BUG=[-178,170];
+ const tr=(window.TRK&&TRK[FI])||[0,0],born=k(77.0,.7),o=OUT();
+ PR=mkPR({x:420+tr[0],y:600+tr[1],s:.84*(.92+.08*born),tilt:40,spin:-6+1.5*Math.sin((T-77)/5)});
+ const G=G_(root,7*(1-born)+8*(1-o),{opacity:(Math.min(1,born*1.4)*o).toFixed(3)});
+ const FP=[[.5,.5,3,3,[2,2]],[3.8,.5,3,3,[2,2]],[.5,3.8,6.3,3.1,[6,1]],[7.1,.5,4.4,6.4,[2,4]],[.5,7.2,3,4.3,[1,2]],[3.8,7.2,3,4.3,[1,1]],[7.1,7.2,4.4,4.3,[3,3]]];
+ const cells=[];FP.forEach(([u,v,w,h,[na,nb]])=>{for(let a=0;a<na;a++)for(let b=0;b<nb;b++){const cu=u+a*w/na,cv=v+b*h/nb,cw=w/na,ch=h/nb,p=.1;cells.push([(cu+p-6)*S2,(cv+p-6)*S2,(cu+cw-p-6)*S2,(cv+ch-p-6)*S2])}});
+ const wires=[];for(let n=0;n<170;n++){let x=Math.round((R()*2-1)*11)*21.5,y=Math.round((R()*2-1)*11)*21.5;const pts=[[x,y]];for(let s=0;s<2+Math.floor(R()*3);s++){const L=Math.round((R()*2-1)*5)*21.5;if(s%2==0)x=Math.max(-HALF+8,Math.min(HALF-8,x+L));else y=Math.max(-HALF+8,Math.min(HALF-8,y+L));pts.push([x,y])}wires.push(pts)}
+ const lit=k(88.8,1.0),dim=1-.45*k(91.1,.5);
+ el('path',{d:dP(shRect(-HALF,-HALF,HALF,HALF)),fill:lit>0?`rgba(47,178,131,${(.1*lit*dim).toFixed(3)})`:'rgba(255,255,255,.03)',stroke:lit>=1?`rgb(${GL})`:'rgba(255,255,255,.75)','stroke-width':1.6},G);
+ // "a mathematical proof": a bright edge runs once round the die
+ const pr=k(85.38,1.1);if(pr>0&&pr<1){el('path',{d:dP(shRect(-HALF,-HALF,HALF,HALF)),fill:'none',stroke:'#fff','stroke-width':2.6,pathLength:1,'stroke-dasharray':`${(.18).toFixed(3)} 1`,'stroke-dashoffset':(-pr).toFixed(3)},G)}
+ const front=lit*1.25,on=(u,v)=>lit>=1||((u+v)/(2*HALF)+1)/2<front;
+ const draw=(sel,col,lw)=>{cells.forEach(c=>{if(sel((c[0]+c[2])/2,(c[1]+c[3])/2))el('path',{d:dP(shRect(...c)),fill:'none',stroke:col,'stroke-width':lw},G)});wires.forEach(w=>{if(sel(w[0][0],w[0][1]))el('path',{d:dL(w),fill:'none',stroke:col,'stroke-width':lw*.9},G)})};
+ draw((u,v)=>!on(u,v),'rgba(255,255,255,.2)',1);if(lit>0)draw(on,`rgba(${GL},${(.9*dim).toFixed(2)})`,1.25);
+ const rp=k(91.1,2.3);if(rp>0){const path=[[-HALF-30,-64.5],[-HALF,-64.5],[-86,-64.5],[-86,107.5],[-178,107.5],[-178,170]];el('path',{d:dL(path),fill:'none',stroke:RED,'stroke-width':2.8,pathLength:1,'stroke-dasharray':`${rp.toFixed(3)} 1`},G)}
+ if(T>=93.92){const bb=k(93.92,.2),d=10*bb,p=[[BUG[0],BUG[1]-d],[BUG[0]+d,BUG[1]],[BUG[0],BUG[1]+d],[BUG[0]-d,BUG[1]]];el('path',{d:dL(p)+' Z',fill:'rgba(226,96,63,.6)',stroke:RED,'stroke-width':1.6},G);ringsT(G,...BUG,10,38,T-93.92);
+  const P=PR(...BUG),lv=k(94.0,.3)*o;if(lv>0){const gl=G_(sv2,6*(1-lv)+8*(1-o),{opacity:lv.toFixed(2)});el('line',{x1:f1(P[0]),y1:f1(P[1]-10),x2:f1(P[0]),y2:f1(P[1]-10-52*lv),stroke:RED,'stroke-width':1.6},gl);txt(gl,P[0]+10,P[1]-66,'the exact bug',{size:30})}}
+ titlesA();return PR(0,0)}
+// MG07 A · THE DOUBLING TREE, on her words then every 6 f; the camera pulls back
+const LTM=l=>l==1?105.63:l==2?106.05:l==3?106.31:106.31+(l-3)*.25;
+const LTC=l=>l==1?105.63:l==2?106.05:l==3?106.31:106.31+(l-3)*.125; // MG07 C v2 (11 Dec 2026, Akshit: "a little more faster"): every 3 f after "designs"
+function a7A(root){const o=OUT(111.15),born=k(105.0,.45),prog=PULL(cl((T-105.5)/3.4));let L=0;for(let l=1;l<=12;l++)if(T>=LTM(l))L=l;
+ PR=mkPR({x:mix(1330,1400,prog),y:470,s:mix(2.4,.8,prog),tilt:16,spin:-3});const dx=52;
+ const G=G_(root,7*(1-born)+8*(1-o),{opacity:(born*o).toFixed(3)});
+ const span=l=>Math.min(760,40*Math.pow(1.75,l)),pos=(l,i)=>{const n=Math.pow(2,l);return[l*dx,((i+.5)/n-.5)*span(l)]};
+ for(let l=1;l<=L;l++){const n=Math.pow(2,l),lw=Math.max(.4,2.4-l*.2),a=Math.max(.28,1-l*.07),grow=k(LTM(l)-.02,.3),g=G_(G,grow<1?2.2*Math.sin(Math.PI*grow):0);
+  const A0=PR(...pos(l-1,0));if(A0[0]>1960)break;
+  for(let i=0;i<n;i++){const A=pos(l-1,i>>1),B=pos(l,i),E=[mix(A[0],B[0],grow),mix(A[1],B[1],grow)];const sa=PR(...A),sb=PR(...E);if(sb[1]<-40&&sa[1]<-40)continue;if(sb[1]>1120&&sa[1]>1120)continue;
+   el('line',{x1:f1(sa[0]),y1:f1(sa[1]),x2:f1(sb[0]),y2:f1(sb[1]),stroke:`rgba(255,255,255,${a.toFixed(2)})`,'stroke-width':lw.toFixed(2),'stroke-linecap':'round'},g)}}
+ const Lc=L>0?L-1+k(LTM(L)-.02,.3):0,AX=Math.min(440,span(Math.max(1,Lc))/2+50);
+ if(L>0){seg(G,[-10,AX],[L*dx+20,AX],{stroke:'rgba(255,255,255,.35)','stroke-width':1})}
+ const gt=G_(sv2,8*(1-o),{opacity:(born*o).toFixed(3)});
+ for(let l=0;l<=L;l++){const c=PR(l*dx,AX),a=l==0?1:k(LTM(l),.25);if(c[0]<1890&&a>0){seg(G,[l*dx,AX-10],[l*dx,AX+10],{stroke:'rgba(255,255,255,.5)','stroke-width':1});txt(gt,c[0],c[1]+30,String(Math.pow(2,l)),{size:l>6?14:20,op:.8*a,anchor:'middle',ls:0})}}
+ const r=PR(0,0);el('circle',{cx:f1(r[0]),cy:f1(r[1]),r:(6*born).toFixed(1),fill:GRN},G);
+ return PR(0,0)}
+// MG07 C · CELL DIVISION: each cube splits in two along x, then y, then z; the first (proven) cube stays green
+function a7C(root){const o=OUT(111.15),born=k(105.0,.45);let L=0;for(let l=1;l<=9;l++)if(T>=LTC(l))L=l;
+ const m=L>0?k(LTC(L)-.02,.18):1,prog=PULL(cl((T-105.5)/1.8));
+ PR=mkPR({x:1500,y:620,s:mix(1.15,.66,prog),tilt:58,spin:-28-18*EX(cl((T-107.0)/4))});
+ const sz=l=>40/Math.pow(2,l*.1),gp=l=>sz(l)*2.5;
+ const posAt=(i,l)=>{const idx=[0,0,0],cnt=[0,0,0];for(let j=1;j<=l;j++){const b=(i>>(l-j))&1,a=(j-1)%3;idx[a]=idx[a]*2+b;cnt[a]++}const g=gp(l);return idx.map((v,a)=>(v-(Math.pow(2,cnt[a])-1)/2)*g)};
+ const G=G_(root,7*(1-born)+8*(1-o),{opacity:(born*o).toFixed(3)}),Gs=G_(G,L>0?2.2*Math.sin(Math.PI*m):0);
+ const n=Math.pow(2,L),items=[],fa=Math.max(.35,Math.min(1,Math.sqrt(8/n)));
+ for(let i=0;i<n;i++){const p1=posAt(i,L),p0=L>0?posAt(i>>1,L-1):p1,p=p1.map((v,a)=>mix(p0[a],v,m)),s=L>0?mix(sz(L-1),sz(L),m):sz(0);items.push({u:p[0],v:p[1],h:p[2]+140,s,green:i==0,z:PR(p[0],p[1],p[2]+140)[2]})}
+ items.sort((a,b)=>b.z-a.z).forEach(it=>{const P=shRect(it.u-it.s,it.v-it.s,it.u+it.s,it.v+it.s),h0=it.h-it.s,h1=it.h+it.s,gr=it.green;
+  el('path',{d:dP(P,h0),fill:gr?'rgba(47,178,131,.3)':'none',stroke:gr?`rgba(${GL},.6)`:`rgba(255,255,255,${(.4*fa).toFixed(3)})`,'stroke-width':.9},Gs);
+  [0,18,36,54].forEach(i=>seg(Gs,[P[i][0],P[i][1],h0],[P[i][0],P[i][1],h1],{stroke:gr?`rgba(${GL},.7)`:`rgba(255,255,255,${(.5*fa).toFixed(3)})`,'stroke-width':.9}));
+  el('path',{d:dP(P,h1),fill:gr?'rgba(47,178,131,.7)':(n>8?'none':'rgba(255,255,255,.07)'),stroke:gr?`rgb(${GL})`:`rgba(255,255,255,${(.3+.5*fa).toFixed(3)})`,'stroke-width':1},Gs)});
+ return PR(0,0,140)}
+// ======================= MG06 v2 ideas (11 Dec 2026, Akshit: "it is not relevant to what she is saying ... read her transcript and let's just be relevant"). Still tracked to her. =======================
+// her line: 77.06 "In theory, formal methods," | 79.42-82.54 "this is the same technique used to prove AI math problems." | 83.48-86.46 "What formal gives is a mathematical proof"
+//           86.46-89.78 "that a property holds for every possible input" | 90.3-94.22 "or gets you the stimulus that shows the exact bug."
+const TRB=()=>(window.TRK&&TRK[FI])||[0,0];
+function plane(par,P,sd=0,op=1){PR=mkPR(P);const A=PR(0,0),X=PR(1,0),Y=PR(0,1),b=blurId(sd);const g=el('g',Object.assign({transform:`matrix(${(X[0]-A[0]).toFixed(4)},${(X[1]-A[1]).toFixed(4)},${(Y[0]-A[0]).toFixed(4)},${(Y[1]-A[1]).toFixed(4)},${f1(A[0])},${f1(A[1])})`,opacity:op.toFixed(3)},b?{filter:`url(#${b})`}:{}),par);return g}
+function T_(par,x,y,str,o={}){const e=el('text',Object.assign({x,y,'font-family':SANS,'font-size':o.size||28,'font-weight':o.w||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.3,opacity:o.op??1,'font-variant-numeric':'tabular-nums'},o.anchor?{'text-anchor':o.anchor}:{}),par);e.textContent=str;return e}
+const typed=(str,t0,cps=22)=>str.slice(0,Math.max(0,Math.min(str.length,Math.floor((T-t0)*cps))));
+const TICK=(par,x,y,s,col)=>el('path',{d:`M${x-s*.5},${y} l${s*.35},${s*.35} l${s*.65},${-s*.7}`,fill:'none',stroke:col,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},par);
+function wave(par,x0,y0,w,bugC,lanes=['in_a','in_b','out']){const cw=w/10,rn=rng(9);lanes.forEach((nm,li)=>{const y=y0+li*44;T_(par,x0-12,y+7,nm,{size:18,op:.7,anchor:'end'});let d='',lv=0;for(let c=0;c<10;c++){const nv=nm=='out'?(c==bugC?1:0):(rn()>.5?1:0),x=x0+c*cw,yy=y+(nv?-12:12);d+=(c==0?`M${x},${yy}`:` L${x},${y+(lv?-12:12)} L${x},${yy}`)+` L${x+cw},${yy}`;lv=nv}el('path',{d,fill:'none',stroke:nm=='out'?'#fff':'rgba(255,255,255,.7)','stroke-width':1.6},par)});
+ const xb=x0+bugC*cw;el('rect',{x:xb,y:y0-26,width:cw,height:44*lanes.length+8,fill:'rgba(226,96,63,.2)'},par);el('line',{x1:xb,y1:y0-30,x2:xb,y2:y0+44*lanes.length-14,stroke:RED,'stroke-width':2},par)}
+// P · THE PROOF: a proof is written like a math proof (AI math), "∀ input : property holds ∎"; then ∀ reaches every input (all tick green); or one input is the stimulus that shows the bug
+function b6P(root){const tr=TRB(),o=OUT(),born=k(79.3,.5),P={x:330+tr[0],y:Math.max(455,470+tr[1]),s:.92,tilt:10,spin:-5};
+ const g=plane(root,P,7*(1-born)+8*(1-o),born*o),alt=k(91.1,.4);
+ // the proof card
+ const proofOK=k(87.82,.3)*(1-alt);
+ el('rect',{x:-200,y:-150,width:400,height:150,rx:6,fill:`rgba(${proofOK>0?'47,178,131':'255,255,255'},${(.06+.1*proofOK).toFixed(3)})`,stroke:proofOK>0?`rgb(${GL})`:'rgba(255,255,255,.75)','stroke-width':1.5},g);
+ T_(g,-176,-96,typed('∀ input :',79.42,14),{size:40,fill:proofOK>0?`rgb(${GL})`:'#fff'});
+ T_(g,-176,-40,typed('property holds',80.16,10),{size:40,fill:proofOK>0?`rgb(${GL})`:'#fff',op:1-.6*alt});
+ if(T>=82.54){const q=k(82.54,.25);el('rect',{x:150,y:-62,width:22*q,height:22*q,fill:proofOK>0?`rgb(${GL})`:'#fff',opacity:1-.6*alt},g)}  // ∎ (end of proof), lands on "problems"
+ // every possible input
+ const cols=10,rows=4,cs=34,x0=-cols*cs/2,y0=40,BUG=[7,2];
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const tb=k(86.9+(r*cols+c)*.006,.3);if(tb<=0)continue;const x=x0+c*cs,y=y0+r*cs,isB=c==BUG[0]&&r==BUG[1];
+  const tg=88.8+(c+r)/(cols+rows)*1.0,gr=k(tg,.25)*(1-alt);
+  if(isB&&T>=91.1){const lift=k(92.76,.4);const bx=x-lift*4,by=y-lift*10;el('rect',{x:bx+3,y:by+3,width:cs-6,height:cs-6,fill:'rgba(226,96,63,.55)',stroke:RED,'stroke-width':1.6},g);continue}
+  el('rect',{x:x+3,y:y+3,width:cs-6,height:cs-6,fill:gr>0?`rgba(47,178,131,${(.55*gr).toFixed(2)})`:'rgba(255,255,255,.08)',stroke:gr>0?`rgba(${GL},${.4+.6*gr})`:`rgba(255,255,255,${(.55*tb).toFixed(2)})`,'stroke-width':1.1,opacity:(1-.55*alt).toFixed(2)},g)}
+ // ∀ reaches the inputs: a bracket from the card to the grid on "every possible input"
+ const br=k(88.6,.4)*(1-alt);if(br>0){el('path',{d:`M${x0},${y0-14} L${x0},${y0-24} L${-x0},${y0-24} L${-x0},${y0-14}`,fill:'none',stroke:`rgb(${GL})`,'stroke-width':1.6,opacity:br},g);el('line',{x1:0,y1:2,x2:0,y2:y0-24,stroke:`rgb(${GL})`,'stroke-width':1.6,opacity:br},g)}
+ // the stimulus
+ if(T>=92.76){const w=k(93.0,.5);const gw=G_(g,4*(1-w),{opacity:w.toFixed(2)});T_(gw,x0,y0+rows*cs+40,'the stimulus',{size:22,op:.85});el('line',{x1:x0+BUG[0]*cs+cs/2,y1:y0+BUG[1]*cs+cs,x2:x0+BUG[0]*cs+cs/2,y2:y0+rows*cs+56,stroke:RED,'stroke-width':1.4},gw);wave(gw,x0+60,y0+rows*cs+90,260,7)}
+ if(T>=93.92){const A=[x0+BUG[0]*cs+cs/2,y0+BUG[1]*cs-10];const lv=k(93.92,.3);const p=PR(A[0],A[1]);el('line',{x1:f1(p[0]),y1:f1(p[1]-cs/2),x2:f1(p[0]),y2:f1(p[1]-cs/2-46*lv),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,p[0]+8,p[1]-cs/2-52,'the exact bug',{size:28,op:lv*o})}
+ titlesA();return PR(0,0)}
+// F · ONE OF TWO ANSWERS: formal takes a property and gives one of two things, a proof (every input) or the stimulus (the exact bug)
+function b6F(root){const tr=TRB(),o=OUT(),born=k(79.3,.5),bx=250+tr[0],P={x:bx<215?215-(215-bx)*.25:bx,y:560+tr[1],s:.88,tilt:12,spin:-4};
+ const g=plane(root,P,7*(1-born)+8*(1-o),born*o);
+ // the engine: a hairline box with ∀ on its face (the proof technique, same as for math)
+ el('rect',{x:-70,y:-70,width:140,height:140,rx:8,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.85)','stroke-width':1.6},g);
+ el('rect',{x:-56,y:-56,width:112,height:112,rx:5,fill:'none',stroke:'rgba(255,255,255,.3)','stroke-width':1},g);
+ T_(g,0,22,'∀',{size:72,anchor:'middle',w:250});
+ // in: the property
+ const pin=k(86.9,.5);if(pin>0){el('line',{x1:-200,y1:0,x2:mix(-200,-74,pin),y2:0,stroke:'#fff','stroke-width':1.8},g);T_(g,-200,-16,'property',{size:26,op:pin})}
+ // out 1: the proof, every possible input (green)
+ const g1=k(88.8,.9),alt=k(91.1,.4),o1=g1*(1-.6*alt);
+ if(g1>0){el('path',{d:'M74,-20 L140,-20 L140,-150 L210,-150',fill:'none',stroke:`rgb(${GL})`,'stroke-width':2,pathLength:1,'stroke-dasharray':`${Math.min(1,g1*1.6).toFixed(3)} 1`,opacity:o1},g);
+  const c=k(89.3,.4);if(c>0){const gg=G_(g,4*(1-c),{opacity:(c*(1-.6*alt)).toFixed(2)});el('rect',{x:214,y:-200,width:330,height:100,rx:6,fill:'rgba(47,178,131,.16)',stroke:`rgb(${GL})`,'stroke-width':1.5},gg);TICK(gg,252,-150,30,`rgb(${GL})`);T_(gg,284,-158,'a mathematical proof',{size:24,fill:`rgb(${GL})`});T_(gg,284,-124,'for every possible input',{size:24,fill:`rgb(${GL})`})}}
+ // out 2: the stimulus that shows the exact bug (red)
+ const g2=k(91.1,1.6);if(g2>0){el('path',{d:'M74,20 L140,20 L140,150 L210,150',fill:'none',stroke:RED,'stroke-width':2,pathLength:1,'stroke-dasharray':`${Math.min(1,g2*1.6).toFixed(3)} 1`},g);
+  const c=k(92.6,.4);if(c>0){const gg=G_(g,4*(1-c),{opacity:c.toFixed(2)});el('rect',{x:214,y:84,width:330,height:160,rx:6,fill:'rgba(226,96,63,.08)',stroke:'rgba(226,96,63,.85)','stroke-width':1.5},gg);T_(gg,232,114,'the stimulus',{size:22,op:.85});wave(gg,300,148,220,7)}}
+ if(T>=93.92){const lv=k(93.92,.3)*o,p=PR(214+86+22*7.5,140);el('line',{x1:f1(p[0]),y1:f1(p[1]+120),x2:f1(p[0]),y2:f1(p[1]+120+40*lv),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,p[0]+8,p[1]+192,'the exact bug',{size:28,op:lv})}
+ titlesA();return PR(0,0)}
+function b6G(root){const tr=TRS(),o=OUT(),born=k(79.0,1.1),bx=250+tr[0],P={x:bx<215?215-(215-bx)*.25:bx,y:580+tr[1],s:.88,tilt:12+1.2*Math.sin(T*.31),spin:-4+1.6*Math.sin(T*.23+1)};
+ const g=plane(root,P,7*(1-born)+8*(1-o),born*o);
+ // the engine: a hairline box with ∀ on its face (the proof technique, same as for math)
+ el('rect',{x:-70,y:-70,width:140,height:140,rx:8,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.85)','stroke-width':1.6},g);
+ el('rect',{x:-56,y:-56,width:112,height:112,rx:5,fill:'none',stroke:'rgba(255,255,255,.3)','stroke-width':1},g);
+ T_(g,0,22,'∀',{size:72,anchor:'middle',w:250});
+ // in: the property
+ const pin=k(87.0,.9);if(pin>0){el('line',{x1:-200,y1:0,x2:mix(-200,-74,pin),y2:0,stroke:'#fff','stroke-width':1.8},g);T_(g,-200,-16,'property',{size:26,op:pin})}
+ // out 1: the proof, every possible input (green)
+ const g1=k(88.7,1.3),alt=k(91.0,.9),o1=g1*(1-.6*alt);
+ if(g1>0){el('path',{d:'M74,-20 L140,-20 L140,-150 L210,-150',fill:'none',stroke:`rgb(${GL})`,'stroke-width':2,pathLength:1,'stroke-dasharray':`${Math.min(1,g1*1.6).toFixed(3)} 1`,opacity:o1},g);
+  const c=k(89.4,.75);if(c>0){const gg=G_(g,5*(1-c),{opacity:(c*(1-.6*alt)).toFixed(2)});el('rect',{x:214,y:-200,width:330,height:100,rx:6,fill:'rgba(47,178,131,.16)',stroke:`rgb(${GL})`,'stroke-width':1.5},gg);TICK(gg,252,-150,30,`rgb(${GL})`);T_(gg,284,-158,'a mathematical proof',{size:24,fill:`rgb(${GL})`});T_(gg,284,-124,'for every possible input',{size:24,fill:`rgb(${GL})`})}}
+ // out 2: the stimulus that shows the exact bug (red)
+ const g2=k(91.0,1.8);if(g2>0){el('path',{d:'M74,20 L140,20 L140,150 L210,150',fill:'none',stroke:RED,'stroke-width':2,pathLength:1,'stroke-dasharray':`${Math.min(1,g2*1.6).toFixed(3)} 1`},g);
+  const c=k(92.5,.75);if(c>0){const gg=G_(g,5*(1-c),{opacity:c.toFixed(2)});el('rect',{x:214,y:84,width:330,height:160,rx:6,fill:'rgba(226,96,63,.08)',stroke:'rgba(226,96,63,.85)','stroke-width':1.5},gg);T_(gg,232,114,'the stimulus',{size:22,op:.85});wave(gg,300,148,220,7)}}
+ if(T>=93.92){const lv=k(93.92,.55)*o,p=PR(214+86+22*7.5,140);el('line',{x1:f1(p[0]),y1:f1(p[1]+120),x2:f1(p[0]),y2:f1(p[1]+120+40*lv),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,p[0]-10,p[1]+192,'the exact bug',{size:28,op:lv,anchor:'end'})}
+ titlesG();return PR(0,0)}
+
+// ======================= MG06 F v2 (11 Dec 2026, Akshit's notes): letter-by-letter lines, emphasis on "a mathematical proof", camera push with a slow canvas drift, floaty tracking, slower eases =======================
+// TRS: her track, followed by a soft critically-damped spring (0.32 Hz) at 85% amplitude, so the graphic floats after her instead of locking to her
+function TRS(){if(!window.TRK)return[0,0];let x=TRK[0][0],y=TRK[0][1],vx=0,vy=0;const dt=1/23.976/2,w=2*Math.PI*.32;
+ for(let i=1;i<=FI;i++)for(let sub=0;sub<2;sub++){const tx=TRK[i][0],ty=TRK[i][1],ax=w*w*(tx-x)-2*w*vx,ay=w*w*(ty-y)-2*w*vy;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt}return[x*.85,y*.85]}
+const SOFT=bez(.33,0,.15,1),ks=(t0,d)=>SOFT(cl((T-t0)/d));
+// one line, letter by letter: each letter ramps opacity 0→1 with a small blur and a small rise
+function letters(par,str,x,y,t0,o){const sz=o.size||30,w=o.w||300,cps=o.cps||30,dur=o.dur||.32,rise=o.rise??8,bl=o.blur??4,fill=o.fill||'#fff',ls=o.ls??-.3,spread=o.spread||0,sc=o.scale||0;
+ const m=el('text',{x,y,'font-family':SANS,'font-size':sz,'font-weight':w,'letter-spacing':ls,opacity:0},par);m.textContent=str;const n=str.length,ext=[];for(let i=0;i<n;i++)ext.push(m.getExtentOfChar(i));m.remove();
+ for(let i=0;i<n;i++){if(str[i]==' ')continue;const a=ks(t0+i/cps,dur);if(a<=0)continue;const b=blurId(bl*(1-a)),cx=ext[i].x+ext[i].width/2,cy=y-sz*.35,s=1+sc*(1-a);
+  const e=el('text',Object.assign({x:ext[i].x+spread*(1-a)*(i-n/2),y:y+rise*(1-a),'font-family':SANS,'font-size':sz,'font-weight':w,fill,opacity:a.toFixed(3),filter:b?`url(#${b})`:'url(#sh2)'},sc?{transform:`translate(${f1(cx)},${f1(cy)}) scale(${s.toFixed(3)}) translate(${f1(-cx)},${f1(-cy)})`}:{}),par);e.textContent=str[i]}}
+function titlesG(){const o=OUT(),tb=ks(77.8,.7);if(tb<=0)return;
+ const g=G_(sv2,8*(1-o),{opacity:o.toFixed(3)});const gt=G_(g,7*(1-tb),{opacity:tb.toFixed(3)});txt(gt,108,236,'Formal',{size:52});
+ const line=(t0,t1,fn)=>{const x=1-ks(t1,.45);if(T<t0||x<=0)return;const gg=G_(g,6*(1-x),{opacity:x.toFixed(3)});fn(gg)};
+ line(79.42,84.6,gg=>letters(gg,'the same technique used to prove AI math problems',110,284,79.42,{cps:30}));
+ // the emphasis: "a mathematical" light and larger, rising in; "proof" heavy, big, green, letters spread in and settle
+ line(84.9,87.25,gg=>{letters(gg,'a mathematical',110,300,84.9,{size:44,w:250,cps:24,dur:.45,rise:18,blur:7,ls:-1});
+  letters(gg,'proof',104,400,85.9,{size:104,w:520,cps:14,dur:.6,rise:30,blur:9,fill:`rgb(${GL})`,ls:-3,spread:14,scale:.35})});
+ line(87.4,90.2,gg=>letters(gg,'that a property holds for every possible input',110,284,87.4,{cps:34}));
+ line(90.3,99,gg=>letters(gg,'or the stimulus that shows the exact bug',110,284,90.3,{cps:34}))}
+// camera: push in from "the same technique…" (1:19.42), a slow drifting canvas float while held, ease back out before the cut
+const CAM6=t=>1+.13*SOFT(cl((t-79.2)/2.2))+.04*SOFT(cl((t-85.3)/1.6))-.17*SOFT(cl((t-94.25)/.95));
+function camera6(){const z=Math.max(1,CAM6(T)),fx=880+46*Math.sin(T*.21),fy=540+22*Math.sin(T*.17+.7);
+ const place=(id,zz)=>{const cx=Math.max(960/zz,Math.min(1920-960/zz,fx)),cy=Math.max(540/zz,Math.min(1080-540/zz,fy));document.getElementById(id).style.transform=`translate(${(960-cx*zz).toFixed(2)}px,${(540-cy*zz).toFixed(2)}px) scale(${zz.toFixed(4)})`};
+ place('bg',z);place('her',z);const zg=1+(z-1)*1.12;['cv','sv','sv2'].forEach(id=>place(id,zg))}
+// T · EVERY INPUT, LITERALLY: the inputs as a table of bit patterns; "every possible input" ticks every row green; then one row is the stimulus, pulled out, "the exact bug"
+function b6T(root){const tr=TRB(),o=OUT(),born=k(79.3,.5),P={x:330+tr[0],y:Math.max(530,560+tr[1]),s:.92,tilt:8,spin:-4};
+ const g=plane(root,P,7*(1-born)+8*(1-o),born*o),rows=11,rh=34,top=-rows*rh/2,alt=k(91.1,.4);
+ const scroll=Math.max(0,T-79.6)*1.6,base=Math.floor(scroll),fr=scroll-base,BUGV=0b10110110;
+ T_(g,-150,top-22,'∀ input',{size:30,w:300});T_(g,170,top-22,'property',{size:20,op:.7,anchor:'end'});
+ el('line',{x1:-150,y1:top-8,x2:170,y2:top-8,stroke:'rgba(255,255,255,.5)','stroke-width':1},g);
+ const clip='tclip';if(!document.getElementById(clip)){const cp=el('clipPath',{id:clip},sv.querySelector('defs'));el('rect',{x:-160,y:top-4,width:340,height:rows*rh+4},cp)}
+ const gr=el('g',{'clip-path':`url(#${clip})`},g);
+ let bugRow=null;
+ for(let r=-1;r<=rows;r++){const v=(base+r)*37%256,y=top+(r-fr)*rh+rh*.75,bits=v.toString(2).padStart(8,'0'),isB=T>=91.1&&r==Math.floor(rows/2);
+  const tg=88.8+r/rows*1.0,gk=k(tg,.2)*(1-alt);
+  if(isB){bugRow=y;continue}
+  T_(gr,-150,y,bits.replace(/(....)/,'$1 '),{size:24,op:.55+.35*gk,fill:gk>0?`rgb(${GL})`:'#fff',ls:1});
+  if(gk>0)TICK(gr,150,y-8,18,`rgba(${GL},${gk})`);else if(T>=86.46)el('circle',{cx:150,cy:y-8,r:3,fill:'rgba(255,255,255,.4)'},gr)}
+ if(bugRow!==null){const lift=k(92.76,.45),x=0,bits=BUGV.toString(2).padStart(8,'0');
+  el('rect',{x:-158+x,y:bugRow-rh*.72,width:336,height:rh,fill:'rgba(226,96,63,.18)',stroke:RED,'stroke-width':1.4},g);
+  T_(g,-150+x,bugRow,bits.replace(/(....)/,'$1 '),{size:24,fill:'#fff',ls:1});
+  if(T>=93.0){const w=k(93.0,.5),gw=G_(g,4*(1-w),{opacity:w.toFixed(2)});const yb=-top+40;T_(gw,-150,yb,'the stimulus',{size:22,op:.85});wave(gw,-90,yb+50,240,5)}
+  if(T>=93.92){const lv=k(93.92,.3)*o,p=PR(-150+x+330,bugRow-rh);el('line',{x1:f1(p[0]),y1:f1(p[1]),x2:f1(p[0]),y2:f1(p[1]-46*lv),stroke:RED,'stroke-width':1.6},sv2);txt(sv2,p[0]+8,p[1]-52,'the exact bug',{size:28,op:lv})}}
+ titlesA();return PR(0,0)}
+
+// ======================= MG08 test (11 Dec 2026, Akshit: "behind her, but C animation behind her, but with bits resolve B") =======================
+// words: "built" 1:56.51 | "bitlevel." 1:56.75 | "Bitlevel" 1:57.31 | "is a formal powered verification suite." 1:58.37 to 2:01.57
+const W8={x:96,y:520,size:172,sub:588,subS:36};
+function a8CB(root){const o=1-k(123.2,.3),born=k(115.95,.45),ord=[0,5,2,7,1,4,6,3];
+ const gp=t=>PULL(cl((t-117.31)/.95)),gl=gp(T),spd=Math.abs(gp(T+.02)-gp(T-.02))/.04;
+ // measure the word at 430 px in plane units
+ const meas=el('text',{x:0,y:150,'font-family':SANS,'font-size':430,'font-weight':250,'letter-spacing':-10,'text-anchor':'middle',opacity:0},sv);meas.textContent='bitlevel';const Wd=meas.getComputedTextLength();
+ const A={x:980,y:500,s:1,tilt:18,spin:-3},B={x:W8.x+.2*Wd,y:W8.y-60,s:.4,tilt:0,spin:0},P={};for(const kk in A)P[kk]=mix(A[kk],B[kk],gl);
+ PR=mkPR(P);const a0=PR(0,0),X=PR(1,0),Y=PR(0,1),mtx=`matrix(${(X[0]-a0[0]).toFixed(4)},${(X[1]-a0[1]).toFixed(4)},${(Y[0]-a0[0]).toFixed(4)},${(Y[1]-a0[1]).toFixed(4)},${f1(a0[0])},${f1(a0[1])})`;
+ const sd=7*(1-born)+Math.min(4,1.7*spd)+8*(1-o),bl=blurId(sd);
+ const g=el('g',Object.assign({transform:mtx,opacity:(born*o).toFixed(3)},bl?{filter:`url(#${bl})`}:{}),sv);
+ const hid=el('text',{x:0,y:150,'font-family':SANS,'font-size':430,'font-weight':250,'letter-spacing':-10,'text-anchor':'middle',opacity:0},g);hid.textContent='bitlevel';meas.remove();
+ for(let i=0;i<8;i++){const b=hid.getExtentOfChar(i),tl=116.2+ord.indexOf(i)*.055,la=k(tl+.04,.16),da=1-k(tl+.04,.1);
+  if(da>0){const R=rng(Math.floor(T*12)*31+i),d=el('text',{x:b.x+b.width/2,y:150,'text-anchor':'middle','font-family':SANS,'font-size':430*.62,'font-weight':200,fill:`rgb(${GL})`,opacity:da.toFixed(2)},g);d.textContent=R()>.5?'1':'0'}
+  if(la>0){const bb=blurId(6*(1-la)),e=el('text',Object.assign({x:b.x,y:150,'font-family':SANS,'font-size':430,'font-weight':250,fill:'#fff',opacity:la.toFixed(2)},bb?{filter:`url(#${bb})`}:{}),g);e.textContent='bitlevel'[i]}}
+ // the line under it, resolving from bits word by word on her words
+ let x=W8.x+4;[['A',118.97],['formal-powered',119.43],['verification',120.79],['suite.',121.57]].forEach(([w,t0])=>{if(T<t0-.02)return;const a=k(t0-.02,.15)*o;
+  const e=el('text',{x,y:W8.sub,'font-family':SANS,'font-size':W8.subS,'font-weight':300,fill:'#fff',opacity:(.92*a).toFixed(2),filter:'url(#sh2)'},sv2);e.textContent=w;const adv=e.getComputedTextLength();
+  const R=rng(Math.floor(T*12)*7+w.length),lt=t0+.4;let str='',dig=[];for(let c=0;c<w.length;c++){const done=T>=lt||c<(w.length*(T-t0)/.4|0);str+=done?w[c]:(R()>.5?'1':'0')}e.textContent=str;x+=adv+W8.subS*.28});
+ return PR(0,100)}
+function go(){
+ const fn={6:{D:a6D,P:b6P,F:b6F,T:b6T,G:b6G},7:{A:a7A,C:a7C},8:{X:a8CB}}[M][OPT];
+ if(M==6&&OPT=='G')camera6();
+ const g=SIDE=='L'?ctx.createLinearGradient(0,0,980,0):ctx.createLinearGradient(1920,0,940,0);const DK=M==7&&OPT=='C'?1.6:1;g.addColorStop(0,`rgba(0,0,0,${.4*DK})`);g.addColorStop(.6,`rgba(0,0,0,${.18*DK})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);
+ const root=el('g',{filter:'url(#sh)'});const c=fn(root);grid(1,c[0],c[1]);
+ if(mt.naturalWidth)document.getElementById('her').getContext('2d').drawImage(mt,0,0,1920,1080);
+
+ document.title='done'}
+const ready=im=>new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r}});
+window.addEventListener('load',()=>{Promise.all([ready(bg),ready(mt),document.fonts.load("300 40px GeistL")]).finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}},30))});
+</script></body></html>

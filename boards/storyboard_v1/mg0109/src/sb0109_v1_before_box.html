@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG01 + MG09 storyboard v1 (PROPOSED). Akshit 11 Dec 2026: "give me a storyboard of what we can do with MG01 and MG09.
+     MG01 should be a little more hook style, a little more broader in dimension, bit like animation. You already know her name,
+     you already know the company's name, so build a tag".
+     ?m=01|09&o=A|B|C|D&t=<seconds, new base>&f=<frame jpg>&c=<cut-out png, optional>
+     Name: Priyanka Mathikshara (LOCKED spelling from the brief). Title: OPEN, not shown. Company: VOLTAI wordmark (01_intake/logo).
+     Blur on every element in and out (LOCKED). No mono tag lines (LOCKED). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080,I=1;var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const q=new URLSearchParams(location.search),M=q.get('m')||'01',O=q.get('o')||'A',t=+(q.get('t')||5);
+const NAME1='Priyanka',NAME2='Mathikshara',NAME=NAME1+' '+NAME2;
+let LOGO=null;
+/* p: 0 nothing, ~.35 bits, 1 resolved (bitsWord on a 0..1 clock) */
+function bw(str,x,y,px,p,seed,opt={}){if(p<=0)return x;return bitsWord(str,x,y,px,0,.42,p*.82,seed,Object.assign({spread:.3},opt))}
+function veil(a){if(a<=0)return;ctx.save();ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(0,0,W,H);ctx.restore()}
+function blurIn(a,fn){if(a<=0)return;ctx.save();ctx.globalAlpha*=a;if(a<1)ctx.filter=`blur(${(1-a)*6}px)`;fn();ctx.restore()}
+function logo(x,y,h,a,col){if(!LOGO||a<=0)return;blurIn(a,()=>{const w=h*LOGO.width/LOGO.height;ctx.drawImage(LOGO,x,y-h,w,h)})}
+function logoBits(x,y,h,p,seed){/* wordmark from bits: bits over its box, then the mark resolves */
+  if(!LOGO||p<=0)return;const w=h*LOGO.width/LOGO.height,r=rng(seed),b=cl(p/.4)*(1-cl((p-.6)/.35));
+  if(b>0){font(Math.round(h*.38),400,MONO);ctx.save();ctx.fillStyle=GRN;for(let gx=0;gx<w;gx+=h*.3)for(let gy=0;gy<h;gy+=h*.34){const on=r();if(on<.55)continue;ctx.globalAlpha=b*(.35+.65*r());ctx.fillText(r()<.5?'0':'1',x+gx,y-h+gy+h*.3)}ctx.restore()}
+  logo(x,y,h,cl((p-.45)/.4))}
+function hair(x0,y,x1,a,col=INK){if(a<=0)return;blurIn(a,()=>{ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()})}
+function scrim(a,x1=980){if(a<=0)return;ctx.save();const g=ctx.createLinearGradient(0,0,x1,0);g.addColorStop(0,`rgba(255,255,255,${.62*a})`);g.addColorStop(.6,`rgba(255,255,255,${.4*a})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,x1,H);ctx.restore()}
+function cut(C){if(C)ctx.drawImage(C,0,0,W,H)}
+function bitsCloud(cx,cy,rx,ry,n,a,seed,px=22){if(a<=0)return;const r=rng(seed);font(px,400,MONO);ctx.save();ctx.fillStyle=GRN;for(let k=0;k<n;k++){const u=r(),v=r();ctx.globalAlpha=a*(.3+.7*r());ctx.fillText(r()<.5?'0':'1',cx+(u-.5)*2*rx,cy+(v-.5)*2*ry)}ctx.restore()}
+/* a band of tiles that flip to white with bit fronts (grid flip x bit wash, LOCKED family) */
+function band(y0,rows,x0,x1,pin,pout,c=81){const T=[];for(let i=Math.floor(x0/c);i*c<x1;i++)for(let j=0;j<rows;j++){const d=(i*c-x0)/(x1-x0)*.8+j*.05,d2=1-d;
+  const a=cl((pin*1.6-d)/.6),b=cl((pout*1.6-d2)/.6),p=EIO(a)*(1-EIO(b));if(p>0||(a>0&&a<1))T.push({x:i*c,y:y0+j*c,p,i,j,front:(a>0&&a<1)||(b>0&&b<1)})}
+  ctx.save();ctx.fillStyle='#fff';T.forEach(o=>{const s=c*o.p;if(s>0)ctx.fillRect(o.x+(c-s)/2,o.y+(c-s)/2,s,s)});ctx.restore();tileFronts({c,T});return{c,T}}
+
+const MG={
+/* ===== MG01, 0:03.0-0:11.1 (hook transition H is LOCKED at 0:11.30, MG01 must clear by then) ===== */
+'01A'(F,C){/* Full-width name from bits behind her, collapses into a tag */
+  plate(F);const big=cl((t-4.11)/.9),col=CAM((t-5.03)/.65),tagA=cl((t-5.55)/.3),out=cl((t-9.9)/.5);
+  veil(.38*cl((t-4.0)/.3)*(1-col));
+  if(col<1){ctx.save();const s=lerp(1,.2,col),tx=lerp(960,330,col),ty=lerp(560,872,col);ctx.translate(tx,ty);ctx.scale(s,s);ctx.translate(-960,-560);ctx.globalAlpha=1-col;if(col>0)ctx.filter=`blur(${col*10}px)`;
+    bw(NAME1,960,520,340,big,11,{wt:300});bw(NAME2,960,700,170,cl((t-4.45)/.9),12,{wt:300});ctx.restore()}
+  cut(C);
+  const ta=tagA*(1-out);
+  if(ta>0||out>0){hair(120,820,120+640*EO(tagA),ta);
+    if(out<.02)letters(NAME,120,890,64,400,INK,(t-5.55)*40);else bw(NAME,120,890,64,1-out*.75,21,{align:'l',wt:400});
+    logo(122,950,34,ta)}
+  if(out>0)bitsCloud(lerp(460,900,out),860,260,40,60,out*(1-cl((t-10.6)/.4)),5)},
+'01B'(F,C){/* Doormat callback: VOLTAI on the mat lifts off as bits and becomes her tag */
+  plate(F);
+  if(t<1.2){const u=cl((t-0)/1);bitsCloud(890,800-u*260,240,40+u*60,90,cl(u*3),3,26);logo(690,730-u*240,92,cl((u-.25)/.3)*.85)}
+  else if(t<3.6){const u=cl((t-1.2)/2.2);bitsCloud(lerp(900,300,u),lerp(420,330,u),180,60,70,1-u*.3,4,24)}
+  else{const p=cl((t-3.4)/1.0),s=CAM((t-5.03)/.6);logoBits(lerp(110,120,s),lerp(380,800,s),lerp(118,44,s),p,8)}
+  cut(C);
+  const ta=cl((t-4.15)/.5),out=cl((t-9.9)/.5);if(t>4.1){if(out<.02)letters(NAME1,120,lerp(500,880,CAM((t-5.03)/.6)),lerp(110,58,CAM((t-5.03)/.6)),400,INK,(t-4.15)*30);else bw(NAME1,120,880,58,1-out*.75,31,{align:'l',wt:400});
+    if(t>4.4){const yy=lerp(620,946,CAM((t-5.03)/.6)),px=lerp(110,58,CAM((t-5.03)/.6));if(out<.02)letters(NAME2,120,yy,px,300,INK,(t-4.45)*30);else bw(NAME2,120,yy,px,1-out*.75,32,{align:'l'})}}},
+'01C'(F,C){/* Grid-flip band: a full-width strip of tiles flips white across her, name across it, she stays in front */
+  plate(F);const pin=cl((t-4.05)/.8),pout=cl((t-9.75)/.7),tight=CAM((t-6.2)/.8);
+  const x1=lerp(1920,1050,tight);ctx.save();ctx.beginPath();ctx.rect(0,0,x1,H);ctx.clip();band(729,3,0,1920,pin,pout);ctx.restore();
+  const a=(1-cl((pout-.1)/.5));
+  if(tight<1){ctx.save();ctx.globalAlpha=1-tight;if(tight>0)ctx.filter=`blur(${tight*8}px)`;bw(NAME.toUpperCase(),960,860,118,cl((t-4.4)/.9)*a,41,{wt:300,track:4});ctx.restore()}
+  cut(C);
+  if(tight>0){blurIn(tight*a,()=>{letters(NAME1,120,850,64,400,INK,99);letters(NAME2,120,930,64,300,INK,99)});logo(700,930,34,tight*a)}
+  else logo(1660,960,28,cl((t-5.3)/.4)*a)},
+'01D'(F,C){/* Split stack: name stacked big on the left (behind her edge), VOLTAI large on the right, site grid lens */
+  plate(F);const gA=cl((t-4.0)/.5)*(1-cl((t-9.8)/.5)),sq=CAM((t-6.4)/.8),out=cl((t-9.8)/.6);
+  ctx.save();ctx.globalAlpha=.9;veil(.22*gA*(1-sq));grid({cell:81,base:.12,fx:lerp(520,330,sq),fy:lerp(470,860,sq),alpha:gA*(1-sq*.6)});ctx.restore();
+  ctx.save();const s=lerp(1,.42,sq);ctx.translate(lerp(0,70,sq),lerp(0,560,sq));ctx.scale(s,s);
+  if(out<.02){bw(NAME1,90,420,210,cl((t-4.11)/.8),51,{align:'l',wt:300});bw(NAME2,90,620,210,cl((t-4.5)/.8),52,{align:'l',wt:300})}
+  else{bw(NAME1,90,420,210,1-out*.8,51,{align:'l',wt:300});bw(NAME2,90,620,210,1-out*.8,52,{align:'l',wt:300})}ctx.restore();
+  cut(C);
+  const lx=lerp(1290,lerp(140,140,sq),sq),ly=lerp(420,lerp(420,920,sq),sq);
+  ctx.save();if(sq>0&&sq<1)ctx.filter=`blur(${Math.sin(sq*Math.PI)*5}px)`;logoBits(lerp(1290,95,sq),lerp(420,1000,sq),lerp(84,30,sq),cl((t-5.03)/.9)*(1-out),9);ctx.restore()},
+
+/* ===== MG09, 1:48.53-1:52.39 "So current formal techniques break on AI chips in three very specific ways." MG10 starts 1:53.81 ===== */
+'09A'(F,C){/* Giant 3 from bits behind her, splits into 01 / 02 / 03 */
+  plate(F);scrim(cl((t-108.8)/.4)*(1-cl((t-113.5)/.5)));const h=cl((t-109.03)/.4),out=cl((t-113.5)/.4);
+  if(t<111.4)blurIn(h*(1-cl((t-111.2)/.25)),()=>{letters('Formal techniques',110,330,84,300,INK,(t-109.03)*30);if(t>109.87){const k=EO((t-109.87)/.35);hair(110,345,110+690*k,1,RED)}});
+  const sp=CAM((t-111.95)/.5);
+  if(t>111.3&&sp<1){ctx.save();ctx.globalAlpha=1-sp;if(sp>0)ctx.filter=`blur(${sp*10}px)`;veil(.0);bw('3',620,880,820,cl((t-111.45)/.7),61,{wt:200});ctx.restore()}
+  cut(C);
+  if(sp>0){['01','02','03'].forEach((d,i)=>{const y=lerp(560,330+i*190,sp),a=sp*(1-out);blurIn(a,()=>{font(120,300);ctx.fillStyle=t>113.25&&i===0?GRN:INK;ctx.globalAlpha*=t>113.25&&i>0?.35:1;ctx.fillText(d,120,y+40)});
+    blurIn(a*.6,()=>{ctx.setLineDash([5,7]);ctx.strokeStyle=INK;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(300,y+4);ctx.lineTo(300+300*EO(sp),y+4);ctx.stroke()})})}},
+'09B'(F,C){/* The card breaks: "Formal techniques" cracks in three on "break", shards become 01 02 03 */
+  plate(F);scrim(cl((t-108.8)/.4)*(1-cl((t-113.5)/.5)));const ca=cl((t-109.0)/.35),br=EO((t-109.87)/.4),sep=CAM((t-111.45)/.7),out=cl((t-113.5)/.4);
+  const X0=110,Y0=380,CW=620,CHh=230,cuts=[[X0+200,X0+170],[X0+420,X0+450]];
+  const shards=[[[X0,Y0],[cuts[0][0],Y0],[cuts[0][1],Y0+CHh],[X0,Y0+CHh]],[[cuts[0][0],Y0],[cuts[1][0],Y0],[cuts[1][1],Y0+CHh],[cuts[0][1],Y0+CHh]],[[cuts[1][0],Y0],[X0+CW,Y0],[X0+CW,Y0+CHh],[cuts[1][1],Y0+CHh]]];
+  shards.forEach((P,i)=>{const dx=br*(i-1)*16,dy=br*(i-1)*6+sep*(i-1)*250,rot=br*(i-1)*.03*(1-sep);
+    const a=ca*(1-out);if(a<=0)return;ctx.save();ctx.globalAlpha=a;if(a<1)ctx.filter=`blur(${(1-a)*6}px)`;ctx.translate(dx,dy);ctx.rotate(rot);
+    ctx.beginPath();P.forEach((p,k)=>k?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();ctx.strokeStyle=br>0&&sep<1?RED:INK;ctx.lineWidth=1.2;ctx.stroke();
+    ctx.save();ctx.clip();ctx.globalAlpha=a*(1-sep);letters('Formal',X0+40,Y0+100,64,300,INK,(t-109.03)*30);letters('techniques',X0+40,Y0+180,64,300,INK,(t-109.33)*30);ctx.restore();
+    if(sep>0)bw(['01','02','03'][i],P[0][0]+30,Y0+150,96,cl((t-111.45-i*.26)/.6),71+i,{align:'l',wt:300});ctx.restore()});
+  cut(C)},
+'09C'(F,C){/* Three tiles flip on "three", "very", "specific" (grid flip x bit wash, LOCKED family); tile 01 dives into MG10 */
+  plate(F);scrim(cl((t-108.8)/.4)*(1-cl((t-113.5)/.5)));const gA=cl((t-109.0)/.5)*(1-cl((t-113.6)/.3));ctx.save();ctx.beginPath();ctx.rect(0,0,820,H);ctx.clip();grid({cell:81,base:.14,fx:400,fy:540,alpha:gA});ctx.restore();
+  const c=162,y=459,xs=[81,324,567],ws=['111.45','111.71','111.97'];
+  xs.forEach((x,i)=>{const p=EIO((t-+ws[i])/.35),dive=i===0?CAM((t-113.25)/.6):0,fade=i>0?cl((t-113.25)/.3):0;if(p<=0)return;
+    ctx.save();ctx.globalAlpha=1-fade;if(fade>0)ctx.filter=`blur(${fade*6}px)`;const s=c*p*lerp(1,1.6,dive),cx=x+c/2,cy=y+c/2;ctx.fillStyle='#fff';ctx.fillRect(cx-s/2,cy-s/2,s,s);
+    if(p<1)tileFronts({c,T:[{x,y,p,i:i*7,j:3,front:true}]});ctx.strokeStyle=i===0&&dive>0?GRN:INK;ctx.lineWidth=1.2;ctx.strokeRect(cx-s/2,cy-s/2,s,s);
+    bw(['01','02','03'][i],cx,cy+34,96,cl((t-+ws[i]-.1)/.6),81+i,{wt:300,col:i===0&&dive>0?GRN:INK});ctx.restore()});
+  cut(C)},
+'09D'(F,C){/* Index rail: one hairline with three stops; it stays for MG10-MG12 and fills one label per chapter */
+  plate(F);scrim(cl((t-108.8)/.4)*(1-cl((t-113.5)/.5)));const r=EO((t-109.03)/.8),out=cl((t-113.8)/.4);const X=150,Y0=300,Y1=820;
+  blurIn(r,()=>{ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(X,Y0);ctx.lineTo(X,lerp(Y0,Y1,r));ctx.stroke()});
+  if(t>109.87)blurIn(cl((t-109.87)/.3)*(1-cl((t-111.4)/.3)),()=>{font(30,300);ctx.fillStyle=RED;ctx.fillText('break',X+30,lerp(Y0,Y1,.5)+10)});
+  ['111.45','111.71','111.97'].forEach((w,i)=>{const y=380+i*200,a=cl((t-+w)/.3);if(a<=0)return;const on=i===0&&t>113.25;
+    blurIn(a,()=>{dot(X,y,on?7:5,on?GRN:INK);ctx.strokeStyle=on?GRN:INK;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(X,y);ctx.lineTo(X+40*EO(a),y);ctx.stroke()});
+    bw(['01','02','03'][i],X+64,y+30,84,cl((t-+w)/.6),91+i,{align:'l',wt:300,col:on?GRN:INK});
+    blurIn(a*.5,()=>{ctx.setLineDash([5,7]);ctx.strokeStyle=INK;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(X+200,y+4);ctx.lineTo(X+460,y+4);ctx.stroke()})});
+  cut(C)}
+};
+(async()=>{await document.fonts.load("300 40px GeistL");LOGO=await img('file:///C:/VOLTAI/01_intake/logo/voltai-wordmark_ink.png');
+  const F=await img(q.get('f')),C=q.get('c')?await img(q.get('c')):null;MG[M+O](F,C);document.title='done'})();
+</script></body></html>

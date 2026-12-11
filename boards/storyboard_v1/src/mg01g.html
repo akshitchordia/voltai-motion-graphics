@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG01 name tag v3: the grid is an EXACT port of voltai.com's mission grid (GRID_BACKGROUND_SPEC.md), scaled x1.333 to a 1920 frame, white on footage.
+     Only the grid's vertices move; lines run straight vertex to vertex, so the cell at the focus grows into a bigger box and its neighbours squash (no round lens).
+     Focus lerps 8% per 60 fps step, vertices inside 293 px snap out by (1-d/293)^3 x 80 px, outside spring back 10% per step. Simulated from 0:20.0 every frame, so motion is continuous.
+     ?v=follow|wander|read  &w=<seconds into window>  &bg=<frame>.  Window = footage 0:20.0-0:29.5, frame i = round(w*23.976)+1. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="9" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<script src="../anim/mg01/track.js"></script>
+<script>
+const q=new URLSearchParams(location.search),VAR=q.get('v')||'follow',WT=q.has('w')?+q.get('w'):5.0,FI=Math.round(WT*23.976)+1;
+document.getElementById('bg').src=q.get('bg')||'../anim/mg01/frames/f_'+String(FI).padStart(3,'0')+'.jpg';
+const sv=document.getElementById('sv'),cvs=document.getElementById('cv'),ctx=cvs.getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif",W='#FFFFFF';
+const cl=x=>Math.max(0,Math.min(1,x)),EX=x=>x>=1?1:1-Math.pow(2,-10*x),EI=x=>x<=0?0:Math.pow(2,10*x-10);
+const T=WT+20.0;                                   // footage time now
+const IN=21.1, OUT=28.25;                          // Akshit 11 Dec 2026: in right after "Come on in"
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e}
+// her face (smoothed track) at any footage time
+function face(t){const f=cl(((t-20)*23.976+1-22)/(220-22))*(220-22)+22,a=Math.floor(f),b=Math.min(220,a+1),r=f-a,A=TRK[a],B=TRK[b];return[A[0]+(B[0]-A[0])*r,A[1]+(B[1]-A[1])*r]}
+// tag geometry from the face
+function geo(t){const[fx,fy]=face(t),D=[fx-190,fy+178],E=[fx-290,fy+78],L0=E[0]-400;return{fx,fy,D,E,L0,NAME:[L0,E[1]-20]}}
+const NAMEW=432;                                   // width of "Priyanka Mathikshara" at 44 px
+// ---------- the three ways the focus (the growing box) moves ----------
+let seed=20261211;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let wx=0,wy=0,ang=2.4;                             // wander state
+function target(t){const g=geo(t);
+ if(VAR==='follow') return [g.L0+NAMEW*0.55, g.E[1]-34];                       // sits under her name and goes where she goes
+ if(VAR==='wander'){                                                            // the site's own idle wander, kept to her free side
+  if(!wx){wx=g.L0+NAMEW*.5;wy=g.E[1]-30}
+  ang+=(rnd()-.5)*.15; wx+=.53*Math.cos(ang); wy+=.53*Math.sin(ang);
+  const x0=60,x1=g.fx-330,y0=110,y1=980,m=107;
+  if(wx<x0+m)ang+=.08; if(wx>x1-m)ang-=.08; if(wy<y0+m)ang+=.08; if(wy>y1-m)ang-=.08;
+  wx=Math.max(x0,Math.min(x1,wx)); wy=Math.max(y0,Math.min(y1,wy)); return[wx,wy]}
+ // read: rides the line as it draws out of her shoulder, reads her name left to right, rests on Voltai, and goes home to her shoulder on the way out
+ const s1=Math.hypot(g.E[0]-g.D[0],g.E[1]-g.D[1]),s2=g.E[0]-g.L0;
+ if(t<IN+.2) return g.D;
+ if(t<IN+.62){const k=EX(cl((t-IN-.2)/.42)),L=(s1+s2)*k;return L<=s1?[g.D[0]+(g.E[0]-g.D[0])*L/s1,g.D[1]+(g.E[1]-g.D[1])*L/s1]:[g.E[0]-(L-s1),g.E[1]]}
+ if(t<IN+2.0){const k=cl((t-IN-.62)/1.38),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;return[g.L0+NAMEW*e,g.E[1]-34]}
+ if(t<OUT-.15){const k=t-(IN+2.0);return[g.L0+60+38*Math.sin(k*.55),g.E[1]+26+14*Math.sin(k*.8)]}
+ return g.D}
+// ---------- the site grid, exact port (x1.333) ----------
+const S=1920/1440,PAD=Math.max(16,1920*.04)*1,N=22,C=(1920-2*PAD)/N,COLS=N+1,ROWS=Math.ceil(1080/C)+3;
+const R_PUSH=220*S,PUSH=60*S,R_LIT=280*S,R_DOT=168*S;
+const base=[],cur=[];for(let i=0;i<COLS;i++){base[i]=[];cur[i]=[];for(let j=0;j<ROWS;j++){const x=PAD+i*C,y=-C+j*C;base[i][j]={x,y};cur[i][j]={x,y}}}
+let u=-9999,v=-9999;
+function step(t){const[tx,ty]=target(t);if(u<-1000){u=tx;v=ty}u+=(tx-u)*.08;v+=(ty-v)*.08;
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const b=base[i][j],c=cur[i][j],dx=b.x-u,dy=b.y-v,d=Math.hypot(dx,dy);
+  if(d<R_PUSH&&d>0){let h=1-d/R_PUSH;h=h*h*h;const a=Math.atan2(dy,dx);c.x=b.x+Math.cos(a)*h*PUSH;c.y=b.y+Math.sin(a)*h*PUSH}else{c.x+=(b.x-c.x)*.1;c.y+=(b.y-c.y)*.1}}}
+function paint(G,mask,clear){
+ const ink=a=>`rgba(255,255,255,${a})`,BASE=.15,LIT=.40;
+ const gr=ctx.createRadialGradient(u,v,0,u,v,R_LIT);gr.addColorStop(0,ink(.06*G*mask(u,v)));gr.addColorStop(.5,ink(.02*G*mask(u,v)));gr.addColorStop(1,ink(0));ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const seg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2;if(clear(x,y))return;const m=mask(x,y)*G;if(m<=.005)return;const d=Math.hypot(x-u,y-v);let k=0;if(d<R_LIT){const g=1-d/R_LIT;k=(LIT-BASE)*g*g}
+  ctx.lineWidth=k>.01?1.1:.9;ctx.strokeStyle=ink(((BASE+k)*m).toFixed(3));ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS-1;i++)seg(cur[i][j],cur[i+1][j]);for(let i=0;i<COLS;i++)for(let j=0;j<ROWS-1;j++)seg(cur[i][j],cur[i][j+1]);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const p=cur[i][j],d=Math.hypot(p.x-u,p.y-v);if(d>=R_DOT||clear(p.x,p.y))continue;const f=1-d/R_DOT,g=f*f*.5*G*mask(p.x,p.y);if(g<=.02)continue;ctx.fillStyle=ink(g.toFixed(3));ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+function go(){
+ // simulate the site loop at 60 steps per second from 0:20.0 to now, so the grid has its real inertia and spring-back
+ const n=Math.round((T-20)*60);for(let s=0;s<=n;s++)step(20+s/60);
+ const g=geo(T),gp=geo(T-1/24),sp=Math.hypot(g.fx-gp.fx,g.fy-gp.fy);
+ const gIn=EX(cl((T-IN)/.8)),gOut=EI(cl((T-OUT-.1)/.45)),G=gIn*(1-gOut);
+ const dot=EX(cl((T-IN-.12)/.17))*(1-EI(cl((T-OUT-.3)/.25))),lead=EX(cl((T-IN-.2)/.42))*(1-EI(cl((T-OUT-.12)/.3)));
+ const nm=EX(cl((T-IN-.5)/.3)),co=EX(cl((T-IN-.66)/.3)),tOut=EI(cl((T-OUT)/.22));
+ const{D,E,L0}=g;
+ if(G>0){const gr=ctx.createLinearGradient(0,0,E[0]+260,0);gr.addColorStop(0,`rgba(0,0,0,${.3*G})`);gr.addColorStop(.6,`rgba(0,0,0,${.15*G})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+  const mask=(x,y)=>cl((E[0]+120-x)/300);
+  const tx0=L0-18,tx1=L0+NAMEW+18,ty0=E[1]-20-50,ty1=E[1]+50;              // the site's text clear zone: no grid lines behind her name
+  const clear=(x,y)=>x>tx0&&x<tx1&&y>ty0&&y<ty1&&nm>.2;
+  paint(G,mask,clear)}
+ const s1=Math.hypot(E[0]-D[0],E[1]-D[1]),s2=E[0]-L0,len=(s1+s2)*lead;
+ if(len>.5){let d=`M${D[0]},${D[1]}`;if(len<=s1){const r=len/s1;d+=` L${D[0]+(E[0]-D[0])*r},${D[1]+(E[1]-D[1])*r}`}else d+=` L${E[0]},${E[1]} L${E[0]-(len-s1)},${E[1]}`;
+  el('path',{d,fill:'none',stroke:W,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#sh)'})}
+ if(dot>0)el('circle',{cx:D[0],cy:D[1],r:4.5*dot,fill:W});
+ const txt=(x,y,s,o)=>{const kk=o.k*(1-tOut);if(kk<=0)return;const e=el('text',{x,y:y+(1-o.k)*14+tOut*10,'font-family':SANS,'font-size':o.size,'font-weight':300,fill:W,'letter-spacing':o.ls,opacity:kk*(o.op||1),filter:'url(#sh)'});e.textContent=s};
+ txt(L0,E[1]-20,'Priyanka Mathikshara',{size:44,ls:-.6,k:nm});
+ txt(L0+1,E[1]+38,'Voltai',{size:26,ls:-.2,k:co,op:.8});
+ const bl=Math.min(2.6,sp*0.09);if(bl>.15){sv.style.filter=cvs.style.filter=`blur(${bl.toFixed(2)}px)`}
+ document.title='done';
+}
+window.addEventListener('load',()=>{document.fonts.load("300 40px GeistL").finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message}},30))});
+</script></body></html>

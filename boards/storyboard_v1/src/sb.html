@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI storyboard v1 in the LOCKED look: C1 with C2's lens. ?m=MG01..MG22 (MG12a, MG12b). One still per graphic at its key word.
+     Look rules: white on footage; red only for a bug, green only for proven / Voltai; one line of words; the website grid on the footage with its lens on the thing that matters. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-20%" y="-60%" width="140%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="9" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<script>
+const q=new URLSearchParams(location.search),M=q.get('m')||'MG06';
+document.getElementById('bg').src=q.get('bg')||'../frames/'+M+'.jpg';
+const sv=document.getElementById('sv'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const W='#FFFFFF',GF='#2FB283',RF='#E2603F',DIM='rgba(255,255,255,.38)';
+const cl=x=>Math.max(0,Math.min(1,x));
+function el(t,a,par=sv){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e}
+function txt(x,y,s,o={}){const t=el('text',{x,y,'font-family':SANS,'font-size':o.size||46,'font-weight':o.w||300,fill:o.fill||W,'letter-spacing':o.ls??-.4,'text-anchor':o.anchor||'start',opacity:o.op??1},o.par||sv);t.textContent=s;if(o.sh!==false)t.setAttribute('filter','url(#sh)');return t}
+const ln=(x1,y1,x2,y2,c=W,w=2,a={})=>el('line',Object.assign({x1,y1,x2,y2,stroke:c,'stroke-width':w,'stroke-linecap':'round'},a));
+const dot=(x,y,r,c=W,op=1)=>el('circle',{cx:x,cy:y,r,fill:c,opacity:op});
+const pth=(d,c=W,w=2,a={})=>el('path',Object.assign({d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},a));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+// ---- the moving grid with C2's lens (LOCKED: R 5.2 cells, push 1.7, lit .32 within 5 cells) ----
+function warp(u,v,f,R,push){const du=u-f[0],dv=v-f[1],d=Math.hypot(du,dv);if(d<R&&d>1e-6){const h=Math.pow(1-d/R,3);return[u+du/d*h*push,v+dv/d*h*push]}return[u,v]}
+function scene(ox,oy,cell,fpx,o={}){const f=[(fpx[0]-ox)/cell,(fpx[1]-oy)/cell],R=o.R??5.2,push=o.push??1.7;return{ox,oy,cell,f,R,push,P:(u,v)=>{const[a,b]=warp(u,v,f,R,push);return[ox+a*cell,oy+b*cell]}}}
+function grid(sc,x0,x1,y0,y1,fade,o={}){const a=o.a??.13,lit=o.lit??.32,LR=o.LR??5,col=o.col||'255,255,255',st=.25,c=sc.cell;
+ const u0=Math.floor((x0-sc.ox)/c)-2,u1=Math.ceil((x1-sc.ox)/c)+2,v0=Math.floor((y0-sc.oy)/c)-2,v1=Math.ceil((y1-sc.oy)/c)+2;
+ const seg=(ua,va,ub,vb)=>{const A=sc.P(ua,va),B=sc.P(ub,vb),m=fade((A[0]+B[0])/2,(A[1]+B[1])/2);if(m<=.005)return;const d=Math.hypot((ua+ub)/2-sc.f[0],(va+vb)/2-sc.f[1]),L=d<LR?Math.pow(1-d/LR,2)*lit:0,al=(a+L)*m;if(al<.004)return;
+  ctx.strokeStyle=`rgba(${col},${al})`;ctx.lineWidth=1+L*2.5;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke()};
+ for(let j=v0;j<=v1;j++)for(let u=u0;u<u1;u+=st)seg(u,j,u+st,j);for(let i=u0;i<=u1;i++)for(let v=v0;v<v1;v+=st)seg(i,v,i,v+st)}
+const rampX=(x0,x1)=>(x,y)=>cl((x1-x)/(x1-x0)),rampXr=(x0,x1)=>(x,y)=>cl((x-x0)/(x1-x0));
+const radial=(cx,cy,r0,r1)=>(x,y)=>cl((r1-Math.hypot(x-cx,y-cy))/(r1-r0));
+const both=(...fs)=>(x,y)=>fs.reduce((m,f)=>m*f(x,y),1),vf=(y0,y1,y2,y3)=>(x,y)=>Math.min(cl((y-y0)/(y1-y0)),cl((y3-y)/(y3-y2)));
+function scrim(x0,x1,a,right){const g=right?ctx.createLinearGradient(x1,0,x0,0):ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080)}
+// a side "field": scrim + lens grid. side L: solid to x=e, gone by e+w. side R: mirrored.
+function field(side,e,fpx,o={}){const w=o.w??300,cell=o.cell??46;
+ if(side==='L'){scrim(0,e+w+80,o.s??.36);const sc=scene(o.ox??0,o.oy??0,cell,fpx,o);grid(sc,0,e+w,0,1080,both(rampX(e,e+w),o.fade||(()=>1)),o);return sc}
+ scrim(e-w-80,1920,o.s??.36,1);const sc=scene(o.ox??0,o.oy??0,cell,fpx,o);grid(sc,e-w,1920,0,1080,both(rampXr(e-w,e),o.fade||(()=>1)),o);return sc}
+const head=(x,y,s,o={})=>txt(x,y,s,Object.assign({size:46},o));            // the one sentence
+const small=(x,y,s,o={})=>txt(x,y,s,Object.assign({size:28,op:.82},o));    // a label
+const num=(x,y,s,o={})=>txt(x,y,s,Object.assign({size:24,op:.6,ls:.4},o));  // a tick number
+function bitAfter(t,sz,col,gap=14){const b=t.getBBox(),y=+t.getAttribute('y');return el('rect',{x:b.x+b.width+gap,y:y-sz,width:sz,height:sz,fill:col})}
+function ring(x,y,r,c,op=.7,w=1.5){return el('circle',{cx:x,cy:y,r,fill:'none',stroke:c,'stroke-width':w,opacity:op})}
+function xMark(x,y,s,c){pth(`M${x-s},${y-s}L${x+s},${y+s}M${x+s},${y-s}L${x-s},${y+s}`,c,3)}
+function leader(x0,y0,x1,y1,x2){pth(`M${x0},${y0} L${x1},${y1} L${x2},${y1}`,W,1.6);dot(x0,y0,4)}
+
+// ================================ the graphics ================================
+const MG={
+// MG01 name tag: one leader, one word. Her name joins the line once we have it (Q1).
+MG01(){field('R',1300,[1340,452],{w:240,s:.26,cell:46});leader(1122,610,1238,494,1640);txt(1258,474,'Voltai',{size:58})},
+// MG02 optional: one quiet line on the free wall.
+MG02(){field('L',560,[300,360],{w:300,s:.3});head(96,380,'Tools for superintelligence.')},
+// MG03 the company's first claim, set as a statement on the wall; lens sits under the last word.
+MG03(){field('L',470,[300,200],{w:260,s:.3});head(96,190,'Scaling formal methods',{size:46});head(96,246,'for silicon design.',{size:46})},
+// MG04 70%: one bar, one number. Design is the grey remainder.
+MG04(){field('L',600,[96+0.7*460,330],{w:280,s:.38});txt(92,250,'70%',{size:132,ls:-4});small(98,302,'of a chip project goes to verification');
+ const x0=98,w=460,y=350;ln(x0,y,x0+w,y,DIM,2);ln(x0,y,x0+w*.7,y,W,6);dot(x0+w*.7,y,5);num(x0,y+42,'Verification',{op:.9,size:26});num(x0+w,y+42,'Design',{anchor:'end',size:26,op:.5})},
+// MG05 simulation: a sample of points lit, the path stops one short, the bug never lit.
+MG05(){const ox=1300,oy=300,c=44,bx=ox+7*c,by=oy+7*c;const sc=field('R',1250,[bx,by],{w:260,ox,oy,cell:c});
+ head(ox-4,240,'Simulation tests a sample.',{size:40});seed=11;const lit=new Set();while(lit.size<20){const i=Math.floor(rnd()*10),j=Math.floor(rnd()*10);if(!(i==7&&j==7))lit.add(i+','+j)}
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){if(i==7&&j==7)continue;const[x,y]=sc.P(i,j);dot(x,y,lit.has(i+','+j)?4:2.4,W,lit.has(i+','+j)?1:.4)}
+ const P=[[0,0],[0,3],[3,3],[3,7],[6,7]].map(p=>sc.P(...p));pth('M'+P.map(p=>p.join(',')).join(' L'),W,2.5);const[x,y]=sc.P(7,7);ring(x,y,8,RF,.9,2);ring(x,y,18,RF,.35,1.5);small(x+28,y+9,'never tested',{op:.85})},
+// MG06 formal (client order LOCKED): every point goes green, then the red path to the exact bug.
+MG06(){const ox=100,oy=330,c=42,f=[ox+9*c,oy+8*c];const sc=field('L',520,f,{w:300,ox,oy,cell:c});
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){if(i==9&&j==8)continue;const[x,y]=sc.P(i,j);dot(x,y,3.2,GF)}
+ const pts=[[0,0],[0,2],[3,2],[3,5],[6,5],[6,8],[9,8]],d=[];for(let k=1;k<pts.length;k++){const[a,b]=pts[k-1],[e,g]=pts[k],L=Math.hypot(e-a,g-b);for(let s=0;s<=L;s+=.25)d.push(sc.P(a+(e-a)*s/L,b+(g-b)*s/L))}
+ pth('M'+d.map(p=>p.join(',')).join(' L'),RF,2.5);const[bx,by]=sc.P(9,8);dot(bx,by,8,RF);head(96,266,'Every possible input.');small(bx+24,by+9,'the exact bug',{op:.95})},
+// MG07 state explosion, no words (client: "text not needed"): one chip, branches double and run off the edge.
+MG07(){field('R',1060,[1500,540],{w:260,s:.38,push:1.2});const x0=1130,y0=540,dx=118;el('rect',{x:x0-22,y:y0-22,width:44,height:44,fill:'none',stroke:W,'stroke-width':2});
+ let ends=[[x0+22,y0]];for(let g=1;g<=7;g++){const n=2**g,span=Math.min(760,60*g*g),nx=x0+22+g*dx,next=[];
+  for(let k=0;k<n;k++){const y=y0-span/2+span*(k+.5)/n,p=ends[k>>1];if(nx>1920+40)continue;pth(`M${p[0]},${p[1]} C${p[0]+dx*.5},${p[1]} ${nx-dx*.5},${y} ${nx},${y}`,W,Math.max(.6,2.4-g*.28),{opacity:Math.max(.35,1-g*.09)});next.push([nx,y])}ends=next;
+  num(nx,980,String(n),{anchor:'middle'})}},
+// MG08 bitlevel, the signature: the word, the green bit, one line under it.
+MG08(){const sc=field('L',620,[688,520],{w:300,s:.38});const t=txt(92,548,'bitlevel',{size:156,ls:-4});bitAfter(t,28,GF,16);txt(96,626,'A formal-powered verification suite.',{size:34,op:.9})},
+// MG09 three ways: a three-line list; the one she names is white, the rest wait.
+MG09(){field('R',1180,[1300,420],{w:240,s:.36});const x=1230;[['1','Depth',1],['2','Datapaths',.38],['3','Liveness',.38]].forEach(([n,s,o],k)=>{const y=430+k*92;num(x,y-4,n,{op:o*.8,size:26});txt(x+44,y,s,{size:56,op:o})});ln(1274,448,1274+200,448,W,2)},
+// MG10 depth (client order LOCKED): axis, wall at 30, simulation squiggle dies, bitlevel's line reaches 3,000 and the red X.
+MG10(){const y=560,x0=1140,x1=1820;field('R',1110,[x1-30,y],{w:240,s:.4});num(1140,220,'1',{size:26});txt(1184,226,'Depth',{size:46});
+ ln(x0,y,x1,y,W,2);[[x0,'0'],[x0+130,'30'],[x1-30,'3,000']].forEach(([x,s])=>{ln(x,y-8,x,y+8,W,2);num(x,y+44,s,{anchor:'middle',op:.75})});num(x1,y+84,'clock cycles',{anchor:'end',op:.55});
+ el('rect',{x:x0+126,y:y-150,width:8,height:150,fill:W});small(x0+146,y-128,'Bounded formal',{op:.7});
+ pth(`M${x0},${y+30} q30,30 60,0 t60,0 t40,10`,W,2,{opacity:.4});small(x0+196,y+50,'simulation',{op:.45,size:22});
+ pth(`M${x0},${y+120} C${x0+180},${y+150} ${x0+380},${y+90} ${x1-130},${y+110} S${x1-30},${y+40} ${x1-30},${y+4}`,GF,3);small(x0+180,y+176,'bitlevel',{op:.9,fill:GF,sh:false});
+ xMark(x1-30,y-34,13,RF);small(x1-30,y-70,'deep bug',{anchor:'middle',op:.9})},
+// MG11 datapaths: a 4x4 array; f(x, y) written over it; proved cells green; Lean credit at readable size.
+MG11(){field('R',1180,[1500,470],{w:240,s:.38});num(1230,214,'2',{size:26});txt(1274,220,'Datapaths',{size:46});const ox=1300,oy=300,c=74;
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const g=(i+j)<5;el('rect',{x:ox+i*c,y:oy+j*c,width:c-14,height:c-14,fill:g?'rgba(47,178,131,.28)':'none',stroke:g?GF:W,'stroke-width':1.6,opacity:g?1:.6})}
+ for(let i=0;i<4;i++){ln(ox+i*c+30,oy-34,ox+i*c+30,oy-10,W,1.4,{opacity:.6});ln(ox-34,oy+i*c+30,ox-10,oy+i*c+30,W,1.4,{opacity:.6})}
+ txt(ox,oy+4*c+64,'f(x, y) = x · y',{size:44});small(ox,oy+4*c+118,'Proved in Lean, on the actual RTL',{op:.95});num(ox,oy+4*c+156,'with thanks to Leo de Moura and the Lean FRO',{size:24,op:.62})},
+// MG12a safety and liveness: two small loops. Safety never touches red. Liveness leaves the loop and reaches green.
+MG12a(){field('R',1360,[1640,690],{w:220,s:.4});num(1330,214,'3',{size:26});txt(1374,220,'Liveness',{size:46});
+ const loop=(cx,cy,lab,exit)=>{const r=56;for(let k=0;k<4;k++){const a=k*Math.PI/2-Math.PI/2;dot(cx+r*Math.cos(a),cy+r*Math.sin(a),5)}el('circle',{cx,cy,r,fill:'none',stroke:W,'stroke-width':1.8,opacity:.75});
+  txt(cx+110,cy+8,lab,{size:36});if(exit){pth(`M${cx+r},${cy} C${cx+r+40},${cy} ${cx+r+40},${cy+110} ${cx+20},${cy+130}`,W,2);dot(cx,cy+134,9,GF)}else{dot(cx+r+54,cy-54,7,RF,.9);ring(cx+r+54,cy-54,16,RF,.3)}};
+ loop(1420,400,'Safety',0);loop(1420,620,'Liveness',1)},
+// MG12b the problems liveness solves: three tiny drawings, three words, on her words.
+MG12b(){field('L',560,[200,560],{w:280,s:.36});const x=110,rows=[['Deadlock',430],['Livelock',540],['Starvation',650]];
+ const y1=430;pth(`M${x},${y1-12} l34,12 l-34,12`,W,2);pth(`M${x+84},${y1-12} l-34,12 l34,12`,W,2);
+ el('circle',{cx:x+42,cy:540,r:20,fill:'none',stroke:W,'stroke-width':2});pth(`M${x+62},540 l-6,-8 m6,8 l7,-6`,W,2);
+ [0,1,2].forEach(k=>el('rect',{x:x+k*28,y:638,width:20,height:20,fill:'none',stroke:W,'stroke-width':1.6,opacity:k==0?1:.5}));dot(x+10,648,3,RF);
+ rows.forEach(([s,y])=>txt(x+130,y+14,s,{size:42}))},
+// MG13 in production: five words in her order; at "hyperscalers" all five are white.
+MG13(){field('R',1260,[1400,560],{w:240,s:.38});small(1300,300,'In production at top semiconductor companies',{size:26,op:.75});
+ ['GPUs','CPUs','Networking silicon','Custom silicon','Hyperscalers'].forEach((s,k)=>txt(1300,382+k*74,s,{size:50}))},
+// MG14 ten bugs on a signed-off design, then ECO opens into its meaning.
+MG14(){field('R',1060,[1300,500],{w:260,s:.38});const x=1120,y=330,s=280;el('rect',{x,y,width:s,height:s,fill:'none',stroke:W,'stroke-width':2});small(x,y-24,'Signed-off design',{op:.75});
+ seed=5;for(let k=0;k<10;k++){dot(x+40+rnd()*(s-80),y+40+rnd()*(s-80),7,RF)}txt(x+s+48,y+120,'10 bugs',{size:64,ls:-1.4});
+ el('rect',{x:x+s+48,y:y+170,width:92,height:52,fill:'none',stroke:W,'stroke-width':1.6});txt(x+s+64,y+206,'ECO',{size:30});small(x+s+160,y+206,'engineering change order',{op:.9})},
+// MG15 months: one red point, a long grey stretch labelled months; Voltai is the short green tick at its start (Q6 default, no number).
+MG15(){field('L',700,[140,520],{w:280,s:.38});const x0=120,y=520,L=640;dot(x0,y,8,RF);ln(x0+20,y,x0+L,y,W,6,{opacity:.28});num(x0+L,y+48,'months',{anchor:'end',size:30,op:.75});
+ ln(x0+20,y,x0+66,y,GF,6);num(x0+20,y-26,'Voltai',{size:26,op:1,fill:GF,sh:false});head(96,330,'A post-silicon bug.',{size:46})},
+// MG16 a million cycles: the depth axis returns (callback to MG10), stretched so 3,000 sits near zero.
+MG16(){const y=560,x0=1200,x1=1820;field('R',1220,[x1-30,y],{w:260,s:.4});ln(x0,y,x1,y,W,2);[[x0,'0'],[x0+18,''],[x1-30,'']].forEach(([x,s])=>ln(x,y-8,x,y+8,W,2));num(x0,y+44,'0',{anchor:'middle',op:.7});num(x0+18,y-24,'3,000',{op:.5});
+ xMark(x1-30,y-34,13,RF);txt(x0,y+150,'1,000,000',{size:96,ls:-2.4});small(x0+4,y+196,'cycles deep',{op:.85})},
+// MG17 unbounded: the axis runs off the frame; infinity in green.
+MG17(){const y=560;field('R',1360,[1700,y],{w:240,s:.4});ln(1340,y,1940,y,W,2);[1340,1358].forEach(x=>ln(x,y-8,x,y+8,W,2));txt(1340,470,'∞',{size:150,fill:GF,sh:false});small(1344,y+60,'Unbounded proofs',{size:36,op:.95})},
+// MG18 optional: a chip drawn by AI passes a narrow proof gate and turns green.
+MG18(){const y=520;field('R',1120,[1560,y],{w:240,s:.4});head(1180,262,'AI designs it. Proof lets it ship.',{size:38});
+ el('rect',{x:1180,y:y-70,width:140,height:140,fill:'none',stroke:W,'stroke-width':2,'stroke-dasharray':'7 7'});small(1180,y+110,'AI-generated chip',{size:26,op:.75});
+ pth(`M1336,${y} L1500,${y}`,W,1.6,{'stroke-dasharray':'2 9'});ln(1530,y-150,1530,y-40,GF,5);ln(1530,y+40,1530,y+150,GF,5);small(1530,y-176,'Proof',{anchor:'middle',fill:GF,sh:false,op:1});
+ el('rect',{x:1620,y:y-70,width:140,height:140,fill:'rgba(47,178,131,.28)',stroke:GF,'stroke-width':2});small(1620,y+110,'Verified silicon',{size:26,op:.9})},
+// MG19 the professors: three names said aloud, each with its real paper under it.
+MG19(){field('L',700,[200,520],{w:280,s:.4});[['IC3','SAT-Based Model Checking without Unrolling · Bradley, 2011'],['Murphi','Protocol Verification as a Hardware Design Aid · Dill et al., 1992'],['Symbolic model checking','Symbolic Model Checking: 10²⁰ States and Beyond · Burch et al., 1990']].forEach(([a,b],k)=>{const y=330+k*150;
+  txt(96,y,a,{size:52});num(98,y+42,b,{size:24,op:.72})})},
+// MG20 the researchers: two lines, nothing else.
+MG20(){field('L',700,[200,500],{w:280,s:.38});txt(96,470,'Stanford',{size:72,ls:-1.6});txt(96,560,'Olympiad medalists',{size:72,ls:-1.6})},
+// MG21 end line: two hairlines frame her; the words slide out of them.
+MG21(){scrim(0,760,.22);scrim(1160,1920,.22,1);const sc=scene(0,0,46,[960,520]);grid(sc,0,1920,0,1080,(x,y)=>cl((Math.abs(x-960)-140)/260)*vf(120,320,820,1000)(x,y)*.9);
+ ln(830,360,830,640,W,2);ln(1090,360,1090,640,W,2);txt(800,520,'Hardware',{size:64,anchor:'end',ls:-1.2});txt(1120,520,'superintelligence',{size:64,ls:-1.2});small(1122,568,'voltai.com',{op:.9})},
+// MG22 logo in the sky: the wordmark, white, held in the sky; the grid fades out around it.
+MG22(){const sc=scene(0,0,46,[960,400]);grid(sc,0,1920,0,1080,radial(960,420,200,620),{a:.1});
+ const im=el('image',{href:'../../../01_intake/logo/voltai-wordmark_white.png',x:960-330,y:400-44,width:660,height:88});im.setAttribute('filter','url(#sh)')}
+};
+const go=()=>{try{MG[M]();document.title='done'}catch(e){document.title='ERR '+e.message+' | '+(e.stack||'').split('\n')[1]}};
+window.addEventListener('load',()=>{document.fonts.load("300 40px GeistL").finally(()=>setTimeout(go,30))});
+</script></body></html>

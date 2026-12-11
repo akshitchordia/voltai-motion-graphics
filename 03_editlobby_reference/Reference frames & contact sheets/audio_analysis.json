@@ -1,0 +1,211 @@
+{
+ "DOoQlzGDVhd": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.2",
+  "LRA": "5.0",
+  "TP": "1.5",
+  "low150pct": 11,
+  "bpm_est": 161,
+  "rms_quarters": [
+   0.201,
+   0.215,
+   0.178,
+   0.202
+  ]
+ },
+ "DOqnxVAgXTA": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.1",
+  "LRA": "3.3",
+  "TP": "-0.9",
+  "low150pct": 74,
+  "bpm_est": 92,
+  "rms_quarters": [
+   0.212,
+   0.215,
+   0.302,
+   0.255
+  ]
+ },
+ "DTDeEXuDRRK": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.0",
+  "LRA": "2.7",
+  "TP": "-1.9",
+  "low150pct": 17,
+  "bpm_est": 129,
+  "rms_quarters": [
+   0.199,
+   0.216,
+   0.205,
+   0.208
+  ]
+ },
+ "DXuFkfYjZNL": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.2",
+  "LRA": "1.5",
+  "TP": "-0.6",
+  "low150pct": 8,
+  "bpm_est": 161,
+  "rms_quarters": [
+   0.209,
+   0.198,
+   0.192,
+   0.196
+  ]
+ },
+ "DYfC-B4gZ8n": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.1",
+  "LRA": "13.5",
+  "TP": "-1.0",
+  "low150pct": 21,
+  "bpm_est": 161,
+  "rms_quarters": [
+   0.274,
+   0.205,
+   0.155,
+   0.048
+  ]
+ },
+ "DYfC-hEgfLP": {
+  "codec": "aac,44100,2",
+  "LUFS": "-70.0",
+  "LRA": "0.0",
+  "TP": "-100.4",
+  "low150pct": 0,
+  "bpm_est": 81,
+  "rms_quarters": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "DYfC-nHgcFP": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.2",
+  "LRA": "0.8",
+  "TP": "-0.5",
+  "low150pct": 65,
+  "bpm_est": 81,
+  "rms_quarters": [
+   0.228,
+   0.218,
+   0.211,
+   0.233
+  ]
+ },
+ "DYfC8adAUDo": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.1",
+  "LRA": "0.5",
+  "TP": "-1.9",
+  "low150pct": 39,
+  "bpm_est": 161,
+  "rms_quarters": [
+   0.206,
+   0.206,
+   0.207,
+   0.205
+  ]
+ },
+ "DYfC9uxgdea": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.4",
+  "LRA": "2.2",
+  "TP": "-0.5",
+  "low150pct": 77,
+  "bpm_est": 81,
+  "rms_quarters": [
+   0.184,
+   0.215,
+   0.218,
+   0.178
+  ]
+ },
+ "DYm227RjV-N": "no audio",
+ "DYm22RqDazx": "no audio",
+ "DYm23KpDXfC": "no audio",
+ "DYm23SdjY9X": "no audio",
+ "DZ5KPiutdff": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.1",
+  "LRA": "3.5",
+  "TP": "0.4",
+  "low150pct": 11,
+  "bpm_est": 65,
+  "rms_quarters": [
+   0.187,
+   0.184,
+   0.213,
+   0.204
+  ]
+ },
+ "DZNcM-lDSd0": "no audio",
+ "DZNcM28jS2I": "no audio",
+ "DZNcMgcjQgR": "no audio",
+ "DZNcMwdDTZ6": "no audio",
+ "DZNcNHEjXQf": "no audio",
+ "DZp2a6AAeul": "no audio",
+ "DZp2aLdgRnZ": "no audio",
+ "DZp2aYGAQrp": "no audio",
+ "DZp2alIAaoO": "no audio",
+ "Dbs3twRt-3x": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.2",
+  "LRA": "2.3",
+  "TP": "-0.7",
+  "low150pct": 15,
+  "bpm_est": 65,
+  "rms_quarters": [
+   0.209,
+   0.208,
+   0.207,
+   0.189
+  ]
+ },
+ "DcJQk71hEus": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.7",
+  "LRA": "5.4",
+  "TP": "1.9",
+  "low150pct": 49,
+  "bpm_est": 108,
+  "rms_quarters": [
+   0.184,
+   0.194,
+   0.264,
+   0.19
+  ]
+ },
+ "DfACcLRheCO": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.4",
+  "LRA": "3.2",
+  "TP": "-0.2",
+  "low150pct": 31,
+  "bpm_est": 92,
+  "rms_quarters": [
+   0.181,
+   0.21,
+   0.21,
+   0.191
+  ]
+ },
+ "DfBnpwptjXF": {
+  "codec": "aac,44100,2",
+  "LUFS": "-14.7",
+  "LRA": "9.3",
+  "TP": "-0.2",
+  "low150pct": 6,
+  "bpm_est": 161,
+  "rms_quarters": [
+   0.169,
+   0.142,
+   0.164,
+   0.097
+  ]
+ }
+}

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltai storyboard v1</title>
+<meta name="claude:search" content="Storyboard v1 for the Voltai launch video: every motion graphic MG01 to MG22 drawn on her real frame in the locked look (white hairlines and a moving warped grid on the footage), each with her line, what it is, why it is there, the client note it answers, how it builds on her words, and whether the camera moves. Opens with a seven-second camera test where a virtual After Effects style camera pushes into the graphic and returns to her.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE a review sheet for one motion designer
+   IDEA a director's storyboard: one film strip, one frame per graphic, the camera test playing on top
+   COLOUR white ground, ink; Voltai green marks a pick or proposal; red only where a bug is
+   TYPE Geist; Space Mono for timecodes only
+   LAYOUT video + its notes; craft rules; a strip of all 22; then one band per graphic: still left, notes right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1110);--ink:light-dark(#0c0c0c,#eeeeec);--mute:light-dark(#5f5f5f,#a3a6a4);--rule:light-dark(rgba(15,23,32,.16),rgba(255,255,255,.16));--soft:light-dark(#f4f4f2,#181b1a);--g:light-dark(#0a7a53,#3ec795);--r:light-dark(#b9472f,#ef7a5d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-weight:400;font-size:clamp(32px,4.2vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 10px}
+.lede{max-width:70ch;color:var(--mute);font-size:17px}
+.lede b{color:var(--ink);font-weight:500}
+.tc{font-family:'Space Mono',Consolas,monospace;font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:24px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px}
+.vbtn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+.vbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vnote{font-size:15px;color:var(--mute);margin-top:8px}
+.keys{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+.keys li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.keys .tc{color:var(--mute);padding-top:2px}
+.card{border:1.5px solid var(--g);padding:16px 18px;border-radius:2px;margin-bottom:18px}
+.card h3{color:var(--g);font-size:17px;font-weight:500}
+.card p{font-size:15px;margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 28px;margin-top:20px;counter-reset:r}
+.rules div{border-top:1px solid var(--rule);padding-top:10px}
+.rules h3::before{counter-increment:r;content:counter(r,decimal-leading-zero) "  ";font-family:'Space Mono',Consolas,monospace;font-weight:400;color:var(--mute);font-size:13px}
+.rules p{font-size:15px;color:var(--mute);margin:0}
+.src{font-size:14px;color:var(--mute);margin-top:20px;max-width:90ch}
+.src a{color:inherit}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:18px}
+.strip a{display:block;color:inherit;text-decoration:none;font-size:13px}
+.strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}
+.strip span{display:flex;justify-content:space-between;padding-top:4px}
+.strip .tc{color:var(--mute);font-size:12px}
+.strip a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.mg{border-top:1px solid var(--rule);scroll-margin-top:12px}
+.mghead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:16px}
+.id{font-family:'Space Mono',Consolas,monospace;font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:2px;border:1px solid var(--rule);color:var(--mute);white-space:nowrap}
+.tag.cam{border-color:var(--g);color:var(--g)}
+.tag.opt{border-style:dashed}
+.mgbody{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+.shot{display:block;padding:0;border:0;background:var(--soft);cursor:zoom-in;aspect-ratio:16/9;overflow:hidden;width:100%}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.shot:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.said{font-size:18px;line-height:1.45;margin:12px 0 0}
+.said .tc{color:var(--mute);margin-right:8px}
+.facts{display:grid;gap:14px}
+.facts p{font-size:15px;margin:0}
+.facts .brief{border-left:2px solid var(--g);padding-left:12px}
+.facts .brief q{font-style:italic}
+ol.build{margin:0;padding:0;list-style:none}
+ol.build li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;font-size:15px;padding:5px 0;border-bottom:1px solid var(--rule)}
+ol.build .tc{color:var(--mute);padding-top:2px}
+.open{color:var(--r)}
+dialog{border:0;padding:0;max-width:96vw;background:#000}
+dialog img{display:block;max-width:96vw;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;font:inherit;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:2px;cursor:pointer}
+@media (max-width:900px){.hero,.mgbody{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){video{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="tc" style="color:var(--mute);margin:0 0 6px">VOLTAI LAUNCH FILM · STORYBOARD v1 · 11 DEC 2026</p>
+<h1>Every motion graphic, on her real frame, in the locked look.</h1>
+<p class="lede">22 graphics, one still each at the word it lands on. Each has <b>her line</b>, <b>what it is</b>, <b>why it is there</b>, <b>the client note it answers</b>, and <b>how it builds on her words</b>. Everything here is PROPOSED until you approve. The look is LOCKED: C1 with C2's lens. Nothing gets built until you say "build".</p>
+</div></header>
+
+<section class="band" style="padding-top:0" aria-labelledby="camh"><div class="wrap">
+<h2 id="camh">The camera test: "every possible input"</h2>
+<p class="lede">The film is treated as one 3D canvas, the way an After Effects comp works. The footage is the back plate, and the graphic is a layer slightly nearer the lens. One camera moves over both. As the graphic arrives, the camera pushes in on that side. It drifts in a touch while the bug lands, then eases back to her as the graphic leaves. Footage 1:29.4 to 1:36.4, with sound.</p>
+<div class="hero">
+<div>
+<video id="vid" autoplay muted loop playsinline controls preload="auto" aria-label="Seven second camera test: the camera pushes into the graphic on the left as every input lights, then returns to her"></video>
+<div class="vbar">
+<button class="vbtn" id="bCam" aria-pressed="true">With camera</button>
+<button class="vbtn" id="bFlat" aria-pressed="false">Without camera (round 2 test)</button>
+<button class="vbtn" id="bHalf" aria-pressed="false">Half speed</button>
+</div>
+<p class="vnote">Turn the sound on in the player to hear where the bug lands on "exact bug".</p>
+</div>
+<div>
+<div class="card"><h3>What the move does</h3><p>When the graphic arrives, the camera pushes in so the graphic fills the side she isn't on. Your eye goes there and you read it. Then the camera gives her the frame back. She is never cropped out, and the move happens only when something new appears.</p></div>
+<ul class="keys" aria-label="Camera keys">
+<li><span class="tc">0.0–1.9 s</span><span>Wide on her, with a slow 2% creep so the frame is never dead.</span></li>
+<li><span class="tc">1.9–2.8 s</span><span><b>Push</b> to 136%, centred on the graphic side. 0.92 s. Leaves fast, lands soft: cubic-bezier(.7,0,.2,1).</span></li>
+<li><span class="tc">2.8–5.0 s</span><span>Every input lights, then the path runs. The camera keeps creeping in to 142%, so the bug at 1:33.9 is the closest moment.</span></li>
+<li><span class="tc">5.5–6.3 s</span><span>The graphic slides out (expo, 0.42 s) as the camera <b>returns</b> to her. 0.88 s, same curve.</span></li>
+<li><span class="tc">Depth</span><span>The graphic layer scales 1.18× faster than the footage, so it feels nearer the lens (parallax). A whisper of blur only while the camera moves, like a real lens.</span></li>
+</ul>
+</div>
+</div>
+<p class="src"><b style="color:var(--ink);font-weight:500">Proposed use, PROPOSED:</b> the camera moves only on the six hero beats (MG04, MG06, MG08, MG10, MG14 to MG17, MG21), marked <span class="tag cam">camera</span> below. Every other graphic arrives with the camera still. If the camera moves on every graphic it becomes a gimmick. On six beats it reads as direction. Preview note: this test zooms a 720p proxy, so it is soft at 142%. On the full-res file the push stays sharp.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)" aria-labelledby="ruleh"><div class="wrap">
+<h2 id="ruleh">Ten rules every graphic follows</h2>
+<p class="lede">Our rules for this film (PROPOSED), drawn from how the best tech launch films handle graphics over a talking person.</p>
+<div class="rules">
+<div><h3>One idea per graphic</h3><p>If it takes two sentences to explain, it is two graphics or none. The viewer gets one thing, fast.</p></div>
+<div><h3>Her words, nothing new</h3><p>On-screen words are words she says, about six per line at most, so it reads on mute. No footnotes, no sources on screen.</p></div>
+<div><h3>Land on the word</h3><p>Each element finishes arriving on the first frame of the word it belongs to. With an expo ease-out the move starts 3 frames earlier.</p></div>
+<div><h3>Hold long enough to read</h3><p>At least 1 s plus 0.3 s per word on screen before anything leaves. Exits are quicker than entrances.</p></div>
+<div><h3>Motion means something</h3><p>A line drawing is the proof running. A point lighting is an input checked. No bounce, glow, spin, or decoration that moves for its own sake.</p></div>
+<div><h3>One colour, one meaning</h3><p>White is information. Green is proven, or Voltai. Red is the bug. The colours never swap.</p></div>
+<div><h3>Leave her face alone</h3><p>Graphics live in her free third and fade before she walks into them. Never full screen (client brief, LOCKED).</p></div>
+<div><h3>Silence is a choice</h3><p>Three beats get nothing: "hardware superintelligence", "bottlenecked by chips" and "stall AI progress". She carries those herself.</p></div>
+<div><h3>Things come back</h3><p>The depth axis from MG10 returns for the results in MG16 and MG17, and the three-item list carries MG09 to MG12. Callbacks make a film feel designed, not assembled.</p></div>
+<div><h3>The grid is the brand</h3><p>The site's moving grid sits under every graphic, and its lens always sits on the thing that matters. It is the one Voltai signature the viewer learns.</p></div>
+</div>
+<p class="src">Research note: most public write-ups on launch films are vendor blogs, so the evidence is thin. The points that held across them were one promise per video, readable on mute, and show rather than tell (<a href="https://www.superside.com/blog/saas-video-examples">Superside</a>, <a href="https://vidpros.com/product-launch-video/">VidPros</a>, <a href="https://www.awesomic.com/launch-video-report">Awesomic</a>). The rest is craft practice, written down so you can veto any of it.</p>
+</div></section>
+
+<section class="band" aria-labelledby="striph"><div class="wrap">
+<h2 id="striph">The whole film at a glance</h2>
+<p class="lede">Tap a frame to jump to its notes.</p>
+<nav class="strip" id="strip" aria-label="All graphics"></nav>
+</div></section>
+
+<main id="mgs"></main>
+
+<footer class="band" style="border-top:1px solid var(--rule)"><div class="wrap"><p class="lede">Next: you mark each graphic keep, change or cut. Then I fold your notes in as storyboard v2, and nothing is built before you say "build". Source files: <span class="tc">boards/storyboard_v1/src/sb.html</span> (stills) and <span class="tc">src/cam.html</span> (camera test).</p></div></footer>
+
+<dialog id="lb" aria-label="Full-size still"><button id="lbx" aria-label="Close">✕</button><img id="lbi" alt=""></dialog>
+
+<script>
+{
+const MG=[
+{id:'MG01',k:'MG01',t:'0:23.55 → 0:28.6',side:'left of her, rides with her',name:'Name tag',cam:0,vid:'MG01',
+ said:[['0:20.4','"Come on in."'],['0:21.5','(off camera) "Hey, thanks for having us. So what\'s Voltai up to?"'],['0:25.9','"Well, we\'ve been building towards hardware superintelligence."']],
+ what:'Her name on one hairline, with Voltai under it. The line starts at a dot just off her shoulder, so the name clearly belongs to her. The tag rides with her as she walks (face-tracked), and the grid wakes behind it with the lens on her name.',
+ why:'The first seconds tell the viewer who this is and what company it is. It is calm and editorial, the way a magazine credits a portrait, so the film opens premium, not like an ad.',
+ brief:['Akshit liked the Jev name tag (M01).','Name from Akshit, 11 Dec 2026: Priyanka Mathikshara.'],
+ build:[['0:20.4','Nothing yet. The camera whips round from the door to her (0:21 to 0:23.5), and a tag there would be unreadable.'],['0:23.55','The camera has settled. The grid fades up on her free side (19 f).'],['0:23.67','A dot pops at her shoulder (4 f), and the line draws out and up to the left (10 f, expo).'],['0:24.05','"Priyanka Mathikshara" rises 14 px into place (7 f). "Voltai" follows 4 f later.'],['0:24 to 0:28','The tag rides with her as she walks from the door into the hall.'],['0:28.25','Out just before "superintelligence": the words drop (5 f), the line retracts into her shoulder, and the grid fades (11 f).']],
+ open:'Her title, if she wants one under her name. Please also confirm the spelling of "Mathikshara".'},
+{id:'MG02',k:'MG02',t:'0:32.8 → 0:35.3',side:'left',name:'"Tools for superintelligence"',cam:0,opt:1,
+ said:[['0:30.0','"Now, getting there means inventing new tools designed for superintelligence."']],
+ what:'One quiet line on the free wall.',
+ why:'OPTIONAL, default off. It lands two seconds before MG03, and two statements back to back weaken both. Shown so you can decide.',
+ brief:['Priyanka (resolved): <q>[maybe] emphasise tools for superintelligence</q>'],
+ build:[['0:32.8','Line rises in on "tools" (7 f).'],['0:35.3','Out (8 f).']],open:''},
+{id:'MG03',k:'MG03',t:'0:37.0 → 0:41.25',side:'behind her, then right',name:'Scaling formal methods for silicon design · LOCKED v3',cam:0,vid:'MG03',vnote:'LOCKED 11 Dec 2026 (v3). Footage 0:36.8 to 0:41.6, with sound.',
+ said:[['0:35.5','"And the first thing we\'ve cracked is scaling formal methods for silicon design."']],
+ what:'One logic gate, proven green, appears in 3D behind her head. The camera pulls out to a block of gates, still behind her (she is cut out and stays in front). The whole plane then glides to the right and turns to a 3D top-down view, the gates morph into the blocks of a chip, and the chip lands on "design". Her words build under it on the right. (Replaced 11 Dec 2026: the earlier idea was a two-line statement on the wall above her.)',
+ why:'This is the thesis of the film, so it gets a picture, not just type: one proven piece grows into a whole proven chip, which is what "scaling formal methods" means. Starting behind her ties it to her; moving right clears her face before there is anything to read.',
+ brief:['Priyanka: <q>emphasise this some how</q>'],
+ build:[['0:37.25','A dot morphs into a big green gate behind her head, with a soft blur that clears as it lands. "Scaling" builds on the right.'],['0:38.1','Pull-out from 5x to 1x: new gates morph in green as they come into view, all behind her.'],['0:38.9','The plane glides right and turns to a 3D top-down view; she stays in front until it has cleared her (0:39.5).'],['0:39.25','Gates morph into the chip\'s blocks from the centre out; the blocks rise to different heights.'],['0:40.22','Chip base and pins land on "design".'],['0:41.05','Out before the off-camera question (0:41.36).']],open:'LOCKED 11 Dec 2026. Source src/mg03d.html, video mg03/MG03_B_behind3d_v3.mp4.'},
+{id:'MG04',k:'MG04',t:'0:47.6 → 0:54.4',side:'left',name:'70% goes to verification',cam:1,
+ said:[['0:47.3','"…while companies spend more time verifying a chip than actually designing it."']],
+ what:'One big number and one bar. Verification is the bright 70%, and design is the grey remainder.',
+ why:'The problem, made physical. A viewer outside chips gets it in one look: most of the work is checking, not making. That\'s the "why should I care" of the film.',
+ brief:['Priyanka: <q>70% of time spent in chip design is on verification</q>'],
+ build:[['0:47.8','Bar line draws left to right (12 f).'],['0:49.7','On "verifying": the bar fills to 70% while the number rolls 0 → 70%, landing on the word. The camera pushes in.'],['0:51.9','On "designing": the grey 30% gets its label.'],['0:54.4','Out, and the camera returns.']],
+ open:'70% or "60 to 70%" (Q8). She doesn\'t say a number, so this is the client\'s ask.'},
+{id:'MG05',k:'MG05',t:'1:02.6 → 1:13.25',side:'left, behind her when she drifts over',name:'Simulation tests a sample · LOCKED v2 (the test field)',cam:0,vid:'MG05',vnote:'LOCKED 11 Dec 2026 (option 1 + camera zoom). Footage 1:02.4 to 1:13.6, with sound.',
+ said:[['0:59.4','"…big teams write a bunch of test cases. But if nobody wrote the vector that hits the bug, you will never discover the bug until it\'s a little too late."']],
+ what:'A 3D floor of 144 input tiles. Each test drops from above and lights a tile. One path crosses the floor and stops one tile short; the tile next to it turns red, "the bug". The camera pushes in at 1:08.4 and settles on the bug.',
+ why:'It sets up the contrast the whole product rests on. The viewer has to feel the gap ("nobody tested that one") before formal can fill it.',
+ brief:['Priyanka: <q>something visually</q>','Doc drawing 4, left half: SIMULATION · SAMPLED.','Akshit 11 Dec 2026: picked option 1 of three, asked for a camera zoom-in at 1:08.4.'],
+ build:[['1:02.75','Floor tiles are born corner to corner with blur; "Simulation" at 1:03.05.'],['1:04.25','On "test cases": 22 tests drop and light tiles, with ripples. "a bunch of test cases" at 1:05.3.'],['1:08.4','The camera pushes in (0.85 s, with motion blur), then creeps.'],['1:08.6','On "vector": one path draws across the floor and stops a tile short.'],['1:09.8','On "bug": the next tile turns red with pulse rings, label "the bug".'],['1:10.45','"never discover": 8 more tests land, never on the bug.'],['1:12.6','The camera eases back; out with blur 1:12.95 to 1:13.25, before "In theory".']],
+ open:'LOCKED 11 Dec 2026. Source src/mg05b.html (?o=1), video mg05/MG05_option1_testfield_v2_zoom.mp4. Hand-off to MG06: MG06 option A brings the same floor back.'},
+{id:'MG06',k:'MG06',t:'1:17.0 → 1:34.8',side:'left, moves with her',name:'Formal: one of two answers · LOCKED (F v2)',cam:1,vid:'MG06',vnote:'LOCKED 11 Dec 2026 (F v2). Footage 1:16.6 to 1:35.2, with sound.',
+ said:[['1:17.1','"In theory, formal methods, this is the same technique used to prove AI math problems."'],['1:23.5','"What formal gives is a mathematical proof that a property holds for every possible input or gets you the stimulus that shows the exact bug."']],
+ what:'Her sentence as a diagram. A box marked ∀ (the math proof sign). A property goes in, and one of two things comes out: green, a mathematical proof for every possible input; or red, the stimulus that shows the exact bug. The whole graphic floats after her on a soft spring. Every line comes in letter by letter; "proof" lands big and green. The camera pushes in and drifts.',
+ why:'It says exactly what she says, clause by clause, so the viewer reads the idea instead of decoding a metaphor.',
+ brief:['Priyanka: <q>Formal v simulation</q>, <q>all of green lines happen then red is then shown</q>','Akshit 11 Dec 2026: picked F, tracked to her; letters with blur and opacity, emphasis on "a mathematical proof", camera zoom and canvas movement, butter-smooth flowy motion.'],
+ build:[['1:17.8','"Formal" comes in.'],['1:19.2','Camera starts a slow push (1.13x) with a drifting float; the ∀ box is born with blur.'],['1:19.42','"the same technique used to prove AI math problems" letter by letter.'],['1:24.9','"a mathematical" rises in, then "proof" (1:25.9) big, heavy, green.'],['1:27.0','"property" flows into the box.'],['1:28.7','Green lane and card: "a mathematical proof for every possible input".'],['1:31.0','Green dims; red lane and the stimulus waveform.'],['1:33.92','"the exact bug".'],['1:34.25','Camera eases back; out 1:34.8.']],
+ open:'LOCKED 11 Dec 2026. Source src/mg67.html (?m=6&o=G), video mg06/MG06_F_v2_letters_camera_smooth.mp4.'},
+{id:'MG07',k:'MG07',t:'1:45.0 → 1:51.4',side:'right, behind her',name:'Formal doesn\'t scale · LOCKED (cell division)',cam:0,vid:'MG07',vnote:'LOCKED 11 Dec 2026 (C v2, faster and darker). Footage 1:44.6 to 1:51.6, with sound.',
+ said:[['1:43.9','"Because traditional formal doesn\'t scale to large designs."'],['1:46.3','(pause to 1:51.7)']],
+ what:'One green cube. It splits in two on her words, 2, 4, 8, then keeps splitting every 3 frames into a 3D block of 512 while the camera pulls back and turns. The first, proven cube stays green and gets lost in the corner. No words.',
+ why:'"Doesn\'t scale" is abstract. Doubling is something anyone can see get out of hand. The silence after her line is where the explosion happens, so the pause does the work.',
+ brief:['Priyanka: <q>show the growth - one becomes 2 - 2 becomes 4......</q>, <q>text not needed</q>','Doc drawing 2.','Akshit 11 Dec 2026: picked C, asked for faster and darker.'],
+ build:[['1:45.0','One green cube is born with blur.'],['1:45.63','"scale": 2.'],['1:46.05','"large": 4.'],['1:46.31','"designs": 8, then every 3 f to 512 by 1:47.06, each split 0.18 s with blur.'],['1:47.0','The block turns slowly; right side shade darker.'],['1:51.15','Out with blur.']],
+ open:'LOCKED 11 Dec 2026. Source src/mg67.html (?m=7&o=C), video mg07/MG07_C_celldivision_v2_faster_darker.mp4.'},
+{id:'MG08',k:'MG08',t:'1:55.95 → 2:03.5',side:'behind her, then left',name:'bitlevel · LOCKED (C+B)',cam:1,vid:'MG08',vnote:'LOCKED 11 Dec 2026 (C+B). Footage 1:55.9 to 2:04.0, with sound.',
+ said:[['1:55.4','"…and we\'ve built bitlevel. Bitlevel is a formal powered verification suite."']],
+ what:'Eight green 0s and 1s are born huge on a 3D plane behind her and resolve into the word bitlevel, letter by letter. On the second "Bitlevel" the word glides left and settles at display size. The line under it resolves from bits word by word. No dot after the word.',
+ why:'The signature moment of the film. The name is built from bits (the product name) and sits behind her at full scale before it settles: full on emphasis.',
+ brief:['Priyanka: <q>full on emphasis</q>','Akshit 11 Dec 2026: removed the green dot ("AI slop"); behind her like C, with B\'s bits.'],
+ build:[['1:55.95','Green bits born huge behind her (she stays in front).'],['1:56.2','Bits resolve into letters, out of order, landing on "bitlevel" (1:56.75).'],['1:57.31','On "Bitlevel": the word glides left and settles (0.95 s, motion blur).'],['1:58.97','"A formal-powered verification suite." resolves from bits word by word.'],['2:03.2','Out with blur.']],
+ open:'LOCKED 11 Dec 2026. Source src/mg67.html (?m=8&o=X), video mg08/MG08_CB_behindher_bits_v1.mp4.'},
+{id:'MG09',k:'MG09',t:'2:08.6 → 2:12.6',side:'right (she is left here)',name:'Three ways',cam:0,
+ said:[['2:05.9','"So current formal techniques break on AI chips in three very specific ways. The first one is depth."']],
+ what:'A three-line list. The item she names is white, and the other two wait in grey.',
+ why:'It gives the viewer a map of the next minute: three things, and you are on one. It makes a technical stretch feel short.',
+ brief:['Structure from her line. The list returns as the hinge for MG10, MG11 and MG12.'],
+ build:[['2:08.6','On "three": three numbers appear.'],['2:11.7','On "depth": row 1 rises in white, with a short rule under it.']],
+ open:'Side. At 2:11 she is left of centre walking away, so this frame proposes right.'},
+{id:'MG10',k:'MG10',t:'2:11.7 → 2:32.4',side:'right (proposed flip)',name:'Depth',cam:1,
+ said:[['2:12.8','"Bounded formal techniques end up hitting a wall at too shallow depths…"'],['2:21.9','"bitlevel has a hybrid simulation formal to find deep, subtle bugs…"']],
+ what:'A depth axis in clock cycles. A wall at 30 (bounded formal), a short grey squiggle (simulation), then bitlevel\'s green line running deep to a red X at 3,000.',
+ why:'The first of the three ways, and the easiest to see: the others stop shallow and bitlevel goes deep. The wall is in her words, so the picture and the line agree.',
+ brief:['Priyanka: <q>Line drawn, and then block at 30 is shown, and then the squiggly line is shown with a bug and X.</q> Order LOCKED.','Erfan (resolved): <q>exploring deep states</q>'],
+ build:[['2:12.4','Axis draws (12 f), ticks 0, 30, 3,000.'],['2:16.6','On "wall": the block rises at 30.'],['2:18.2','Grey squiggle wanders and dies.'],['2:21.9','On "bitlevel": the green line runs right and curls up. The camera pushes.'],['2:27.0','On "bugs": the red X lands at 3,000.'],['2:31.9','The wall and the squiggle drop to grey.']],
+ open:'Side. At 2:26 to 2:27, the payoff, she is left of centre in the doorway, so this frame proposes the whole graphic on the right.'},
+{id:'MG11',k:'MG11',t:'2:32.9 → 2:50.2',side:'right',name:'Datapaths',cam:0,
+ said:[['2:33.0','"The second one is computational data path."'],['2:40.8','"Now, bitlevel proves these properties in lean about the actual RTL…"']],
+ what:'A 4 × 4 compute array. f(x, y) is written under it, and the proved cells fill green. Then "Proved in Lean, on the actual RTL" and the Lean credit at a readable size.',
+ why:'Arithmetic-heavy hardware is where solvers choke. The equation tells an engineer "math" in one glance. The credit honours Lean visibly, not as a footnote.',
+ brief:['Priyanka: <q>show this -&gt; f(x, y) equation style</q>, <q>shout out to leo and lean fro</q>, <q>say this in the text</q>','Doc drawing 1 (systolic array).'],
+ build:[['2:33.0','On "second": list row 2 goes white.'],['2:34.2','Cells pop in on a diagonal wave (2 f stagger).'],['2:36.9','On "choke": the cells flicker red once (4 f).'],['2:40.8','On "proves": f(x, y) writes in, and the cells fill green behind it.'],['2:43.9','On "lean": "Proved in Lean" plus the credit.'],['2:45.7','On "RTL": "on the actual RTL".']],
+ open:'Exact Lean credit wording (Q9).'},
+{id:'MG12a',k:'MG12a',t:'2:50.3 → 3:05.2',side:'right',name:'Safety and liveness',cam:0,
+ said:[['2:52.5','"And then the third one is liveness."'],['2:57.9','"What safety proves is nothing bad ever happens. What liveness proves is something good will eventually happen."']],
+ what:'Two small state loops. Safety circles and never touches the red point. Liveness leaves its loop and reaches green.',
+ why:'Two definitions that sound alike, made visibly different: "never bad" against "eventually good". There is no doc drawing for this one, so it is ours.',
+ brief:['Erfan (resolved): <q>need visuals</q>, <q>liveness properties. would sth good eventually happen</q>'],
+ build:[['2:52.5','Row 3 "Liveness" goes white.'],['2:57.9','Safety loop draws. The path circles on "nothing bad ever happens" and never reaches red.'],['3:01.1','Liveness loop draws.'],['3:04.6','On "eventually happen": the path exits and the green point fills.']],open:''},
+{id:'MG12b',k:'MG12b',t:'3:09.4 → 3:17.6',side:'left',name:'Deadlock, livelock, starvation',cam:0,
+ said:[['3:07.4','"So this helps you solve problems like deadlocks, livelocks, starvation."']],
+ what:'Three tiny drawings, each with its word: two arrows head to head, a loop that never exits, and a queue where one item never moves.',
+ why:'Real failure names engineers recognise. The drawings let everyone else get the gist at a glance.',
+ brief:['Her words (M21, icon rows).'],
+ build:[['3:09.4','"Deadlock" and its icon.'],['3:10.9','"Livelock".'],['3:11.9','"Starvation".'],['3:17.4','On "safety": all three go green together, because bitlevel scales both.']],open:''},
+{id:'MG13',k:'MG13',t:'3:23.6 → 3:33.6',side:'right',name:'In production',cam:0,
+ said:[['3:21.4','"Bitlevel is being used in production designs right now at top semiconductor companies. We\'re talking GPUs, CPUs, networking silicon, custom silicon, even hyperscalers."']],
+ what:'One small line of context, then five words in her order, each lighting as she says it.',
+ why:'Proof that this is real, not a research project. The list growing on her rhythm feels like momentum.',
+ brief:['Priyanka: <q>highlight</q>','Erfan (resolved): <q>add ASICs</q>, <q>bring it up front?</q>. Not added, because she doesn\'t say ASICs.'],
+ build:[['3:23.6','On "production": the context line.'],['3:28.9','GPUs, 3:29.7 CPUs, 3:30.6 Networking silicon, 3:31.5 Custom silicon, each white on its word as the last dims.'],['3:32.6','On "hyperscalers": all five white together.']],
+ open:'Side. At 3:30 she is left of centre, so this frame proposes right.'},
+{id:'MG14',k:'MG14',t:'3:38.2 → 3:43.3',side:'right',name:'Ten bugs, one ECO',cam:1,
+ said:[['3:36.5','"Recently with a customer, we found 10 bugs on a sign-off design that needed an ECO."']],
+ what:'A signed-off chip with 10 red bugs landing inside it. "ECO" opens into "engineering change order".',
+ why:'The first hard result. "Signed off" means "finished", so ten bugs in a finished design is the shock. ECO is jargon, so it explains itself.',
+ brief:['Priyanka: <q>pop up and explain</q>, <q>engineering change order</q>'],
+ build:[['3:38.7','Chip box draws, "Signed-off design".'],['3:39.1','On "10 bugs": dots land 2 f apart, finishing on "bugs". "10 bugs" rolls up. The camera pushes.'],['3:42.6','On "ECO": the box pops, then the meaning slides out of it (14 f).']],
+ open:'Ten bugs and an ECO vs the deck\'s 17 findings (Q7). Her words only.'},
+{id:'MG15',k:'MG15',t:'3:43.3 → 3:50.6',side:'left',name:'Months',cam:1,
+ said:[['3:43.5','"In another one, we root-caused a post-silicon bug that the customers were debugging for months."']],
+ what:'One red point, then a long grey stretch labelled months. Voltai is the short green tick at its start.',
+ why:'Length on screen is time. The viewer feels "months" as a long empty bar, against Voltai\'s short tick.',
+ brief:['Erfan (resolved): <q>maybe add more magnificent numbers</q>'],
+ build:[['3:45.9','On "post-silicon bug": the red point.'],['3:47.8','On "customers": the grey bar grows.'],['3:49.5','On "for months": it lands with "months". The green tick is at the start.']],
+ open:'Q6. She doesn\'t say how fast Voltai was, so there\'s no number. The deck\'s "4 days vs 3 months" is possible if the client wants it on screen.'},
+{id:'MG16',k:'MG16',t:'3:51.0 → 3:56.2',side:'right',name:'A million cycles deep',cam:1,
+ said:[['3:51.3','"On another design, I believe bitlevel found a bug at a million-cycle deep."']],
+ what:'The depth axis from MG10 comes back, stretched so far that 3,000 sits next to zero. 1,000,000 rolls up, with a red X at the end.',
+ why:'A callback. The viewer already knows this axis, so the jump from 3,000 to a million is felt, not explained.',
+ brief:['Her words. Callback to MG10.'],
+ build:[['3:52.0','Axis returns, 0 and 3,000.'],['3:54.2','On "bug": the camera pulls out as the axis stretches and 3,000 slides to the left.'],['3:55.1','On "million": the counter lands 1,000,000, with the red X.']],open:''},
+{id:'MG17',k:'MG17',t:'3:56.2 → 4:02.0',side:'right',name:'Unbounded proofs',cam:1,
+ said:[['3:56.4','"We\'ve also gotten unbounded proofs that their formal teams had never achieved before."']],
+ what:'The axis keeps going and runs off the frame. A green ∞ lands.',
+ why:'The end of the results run: past any number. Green, because it is proven.',
+ brief:['Her words.'],
+ build:[['3:57.4','On "unbounded": the axis runs out of frame.'],['3:57.9','On "proofs": ∞ lands in green.'],['4:02.0','Out, and the camera returns.']],open:''},
+{id:'MG18',k:'MG18',t:'4:09.1 → 4:34.0',side:'right',name:'AI designs, proof ships',cam:0,opt:1,
+ said:[['4:16.2','"…the bottleneck is shifting to can we get scalable, sound mathematical proofs that can actually validate the generated design."']],
+ what:'An AI-generated chip (dashed, unfinished) passes through a narrow green proof gate and comes out solid green.',
+ why:'OPTIONAL. Only if this part stays in the cut. It is the vision line: AI makes chips, and Voltai is the gate they pass.',
+ brief:['Erfan (resolved): <q>i think we can drop this</q>. It was filmed, so it is kept as optional.'],
+ build:[['4:10.1','On "designing chips": the dashed chip.'],['4:16.2','On "bottleneck": the gate.'],['4:19.9','On "sound mathematical proofs": the chip passes.'],['4:32.7','On "AI-generated silicon": it fills green.']],
+ open:'Is 4:09 to 4:34 in the cut (Q10)?'},
+{id:'MG19',k:'MG19',t:'4:37.8 → 4:46.6',side:'left',name:'The professors',cam:0,
+ said:[['4:36.4','"We have professors who built the foundation of the industry like IC3, Murphi, symbolic model checking."']],
+ what:'The three names she says, each with its real paper under it.',
+ why:'Credibility through specifics. Real papers tell an engineer "these are the people", without a logo wall.',
+ brief:['Priyanka: <q>show something</q>. Team option 1: paper cards (drawing 6).'],
+ build:[['4:43.9','"IC3" plus its paper.'],['4:44.9','"Murphi" plus its paper.'],['4:45.6','"Symbolic model checking" plus its paper.']],
+ open:'Murphi paper vs "A Theory of Timed Automata" from drawing 6 (Q12). Paper titles to be checked with the client.'},
+{id:'MG20',k:'MG20',t:'4:47.6 → 4:50.4',side:'left',name:'Stanford, Olympiad medalists',cam:0,
+ said:[['4:47.3','"We have researchers from Stanford, Olympiad medalists."']],
+ what:'Two lines, nothing else.',
+ why:'Two quick facts. Big type, no decoration, so they read in the 3 s she gives them.',
+ brief:['Her words.'],
+ build:[['4:48.6','"Stanford".'],['4:49.4','"Olympiad medalists".'],['4:50.4','Out.']],open:''},
+{id:'MG21',k:'MG21',t:'4:52.8 → 4:56.4',side:'both sides',name:'Hardware superintelligence',cam:1,
+ said:[['4:50.8','"So if you\'re interested in solving hardware superintelligence, you know where to find us."']],
+ what:'Two hairlines frame her. "Hardware" slides out of the left line, "superintelligence" out of the right, and voltai.com sits under it.',
+ why:'The only moment a graphic frames her, because she is small and centred on the court. It closes the film on the mission and the address.',
+ brief:['M25 (boxed words split by a line).'],
+ build:[['4:52.8','Both lines draw from her centre outward (12 f). The camera eases in slightly.'],['4:53.6','On "superintelligence": both words slide out of their lines, masked.'],['4:55.6','On "find us": voltai.com.'],['4:56.4','The lines retract as the camera tilts to the sky.']],open:''},
+{id:'MG22',k:'MG22',t:'4:57.0 → 5:03.3',side:'sky',name:'Logo in the sky',cam:0,
+ said:[['4:57.0','(no words, the camera tilts up)']],
+ what:'The VOLTAI wordmark, white, held in the sky. The grid fades out around it.',
+ why:'The last image. She has left the frame, so the logo owns the sky. It is a logo in the shot, not a full-screen card.',
+ brief:['Doc: <q>&lt;voltai logo in the sky&gt;</q>'],
+ build:[['4:57.0','Grid breathes in around the centre.'],['4:58.0','Wordmark resolves (19 f), tracked into the sky.'],['5:01.0','The grid fades and the logo holds.']],
+ open:'Vector logo file (we only have a raster PDF). End before the camera drops at 5:02, or let the logo ride off?'}
+];
+const src=k=>(window.IMG&&IMG[k])||`../jpg/${k}.jpg`;
+const strip=document.getElementById('strip'),main=document.getElementById('mgs');
+const esc=s=>s;
+MG.forEach(m=>{
+ const a=document.createElement('a');a.href='#'+m.id;a.innerHTML=`<img alt="" loading="lazy" src="${src(m.k)}"><span><b>${m.id}</b><span class="tc">${m.t.split(' ')[0]}</span></span>`;strip.appendChild(a);
+ const s=document.createElement('section');s.className='band mg';s.id=m.id;s.setAttribute('aria-labelledby',m.id+'h');
+ s.innerHTML=`<div class="wrap"><div class="mghead"><span class="id">${m.id}</span><h2 id="${m.id}h">${m.name}</h2><span class="tc" style="color:var(--mute)">${m.t}</span><span class="tag">${m.side}</span>${m.cam?'<span class="tag cam">camera</span>':''}${m.opt?'<span class="tag opt">optional</span>':''}</div>
+ <div class="mgbody"><div><button class="shot" aria-label="Open ${m.id} full size"><img alt="${m.id}: ${m.what.replace(/"/g,'&quot;')}" loading="lazy" src="${src(m.k)}"></button>
+ ${m.vid?`<video controls muted loop playsinline preload="metadata" style="margin-top:12px" aria-label="${m.id} animated test" data-v="${m.vid}"></video><p class="vnote">${m.vnote||'Animated test, footage 0:20.0 to 0:29.5, with sound.'}</p>`:''}
+ ${m.said.map(([t,l])=>`<p class="said"><span class="tc">${t}</span>${l}</p>`).join('')}</div>
+ <div class="facts"><div><h3>What it is</h3><p>${m.what}</p></div><div><h3>Why it's there</h3><p>${m.why}</p></div>
+ <div class="brief"><h3>Brief and doc notes</h3>${m.brief.map(b=>`<p>${b}</p>`).join('')}</div>
+ <div><h3>How it builds, on her words</h3><ol class="build">${m.build.map(([t,l])=>`<li><span class="tc">${t}</span><span>${l}</span></li>`).join('')}</ol></div>
+ ${m.open?`<div><h3 class="open">Open</h3><p>${m.open}</p></div>`:''}</div></div></div>`;
+ main.appendChild(s)});
+document.querySelectorAll('video[data-v]').forEach(x=>{x.src=(window.VID&&VID[x.dataset.v])||`../anim/${x.dataset.v==='MG01'?'MG01_nametag_v1.mp4':''}`});
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi');
+main.addEventListener('click',e=>{const b=e.target.closest('.shot');if(!b)return;const i=b.querySelector('img');lbi.src=i.src;lbi.alt=i.alt;lb.showModal()});
+document.getElementById('lbx').onclick=()=>lb.close();lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+const v=document.getElementById('vid'),bc=document.getElementById('bCam'),bf=document.getElementById('bFlat'),bh=document.getElementById('bHalf');
+const set=k=>{v.src=k?(window.VID_CAM||'../anim/CL_formal_camera_v1.mp4'):(window.VID_FLAT||'../../directions_v2/anim/CL_formal_test_v1.mp4');bc.setAttribute('aria-pressed',k?'true':'false');bf.setAttribute('aria-pressed',k?'false':'true');v.playbackRate=bh.getAttribute('aria-pressed')==='true'?.5:1;v.play().catch(()=>{})};
+bc.onclick=()=>set(1);bf.onclick=()=>set(0);
+bh.onclick=()=>{const on=bh.getAttribute('aria-pressed')!=='true';bh.setAttribute('aria-pressed',on);v.playbackRate=on?.5:1};
+v.addEventListener('loadedmetadata',()=>{v.playbackRate=bh.getAttribute('aria-pressed')==='true'?.5:1});
+set(1);
+}
+</script>
+</body>
+</html>

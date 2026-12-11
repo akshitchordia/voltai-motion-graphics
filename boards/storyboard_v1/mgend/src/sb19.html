@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- MG19/20 v3 storyboard options (Akshit 11 Dec 2026: "This whole animation in this frame is way too ugly ... use that spin carousel type SaaS animations ...
+     Or ... bits reveal ... give me 4 new references"). ?o=A|B|C|D&t=<new-base s>. Real script words only, no scrim, no mono tags, blur in/out.
+     A spin carousel (vertical drum)  B bits reveal, one slot  C drum + bits (front word resolves from bits)  D ring carousel (spins around a vertical axis) -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=1;var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,T=+(q.get('t')||266.8),O=q.get('o')||'A';I=Math.round((T-259.5)*FPS)+1;
+const WORDS=[[['IC3'],266.54],[['Murphi'],267.54],[['Symbolic model','checking'],268.18],[['Stanford'],271.22],[['Olympiad','medalists'],272.00]];
+const VIS0=266.3,VIS1=273.45,D=.5,PX=116,X0=128,CY=540;
+function pos(t){let k=0;for(let i=0;i<WORDS.length;i++)if(t>=WORDS[i][1])k=i;const p=CAM(cl((t-WORDS[k][1])/D));return {k,p,s:k-1+p}}
+function vis(t){return cl((t-VIS0)/.35)*(1-cl((t-VIS1)/.35))}
+function lines(c,L,x,y,px,al='left'){c.font=`400 ${px}px GeistL`;c.textAlign=al;c.textBaseline='middle';const lh=px*1.04,y0=y-(L.length-1)*lh/2;L.forEach((s,i)=>c.fillText(s,x,y0+i*lh))}
+function layer(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function shade(c){c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=14;c.fillStyle='#fff'}
+function put(dst,src,a,b){if(a<=0)return;dst.save();dst.globalAlpha=a;if(b>.3)dst.filter=`blur(${b}px)`;dst.drawImage(src,0,0);dst.restore()}
+// bits word drawn on its own layer (bitsWord sets alpha absolutely)
+function bitsL(L,x,y,px,p,seed){const c=layer(),k=ctx;ctx=c.getContext('2d');ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=14;const lh=px*1.04,y0=y-(L.length-1)*lh/2+px*.36;
+  L.forEach((s,i)=>bitsWord(s,x,y0+i*lh,px,0,.38,p*.8,seed+i*7,{align:'l',wt:400,track:0,spread:.12,col:'#fff'}));ctx=k;return c}
+
+function drawA(g,t,withBits){ // vertical drum: words on a cylinder, front word faces camera
+  const {s,k,p}=pos(t),R=230,step=.62;
+  for(let i=0;i<WORDS.length;i++){const th=(i-s)*step;if(Math.abs(th)>1.45)continue;const z=Math.cos(th),y=CY+R*Math.sin(th);
+    const front=Math.abs(i-s)<.5,a=Math.pow(z,4)*(front?1:.55),b=(1-z)*16;
+    const c=layer(),x=c.getContext('2d');shade(x);x.translate(X0,y);x.scale(.7+.3*z,z*(.7+.3*z));lines(x,WORDS[i][0],0,0,PX);
+    if(withBits&&i===k&&p<1){const lp=cl(p*1.25);put(g,c,a*lp,b+(1-lp)*6);const bl=bitsL(WORDS[i][0],X0,y,PX,lp,31+i*11);put(g,bl,(1-lp*lp)*.9,0)}
+    else put(g,c,a,b)}}
+function drawB(g,t){ // one slot: word forms from bits, previous falls back to bits and blurs away
+  const {k,p}=pos(t);
+  if(k>0&&p<1){const o=cl(p/.6);const c=bitsL(WORDS[k-1][0],X0,CY,PX,1-o,31+(k-1)*11);put(g,c,1-o,o*8)}
+  const lp=cl((p-.15)/.85);const c=bitsL(WORDS[k][0],X0,CY,PX,lp,31+k*11);put(g,c,cl(lp*3),(1-lp)*4)}
+function drawD(g,t){ // ring carousel around a vertical axis left of frame: cards turn as they pass the front
+  const {s}=pos(t),R=330,step=.78,AX=X0+R*0+250;
+  const order=[...WORDS.keys()].map(i=>[i,(i-s)*step]).filter(([i,th])=>Math.abs(th)<1.5).sort((a,b)=>Math.cos(a[1])-Math.cos(b[1]));
+  for(const[i,th]of order){const z=Math.cos(th),x=AX+R*Math.sin(th)-250,front=Math.abs(i-s)<.5;
+    const c=layer(),cx=c.getContext('2d');shade(cx);cx.translate(x,CY);cx.scale(z*(.75+.25*z),.75+.25*z);lines(cx,WORDS[i][0],0,0,PX);
+    put(g,c,Math.pow(z,5)*(front?1:.5),(1-z)*18)}}
+(async()=>{await document.fonts.load("400 40px GeistL");
+  const F=await img(`../frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  // 1/10 shutter on graphics only: average 10 sub-frames over .1 s
+  const N=10,acc=layer(),ac=acc.getContext('2d');ac.globalCompositeOperation='lighter';
+  for(let j=0;j<N;j++){const t=T-.05+.1*j/(N-1),g=layer(),gc=g.getContext('2d'),v=vis(t);
+    if(O==='A')drawA(gc,t,false);else if(O==='C')drawA(gc,t,true);else if(O==='B')drawB(gc,t);else drawD(gc,t);
+    ac.globalAlpha=1/N;ac.filter=v<1?`blur(${(1-v)*8}px)`:'none';const h=layer(),hc=h.getContext('2d');hc.globalAlpha=v;hc.drawImage(g,0,0);ac.drawImage(h,0,0)}
+  ctx.drawImage(acc,0,0);document.title='done'})();
+</script></body></html>

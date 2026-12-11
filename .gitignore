@@ -1,0 +1,60 @@
+# VOLTAI repo = context only: docs, brand kit, research, source code.
+# No videos, no renders, no audio mixes, no frame dumps (Akshit, 12 Dec 2026).
+
+# Video
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.prores
+
+# Audio (SFX takes, mixes, voice)
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.aif
+*.aiff
+
+# Render / tracking data
+*.gray
+*.trf
+*.npy
+*.log
+*.bak_pretrack
+*.zip
+
+# Whole render folders
+/FULL quality render with audio mix and cc/
+/Main video low quality ungraded version/
+/base_proxy/
+/layers/
+/stabilize_test/**/*.png
+/stabilize_test/**/*.jpg
+
+# Images are renders everywhere except the brand kit and research folders
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.tif
+*.tiff
+*.exr
+!/01_intake/**/*.png
+!/01_intake/**/*.jpg
+!/01_intake/**/*.jpeg
+!/01_intake/**/*.webp
+!/02_reference_launch_videos/**/*.png
+!/02_reference_launch_videos/**/*.jpg
+!/02_reference_launch_videos/**/*.jpeg
+!/03_editlobby_reference/**/*.png
+!/03_editlobby_reference/**/*.jpg
+!/03_editlobby_reference/**/*.jpeg
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG19-MG22 v1 (from storyboard v1 / MG_PLAN_v1, re-timed on the NEW base). Akshit 11 Dec 2026: "Other MGs are just text ones ... pick the other
+     remaining MGs from there ... render all ... give me a final version altogether."
+     ?i=<frame> (mgend/frames, new base from 259.50 s). Every element enters and leaves with blur (LOCKED). No mono tag lines (LOCKED).
+     MG19 260.84 "team" -> 269.6: left panel (white scrim + site grid), three names with their real papers on IC3 266.54 / Murphi 267.54 / symbolic 268.18
+     MG20 271.22 Stanford, 272.00 Olympiad medalists -> 273.3
+     MG21 275.4 -> 279.0: two hairlines frame her; "Hardware" out of the left line on 275.76, "superintelligence" out of the right on 276.16, voltai.com from bits on "find us" 278.24
+     MG22 279.9 -> end: VOLTAI wordmark in the sky from bits, crop corners close in, holds to the end -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=+(q.get('i')||1);var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,t=+(q.get('t')||(259.5+(I-1)/FPS));let LOGO=null;
+function blurIn(a,fn){if(a<=0)return;ctx.save();ctx.globalAlpha*=a;if(a<1)ctx.filter=`blur(${(1-a)*6}px)`;fn();ctx.restore()}
+function inout(t0,t1,d=.35){return cl((t-t0)/d)*(1-cl((t-t1)/d))}
+function scrim(a,x1=900){if(a<=0)return;const g=ctx.createLinearGradient(0,0,x1,0);g.addColorStop(0,`rgba(255,255,255,${.6*a})`);g.addColorStop(.6,`rgba(255,255,255,${.38*a})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,x1,H)}
+function txt(s,x,y,px,wt,col,n,a=1,al){letters(s,x,y,px,wt,col,n,{alpha:a,align:al})}
+function bw(str,x,y,px,p,seed,opt={}){if(p<=0)return;bitsWord(str,x,y,px,0,.38,p*.8,seed,Object.assign({spread:.12},opt))}
+function sideGrid(a,x1,fx,fy){if(a<=0)return;const L=document.createElement('canvas');L.width=W;L.height=H;const k=ctx;ctx=L.getContext('2d');grid({cell:81,base:.16,fx,fy,alpha:a});
+  const g=ctx.createLinearGradient(x1-300,0,x1,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');ctx.globalCompositeOperation='destination-out';ctx.fillStyle=g;ctx.fillRect(x1-300,0,W,H);ctx=k;ctx.drawImage(L,0,0)}
+(async()=>{await document.fonts.load("300 40px GeistL");await document.fonts.load("400 40px GeistL");LOGO=await img('file:///C:/VOLTAI/01_intake/logo/voltai-wordmark_ink.png');
+  const F=await img(`../frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  // ---- MG19 + MG20 v2 (Akshit 11 Dec: "just the main keywords ... the camera zooms in at first whatever word she says, then it scrolls below to the
+  //      second word, then ... the third word". No scrim, no paper titles.) One column of keywords on the left; a graphics camera pushes in on each word
+  //      as she says it and scrolls down to the next. 1/10 shutter on the graphics only (8 sub-frames), footage untouched.
+  {const WORDS=[[['IC3'],266.54],[['Murphi'],267.54],[['Symbolic model','checking'],268.18],[['Stanford'],271.22],[['Olympiad','medalists'],272.00]],PX=104,LH=110,GAP=90,X0=128,Y0=520;
+   const top=[];let y=0;WORDS.forEach(([ls])=>{top.push(y);y+=ls.length*LH+GAP});const cen=WORDS.map(([ls],i)=>top[i]+(ls.length-1)*LH/2);
+   const camAt=tt=>{let c=cen[0];for(let i=1;i<WORDS.length;i++){const u=CAM((tt-WORDS[i][1]+.12)/(i===3?.6:.42));c=lerp(c,cen[i],u)}return[c,lerp(.82,1,CAM((tt-266.2)/.6))]};
+   const vis=cl((t-266.2)/.3)*(1-cl((t-273.05)/.4));
+   if(vis>0){const ACC=document.createElement('canvas');ACC.width=W;ACC.height=H;const A=ACC.getContext('2d');A.globalCompositeOperation='lighter';
+     const L=document.createElement('canvas');L.width=W;L.height=H;const keep=ctx,N=16;
+     for(let n=0;n<N;n++){const ts=t+(n/(N-1)-.5)*.1;ctx=L.getContext('2d');ctx.clearRect(0,0,W,H);const[c,sc]=camAt(ts);
+       ctx.save();ctx.translate(X0,Y0);ctx.scale(sc,sc);ctx.translate(0,-c);
+       WORDS.forEach(([ls,wt],i)=>{const d=Math.abs(cen[i]-c)/(LH+GAP),a=cl((ts-wt+.06)/.25)*cl(1.3-d)*(1-cl((ts-273.05)/.4));if(a<=0)return;
+         ctx.save();ctx.shadowColor='rgba(0,0,0,.32)';ctx.shadowBlur=22;ctx.globalAlpha=a;if(d>.3)ctx.filter=`blur(${Math.min(8,(d-.3)*9)}px)`;
+         let off=0;ls.forEach((ln,j)=>{letters(ln,0,top[i]+j*LH+PX*.36,PX,300,'#fff',(ts-wt+.06)*34-off,{alpha:1});off+=ln.length});ctx.restore()});
+       ctx.restore();A.globalAlpha=1/N;A.drawImage(L,0,0)}
+     ctx=keep;ctx.drawImage(ACC,0,0)}}
+  // ---- MG21 end line: two hairlines frame her, the words slide out of them
+  const eA=inout(275.4,278.85,.4),Lx=830,Rx=1090,ly0=520,ly1=820;
+  if(eA>0){const lg=EO(cl((t-275.4)/.4));
+    blurIn(eA,()=>{ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=4;[Lx,Rx].forEach(x=>{ctx.beginPath();ctx.moveTo(x,lerp(670,ly0,lg));ctx.lineTo(x,lerp(670,ly1,lg));ctx.stroke()})});
+    const hw=EO(cl((t-275.76)/.45)),si=EO(cl((t-276.16)/.45));
+    ctx.save();ctx.beginPath();ctx.rect(0,0,Lx-6,H);ctx.clip();font(66,400);const wH=ctx.measureText('Hardware').width;
+    blurIn(eA*cl(hw*2),()=>{ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=10;font(66,400);ctx.fillStyle='#fff';ctx.fillText('Hardware',lerp(Lx+10,Lx-34-wH,hw),690)});ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(Rx+6,0,W,H);ctx.clip();font(66,400);const wS=ctx.measureText('superintelligence').width;
+    blurIn(eA*cl(si*2),()=>{ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=10;font(66,400);ctx.fillStyle='#fff';ctx.fillText('superintelligence',lerp(Rx-10-wS,Rx+34,si),690)});ctx.restore();
+    if(t>278.1){ctx.save();ctx.globalAlpha=eA;bw('voltai.com',Rx+36,744,30,cl((t-278.2)/.45),51,{align:'l',wt:400,col:'#fff',bit:GRNF,track:0});ctx.restore()}}
+  // ---- MG22 logo in the sky
+  const gA=cl((t-281.0)/.5);
+  if(gA>0){const lh=92,lw=lh*LOGO.width/LOGO.height,lx=960-lw/2,ly=430,p=cl((t-281.0)/.9),r=rng(5+I),b=cl(p/.35)*(1-cl((p-.5)/.3));
+    if(b>0){font(30,400,MONO);ctx.save();ctx.fillStyle=GRN;for(let x=0;x<lw;x+=26)for(let y=0;y<lh;y+=32){if(r()<.45)continue;ctx.globalAlpha=b*(.35+.65*r());ctx.fillText(r()<.5?'0':'1',lx+x,ly-lh+y+28)}ctx.restore()}
+    const la=cl((p-.42)/.4);blurIn(la,()=>ctx.drawImage(LOGO,lx,ly-lh,lw,lh));
+    const c=EO(cl((t-281.6)/.7));ticks(lerp(lx-260,lx-46,c),lerp(ly-lh-200,ly-lh-46,c),lerp(lw+520,lw+92,c),lerp(lh+400,lh+92,c),INK,26,1.4,c*.8)}
+  document.title='done'})();
+</script></body></html>

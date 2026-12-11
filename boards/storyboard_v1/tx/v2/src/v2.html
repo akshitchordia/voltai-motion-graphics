@@ -1,0 +1,130 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI transitions + window style v2. Akshit 11 Dec 2026: "mix TA, TD ... grid flip with the bitwash font", "in the hook ... a grid transition with a cutout of her ...
+     mixture of grid and bitwash", "mask her out better ... her head is clipping", "same window style ... for MG 14 and 15". Storyboard first, then video.
+     ?r=X|H|W14|W15&t=<seconds, new base>&f=<frame jpg path>&c=<cut-out png path, optional>
+     X  = grid flip x bit wash, 0:57.20 +1.25 s, "Formal methods" from bits
+     H  = hook, 0:11.30 +1.25 s, her cut-out stays in front, the hallway flips to grid + bits, "superintelligence" from bits behind her
+     W14/W15 = window style (from C1) on MG14 3:19.1-3:25.9 and MG15 3:25.9-3:33.6, one canvas, camera pans down between them -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;var ctx=document.getElementById('cv').getContext('2d');const q=new URLSearchParams(location.search),R=q.get('r')||'X',t=+q.get('t'),I=+(q.get('i')||Math.round(t*23.976));</script>
+<script src="lib.js"></script>
+<script>
+/* bits-into-word (from TD): each letter is first a 3x3 cluster of green 0/1, then resolves to ink */
+function bitsWord(str,cx,y,px,u0,u1,u,seed,opt={}){const tr=opt.track||-2;font(px,opt.wt||300);let w=0;for(const ch of str)w+=ctx.measureText(ch).width+tr;let x=opt.align==='l'?cx:cx-w/2;const r=rng(seed);
+  for(let i=0;i<str.length;i++){const ch=str[i],cw=ctx.measureText(ch).width,ur=u1+r()*(opt.spread||.2),a=cl((u-ur)/.06),b=cl((u-u0-r()*.05)/.05)*(1-a);
+    if(ch!==' '&&b>0){const bp=Math.round(px*.37);font(bp,400,MONO);const rr=rng(i*31+I*7);ctx.fillStyle=opt.bit||GRN;for(let p=0;p<3;p++)for(let k=0;k<3;k++){ctx.globalAlpha=b*(.4+.6*rr());ctx.fillText(rr()<.5?'0':'1',x+p*cw/3,y-px*.62+k*bp*1.15)}ctx.globalAlpha=1}
+    if(a>0){ctx.save();ctx.globalAlpha=a;ctx.filter=`blur(${(1-a)*6}px)`;font(px,opt.wt||300);ctx.fillStyle=opt.col||INK;ctx.fillText(ch,x,y);ctx.restore()}
+    font(px,opt.wt||300);x+=cw+tr}return x}
+/* grid-flip tiles with a bit-wash front: tiles turning white carry green bits */
+function tiles(u,cfg){const c=cfg.c,ox=(W%c)/2,oy=(H%c)/2,cols=Math.ceil(W/c),rows=Math.ceil(H/c),tin=cl((u-cfg.in0)/cfg.inD),tout=cl((u-cfg.out0)/cfg.outD),T=[];
+  for(let i=-1;i<=cols;i++)for(let j=-1;j<=rows;j++){const d=(i+j+2)/(cols+rows+2),d2=((cols-i)+(rows-j))/(cols+rows+2);
+    const pin=cl((tin*1.6-d)/.6),pout=cl((tout*1.6-d2)/.6),p=EIO(pin)*(1-EIO(pout));if(p>0||(pin>0&&pin<1))T.push({x:ox+i*c,y:oy+j*c,p,front:(pin>0&&pin<1)||(pout>0&&pout<1),i,j})}
+  return {T,c}}
+function tileClip(TT){const c=TT.c;ctx.beginPath();TT.T.forEach(o=>{const s=c*o.p;if(s>0)ctx.rect(o.x+(c-s)/2,o.y+(c-s)/2,s,s)})}
+function tileFronts(TT){const c=TT.c;TT.T.forEach(o=>{if(!o.front)return;const s=c*Math.max(o.p,.35),r=rng(o.i*97+o.j*13+I*5);
+  ctx.save();ctx.strokeStyle=GRN;ctx.globalAlpha=.75*(1-o.p*.6);ctx.lineWidth=1.3;ctx.strokeRect(o.x+(c-s)/2,o.y+(c-s)/2,s,s);
+  font(Math.round(c*.2),400,MONO);ctx.fillStyle=o.p>.5?GRN:GRNF;for(let a=0;a<3;a++)for(let b=0;b<2;b++){ctx.globalAlpha=(.35+.65*r())*(1-o.p*.5);ctx.fillText(r()<.5?'0':'1',o.x+c*.2+a*c*.24,o.y+c*.42+b*c*.26)}ctx.restore()})}
+
+/* her clean cut-out (RGBA png, frame-aligned) */
+function alphaBox(C){const c=document.createElement('canvas');c.width=W/4;c.height=H/4;const x=c.getContext('2d');x.drawImage(C,0,0,W/4,H/4);const d=x.getImageData(0,0,W/4,H/4).data;let x0=1e9,x1=-1,y0=1e9,y1=-1;
+  for(let j=0;j<H/4;j++)for(let i=0;i<W/4;i++)if(d[(j*W/4+i)*4+3]>128){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
+  let sx=0,n=0;for(let j=y0;j<y0+(y1-y0)*.12;j++)for(let i=x0;i<=x1;i++)if(d[(j*W/4+i)*4+3]>128){sx+=i;n++}return{x0:x0*4,x1:x1*4,y0:y0*4,y1:y1*4,hx:sx/n*4,bh:(y1-y0)*4}}
+
+const ROWS={
+/* ---------- X · grid flip x bit wash ---------- */
+async X(F){const T0=+(q.get('t0')||57.2),WD=q.get('w')||'Formal methods',LB=q.has('l')?q.get('l'):'IN THEORY',u=(t-T0)/1.25;plate(F);
+  const gA=cl(u/.12)*(1-cl((u-1.0)/.15));if(gA>0){ctx.fillStyle=`rgba(0,0,0,${.06*gA})`;ctx.fillRect(0,0,W,H);grid({cell:135,ink:'255,255,255',base:.34,alpha:gA,fx:lerp(420,900,cl(u)),fy:430,push:50})}
+  const TT=tiles(u,{c:135,in0:.06,inD:.36,out0:.70,outD:.30});if(!TT.T.length)return;
+  ctx.save();tileClip(TT);ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const z=1.04-.04*cl((u-.3)/.5);ctx.translate(960,560);ctx.scale(z,z);ctx.translate(-960,-560);
+  grid({cell:135,base:.14,fx:lerp(760,960,EIO((u-.2)/.4)),fy:560,push:40});
+  // faint settled bits on the white, thinning out
+  const ba=.16*(1-cl((u-.45)/.25));for(let k=0;k<80;k++){const r=rng(k+50);font(24,400,MONO);ctx.fillStyle=GRN;ctx.globalAlpha=ba*(.4+.6*rng(k+I)());ctx.fillText(rng(k+I*3)()<.5?'0':'1',r()*W,r()*H)}ctx.globalAlpha=1;
+  if(LB)mono(LB,960,440,22,BODY,cl((u-.5)/.08),'c');
+  bitsWord(WD,960,600,132,.28,.38,u,9,{spread:.22});
+  ticks(1960/2-560,400,1120,260,GRN,18,2,cl((u-.6)/.08)*(1-cl((u-.7)/.1)));
+  ctx.restore();tileFronts(TT)},
+/* ---------- H · hook: she stays, the hallway flips to grid + bits behind her ---------- */
+async H(F,C){const T0=+(q.get('t0')||11.3),WD=q.get('w')||'superintelligence',LB=q.has('l')?q.get('l'):'HARDWARE',u=(t-T0)/1.25;plate(F);
+  const gA=cl(u/.1)*(1-cl((u-1.0)/.15));if(gA>0)grid({cell:120,ink:'255,255,255',base:.3,alpha:gA,fx:1300,fy:400,push:50});
+  const TT=tiles(u,{c:120,in0:.04,inD:.34,out0:.72,outD:.30});
+  if(TT.T.length){ctx.save();tileClip(TT);ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);grid({cell:120,base:.14,fx:lerp(1500,1250,EIO((u-.2)/.5)),fy:520,push:50});
+    if(LB)mono(LB,960,170,26,BODY,cl((u-.3)/.08)*(1-cl((u-.85)/.1)),'c');
+    {const fs=Math.min(212,1760/Math.max(1,WD.length)*1.9);bitsWord(WD,960,380,fs,.24,.34,u,3,{spread:.24,track:-5})}
+    ctx.restore();tileFronts(TT)}
+  // her, always in front while the world changes (soft white rim keeps her off the white)
+  if(C&&u>-.05&&u<1.1){ctx.save();ctx.shadowColor='rgba(12,12,12,.18)';ctx.shadowBlur=40;ctx.shadowOffsetY=10;ctx.drawImage(C,0,0,W,H);ctx.restore()}},
+/* ---------- W14 + W15 · window style on one canvas ---------- */
+async W14(F,C){return WIN(F,C)},async W15(F,C){return WIN(F,C)}};
+
+async function WIN(F,C){
+  const X0=150,Y0=360,CW=380,CH=480;
+  // camera pan between MG14 (top) and MG15 (lower) parts of the same canvas
+  const pan=CAM((t-206.0)/1.1)*760,fl=cl((t-200.2)/1)*(1-cl((t-213.9)/.4)),dx=Math.sin(t*.6)*6*fl,dy=Math.cos(t*.47)*4*fl;
+  let m;if(t<213.9)m=CAM((t-199.1)/.6)+CAM((t-199.7)/.8);else m=2*(1-CAM((t-213.9)/1.0));
+  const b=alphaBox(C),s=CH/(b.bh*.6),srcTop=b.y0-b.bh*.02+b.bh*.1,srcX=b.hx-(CW/s)/2;
+  const X=X0+dx,Y=Y0+dy,L={ox:(W-W*.7)/2-120,oy:(H-H*.7)/2},Lr=[L.ox,L.oy,W*.7,H*.7],Cd={ox:X-srcX*s,oy:Y-srcTop*s},Cr=[X,Y,CW,CH];
+  let sc,ox,oy,r;if(m<=1){sc=Math.exp(lerp(0,Math.log(.7),m));ox=lerp(0,L.ox,m);oy=lerp(0,L.oy,m);r=[0,0,W,H].map((v,j)=>lerp(v,Lr[j],m))}
+  else{const k=m-1;sc=Math.exp(lerp(Math.log(.7),Math.log(s),k));ox=lerp(L.ox,Cd.ox,k);oy=lerp(L.oy,Cd.oy,k);r=Lr.map((v,j)=>lerp(v,Cr[j],k))}
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const out=cl((t-213.7)/.5),ga=1-out;
+  // lens focus rides the action
+  let fx=1200,fy=560;const fk=(t0,x,y)=>{const k=EIO((t-t0)/.6);fx=lerp(fx,x,k);fy=lerp(fy,y,k)};
+  fk(201.75,1250,520);fk(205.25,1420,820);fk(206.2,1200,560);fk(208.47,1150,520);fk(210.37,1450,560);fk(212.67,1680,560);
+  grid({cell:81,ox:(W%81)/2,oy:((((H%81)/2-pan)%81)+81)%81,base:.16,fx,fy,alpha:cl(m*2)});
+  const MAIN=ctx,off=document.createElement('canvas');off.width=W;off.height=H;ctx=off.getContext('2d');
+  ctx.save();ctx.translate(dx,dy-pan);
+  /* --- MG14 part (canvas y 0..1080) --- */
+  const hy=Y0-110;
+  {let hx=letters('Recently, ',X0,hy,46,300,INK,(t-199.11)*30);hx=letters('with a customer',hx,hy,46,300,INK,(t-199.91)*30)}
+  const sx=X0+CW,sy=Y0+CH*.5,chX=1000,chY=300,chW=440,chH=440,tr=EO((t-200.5)/.6);
+  ctx.lineCap='round';ctx.strokeStyle=INK;ctx.lineWidth=1.4;
+  if(tr>0){ctx.beginPath();ctx.moveTo(sx,sy);const p1=[lerp(sx,860,cl(tr*1.6)),sy];ctx.lineTo(...p1);if(tr>.62){const k=(tr-.62)/.38;ctx.lineTo(lerp(860,chX,k),lerp(sy,chY+chH/2,k))}ctx.stroke();dot(sx,sy,4,INK)}
+  // the signed-off chip: package outline with pins
+  const ca=cl((t-200.9)/.35);if(ca>0){ctx.save();ctx.globalAlpha=ca;if(ca<1)ctx.filter=`blur(${(1-ca)*6}px)`;ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.fillStyle='#fff';ctx.fillRect(chX,chY,chW,chH);ctx.strokeRect(chX,chY,chW,chH);
+    ctx.beginPath();for(let p=0;p<12;p++){const o=22+p*36;ctx.moveTo(chX+o,chY);ctx.lineTo(chX+o,chY-12);ctx.moveTo(chX+o,chY+chH);ctx.lineTo(chX+o,chY+chH+12);ctx.moveTo(chX+chW,chY+o);ctx.lineTo(chX+chW+12,chY+o)}ctx.stroke();
+    ctx.strokeStyle='rgba(12,12,12,.12)';ctx.lineWidth=1;for(let k=1;k<6;k++){ctx.beginPath();ctx.moveTo(chX+k*chW/6,chY+8);ctx.lineTo(chX+k*chW/6,chY+chH-8);ctx.moveTo(chX+8,chY+k*chH/6);ctx.lineTo(chX+chW-8,chY+k*chH/6);ctx.stroke()}
+    ctx.restore();mono('SIGN-OFF DESIGN',chX,chY-30,18,BODY,ca);
+    // signed-off tick, goes red when the bugs land
+    const red=cl((t-202.73)/.3),tk=[chX+chW-150,chY+chH+52];ctx.save();ctx.globalAlpha=ca;ctx.strokeStyle=mixHex(GRN,RED,red);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tk[0],tk[1]-8);ctx.lineTo(tk[0]+7,tk[1]);ctx.lineTo(tk[0]+20,tk[1]-16);ctx.stroke();ctx.restore();
+    mono('SIGNED OFF',tk[0]+32,tk[1],18,mixHex(GRN,RED,red),ca);if(red>0){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(tk[0]-4,tk[1]-7);ctx.lineTo(lerp(tk[0]-4,tk[0]+150,EO(red)),tk[1]-7);ctx.stroke();ctx.restore()}}
+  // ten bugs land one by one (2 f apart from "10"), counter reels to 10
+  const bugs=[[.22,.3],[.7,.22],[.45,.55],[.18,.72],[.8,.62],[.58,.18],[.33,.4],[.66,.8],[.12,.48],[.88,.38]];
+  bugs.forEach(([bx,by],k)=>{const a=cl((t-201.75-k*.083)/.12);if(a<=0)return;const x=chX+bx*chW,y=chY+by*chH;dot(x,y,lerp(14,6,a),RED,a);ctx.save();ctx.globalAlpha=a*.25;ctx.strokeStyle=RED;ctx.beginPath();ctx.arc(x,y,lerp(30,14,a),0,6.283);ctx.stroke();ctx.restore()});
+  const nb=Math.min(10,Math.floor(cl((t-201.75)/.83)*10+.001)),cxN=chX+chW+60;
+  if(t>201.6){ctx.save();font(150,300);ctx.fillStyle=INK;ctx.globalAlpha=cl((t-201.6)/.15);ctx.fillText(String(nb),cxN,chY+170);ctx.restore();letters('bugs',cxN,chY+240,52,400,RED,(t-202.73)*30)}
+  // ECO: boxed, expands sideways into ENGINEERING CHANGE ORDER
+  const ea=cl((t-205.25)/.25),ex=cl((t-205.55)/.5);if(ea>0){const bx=chX,by=chY+chH+110,bw=lerp(170,620,EIO(ex)),bh=96;
+    ctx.save();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(chX+chW/2,chY+chH+12);ctx.lineTo(chX+chW/2,lerp(chY+chH+12,by,EO(ea)));ctx.stroke();ctx.restore();
+    ctx.save();ctx.globalAlpha=ea;if(ea<1)ctx.filter=`blur(${(1-ea)*6}px)`;ctx.fillStyle='rgba(10,122,83,.08)';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle=GRN;ctx.lineWidth=1.6;ctx.strokeRect(bx,by,bw,bh);font(64,420);ctx.fillStyle=GRN;ctx.fillText('ECO',bx+24,by+72);ctx.restore();
+    mono('ENGINEERING CHANGE ORDER',bx+190,by+58,20,GRN,1,'l',(t-205.7)*40);letters('needed an ECO.',bx,by+bh+60,36,300,INK,99,{alpha:ea})}
+  ctx.restore();ctx=MAIN;ctx.save();ctx.globalAlpha=ga*(1-.78*CAM((t-206.0)/.8));if(out>0)ctx.filter=`blur(${out*8}px)`;ctx.drawImage(off,0,0);ctx.restore();
+  ctx.save();ctx.globalAlpha=ga;if(out>0)ctx.filter=`blur(${out*8}px)`;ctx.translate(dx,dy-pan);
+  /* --- MG15 part --- */
+  const oy2=760;
+  if(t>206.0){let hx=letters('In another one, ',X0,hy+oy2,46,300,INK,(t-206.11)*30);letters('we root-caused',hx,hy+oy2,46,300,INK,(t-206.95)*30)}
+  const c2=[1000,sy+oy2],tr2=EO((t-207.0)/.6);if(tr2>0){ctx.save();ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(sx,sy+oy2);ctx.lineTo(lerp(sx,c2[0],tr2),sy+oy2);ctx.stroke();ctx.restore();dot(sx,sy+oy2,4,INK)}
+  const ca2=cl((t-207.5)/.35);if(ca2>0){const s2=150;ctx.save();ctx.globalAlpha=ca2;if(ca2<1)ctx.filter=`blur(${(1-ca2)*6}px)`;ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.fillRect(c2[0],c2[1]-s2/2,s2,s2);ctx.strokeRect(c2[0],c2[1]-s2/2,s2,s2);
+    ctx.beginPath();for(let p=0;p<5;p++){const o=17+p*29;ctx.moveTo(c2[0]+o,c2[1]-s2/2);ctx.lineTo(c2[0]+o,c2[1]-s2/2-10);ctx.moveTo(c2[0]+o,c2[1]+s2/2);ctx.lineTo(c2[0]+o,c2[1]+s2/2+10)}ctx.stroke();ctx.restore();
+    mono('POST-SILICON',c2[0],c2[1]-s2/2-30,18,BODY,ca2,'l',(t-208.47)*40)}
+  const bug=cl((t-209.19)/.2);if(bug>0){dot(c2[0]+75,c2[1],lerp(18,9,bug),RED,bug);ctx.save();ctx.globalAlpha=bug*.3;ctx.strokeStyle=RED;ctx.beginPath();ctx.arc(c2[0]+75,c2[1],22,0,6.283);ctx.stroke();ctx.restore();letters('bug',c2[0]+40,c2[1]+130,40,400,RED,(t-209.19)*30)}
+  // customers debugging: a long grey bar grows until "months"
+  const bar=cl((t-210.37)/(212.67-210.37)),bx0=c2[0]+190,bx1=1840;if(bar>0){const xe=lerp(bx0,bx1,bar);ctx.save();ctx.fillStyle='rgba(12,12,12,.10)';ctx.fillRect(bx0,c2[1]-10,xe-bx0,20);ctx.strokeStyle='rgba(12,12,12,.45)';ctx.lineWidth=1;ctx.strokeRect(bx0,c2[1]-10,xe-bx0,20);ctx.restore();
+    mono('CUSTOMER DEBUGGING',bx0,c2[1]-30,18,BODY,1,'l',(t-210.37)*40);for(let k=1;k<8;k++){const xx=bx0+k*(bx1-bx0)/8;if(xx<xe){ctx.save();ctx.strokeStyle='rgba(12,12,12,.35)';ctx.beginPath();ctx.moveTo(xx,c2[1]+12);ctx.lineTo(xx,c2[1]+22);ctx.stroke();ctx.restore()}}}
+  if(t>212.6)letters('months',bx1-250,c2[1]+110,80,400,INK,(t-212.67)*26);
+  // OPEN Q6 default: short green tick at the start = VOLTAI (no number)
+  const vg=cl((t-213.1)/.3);if(vg>0){ctx.save();ctx.fillStyle=GRN;ctx.globalAlpha=vg;ctx.fillRect(bx0,c2[1]-10,lerp(0,46,EO(vg)),20);ctx.restore();mono('BITLEVEL',bx0,c2[1]+52,18,GRN,vg)}
+  ctx.restore();
+  // her window (clean cut-out, head free above the frame)
+  ctx.save();if(m>.02){ctx.shadowColor=`rgba(12,12,12,${.16*cl(m)})`;ctx.shadowBlur=60;ctx.shadowOffsetY=24;ctx.fillStyle='#fff';ctx.fillRect(...r)}ctx.restore();
+  const draw=src=>{ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.drawImage(src,0,0,W,H);ctx.restore()};
+  ctx.save();ctx.beginPath();ctx.rect(...r);ctx.clip();draw(F);ctx.restore();
+  if(m>.02){ctx.save();ctx.strokeStyle=INK;ctx.globalAlpha=cl(m*3);ctx.lineWidth=1.2;ctx.strokeRect(...r);ctx.restore();ticks(r[0]-12,r[1]-12,r[2]+24,r[3]+24,INK,14,1.2,cl(m*3))}
+  const pa=cl((m-1.6)/.4);if(pa>0&&C){ctx.save();ctx.globalAlpha=pa;ctx.beginPath();ctx.rect(r[0]-300,0,r[2]+600,r[1]+1);ctx.clip();draw(C);ctx.restore()}
+}
+(async()=>{await document.fonts.load("300 40px GeistL");const F=await img(q.get('f')),C=q.get('c')?await img(q.get('c')):null;await ROWS[R](F,C);document.title='done'})();
+</script></body></html>

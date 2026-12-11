@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 V3 "Road on the floor" animated (11 Dec 2026). Ten tiles on the floor: 3 design (near), 7 verification
+     running away into the room. ?w=<seconds into window>, window = footage 0:47.0-0:55.0. Tracked like mg04c2.html.
+     Words: spend 48.40, time 49.20, verifying 49.70-50.32, designing 51.88-52.30, this problem 54.26-54.62. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.q{position:absolute;left:0;top:0;transform-origin:0 0}
+#cam,#cam2{transform-origin:0 0}
+</style></head>
+<body><img id="bg" class="L"><div id="cam" class="L"></div><img id="her" class="L"><div id="cam2" class="L"></div>
+<script src="../mg04/anim/track.js"></script>
+<script>
+const q=new URLSearchParams(location.search),WT=+(q.get('w')||3),FI=Math.round(WT*23.976)+1,T=47.0+WT,N3=String(FI).padStart(3,'0');
+bg.src='../mg04/anim/frames/f_'+N3+'.jpg';her.src='../mg04/anim/matte/her_'+N3+'.png';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0);
+const k=(t0,d,e=EASE)=>e(cl((T-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sd,extra={}){const id='b'+(fid++);el('defs',{},p).innerHTML=`<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${sd.toFixed(2)}"/></filter>`;return el('g',Object.assign(sd>.05?{filter:`url(#${id})`}:{},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,opacity:o.op??1},o.extra||{}),p);e.textContent=s;return e}
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function homog(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}return solve(A,b)}
+const proj=(h,x,y)=>{const z=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/z,(h[3]*x+h[4]*y+h[5])/z]};
+// floor plane in rest coordinates (fits the big room; the camera track carries it)
+const QUAD=[[470,620],[1520,620],[2350,1080],[-430,1080]],FW=1000,FH=1000,H=homog(FW,FH,QUAD);
+const U0=.56,U1=.71,V0=960,V1=80,NT=10,TH=(V0-V1)/NT,GAP=12;
+function go(){
+ const M=(window.CAM&&CAM[FI-1])||[1,0,0,1,0,0];
+ cam.style.transform=cam2.style.transform=`matrix(${M.join(',')})`;
+ const pd=document.createElement('div');pd.className='q';pd.style.width=FW+'px';pd.style.height=FH+'px';
+ pd.style.transform=`matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,1)`;cam.appendChild(pd);
+ const fl=document.createElementNS(NS,'svg');fl.setAttribute('width',FW);fl.setAttribute('height',FH);fl.style.overflow='visible';pd.appendChild(fl);
+ const outK=i=>k(54.22+(NT-1-i)*.03,.36,IN);                 // far tiles leave first
+ for(let i=0;i<NT;i++){const vb=V0-i*TH,vt=vb-TH+GAP,design=i<3;
+  const draw=k(48.30+i*.07,.42,OUT);if(draw<=0)continue;     // outline draws near -> far
+  const fillK=design?k(51.80+i*.06,.4,OUT):k(49.20+(i-3)*.135,.36,OUT);   // verification fills on "time verifying", design on "designing"
+  const o=outK(i);if(o>=1)continue;
+  const g=blurG(fl,mix(10,0,draw)+mix(0,9,fillK)*(1-fillK)*4+o*10,{opacity:(1-o)});
+  const x=U0*FW,w=(U1-U0)*FW,lift=-14*fillK*(1-fillK)*4;      // a small hop as each tile fills
+  const col=design?'#fff':GR;
+  el('rect',{x,y:vt+lift,width:w,height:vb-vt,fill:design?`rgba(255,255,255,${.55*fillK})`:`rgba(47,178,131,${.64*fillK})`,stroke:fillK>0?col:'#fff','stroke-width':3,opacity:mix(.6,1,fillK)},g);
+  el('rect',{x,y:vb+lift,width:w,height:7,fill:design?'#9a9a9a':'#1f7a59',opacity:.9*fillK},g)}
+ // a light sweeps down the road once it is complete
+ const sw=k(52.45,.9);if(sw>0&&sw<1){const v=mix(V0,V1,sw);el('rect',{x:U0*FW-8,y:v-26,width:(U1-U0)*FW+16,height:26,fill:'#fff',opacity:.35*Math.sin(Math.PI*sw)},fl)}
+ // upright labels standing on the floor (flat, positioned through the floor plane)
+ const lb=document.createElementNS(NS,'svg');lb.setAttribute('class','L');lb.setAttribute('viewBox','0 0 1920 1080');cam2.appendChild(lb);
+ el('defs',{},lb).innerHTML=`<filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="10" flood-color="#000" flood-opacity=".4"/></filter>`;
+ const outL=k(54.15,.3,IN);
+ const stand=(v,big,sub,col,size,t0)=>{const kk=k(t0,.5,OUT);if(kk<=0)return;const[x,y]=proj(H,U1*FW+30,v),[x2]=proj(H,U1*FW+130,v),sc=Math.abs(x2-x)/100,h=Math.min(150*sc,190)*kk;
+  const g=blurG(lb,mix(12,0,kk)+outL*12,{opacity:kk*(1-outL)});
+  el('line',{x1:x,y1:y,x2:x,y2:y-h,stroke:col,'stroke-width':2},g);
+  txt(g,x+10,y-h+size*.75,big,{size,wt:500,fill:col,extra:{filter:'url(#sh)'}});txt(g,x+12,y-h+size*.75+40,sub,{size:34,wt:300,extra:{filter:'url(#sh)'}})};
+ stand(V0-7*TH,Math.round(70*k(49.7,.62,OUT))+'%','verification',GR,96,49.62);
+ stand(V0-1.6*TH,'30%','design','#fff',80,51.88);
+ document.title='done'}
+window.addEventListener('load',()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message}},30))});
+</script></body></html>

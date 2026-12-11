@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voltai · Reference launch videos v1</title>
+<style>
+  :root { --ink:#111; --grey:#6b6b6b; --line:#e4e4e4; --green:#0A7A53; --red:#B9472F; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Inter, sans-serif; color:var(--ink); background:#fff; }
+  header { padding:32px 40px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:2; }
+  h1 { margin:0 0 4px; font-size:22px; font-weight:600; }
+  .sub { color:var(--grey); }
+  .filters { margin-top:14px; display:flex; flex-wrap:wrap; gap:6px; }
+  .filters button { font:12px "Space Mono", ui-monospace, monospace; border:1px solid var(--line); background:#fff; padding:5px 10px; border-radius:999px; cursor:pointer; }
+  .filters button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { padding:24px 40px 60px; }
+  h2 { font-size:15px; font-weight:600; margin:28px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+  figure { margin:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#fff; }
+  figure img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; background:#000; cursor:zoom-in; }
+  figcaption { padding:10px 12px 12px; }
+  .meta { font:11px "Space Mono", ui-monospace, monospace; color:var(--grey); display:flex; gap:8px; align-items:center; }
+  .id { color:var(--ink); font-weight:700; }
+  .tag { font:10px "Space Mono", ui-monospace, monospace; padding:1px 6px; border-radius:3px; border:1px solid currentColor; }
+  .pick { color:var(--green); }
+  .wild { color:var(--red); }
+  .note { margin-top:4px; }
+  .use { margin-top:4px; color:var(--green); font-size:12px; }
+  #lb { position:fixed; inset:0; background:rgba(255,255,255,.96); display:none; align-items:center; justify-content:center; z-index:5; cursor:zoom-out; }
+  #lb img { max-width:92vw; max-height:88vh; box-shadow:0 2px 30px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reference launch videos · motion breakdown v1</h1>
+  <div class="sub">11 Dec 2026 · 8 films · 85 moves (R01-R85) · <span class="pick">PICK</span> = top 12 for Voltai, <span class="wild">WILD</span> = wild card. All PROPOSED. Full write-up: REFERENCE_LAUNCH_VIDEOS_v1.md</div>
+  <div class="filters" id="filters"></div>
+</header>
+<main id="main"></main>
+<div id="lb"><img alt=""></div>
+<script>
+const FILMS = {
+  "01":"01 bolt.new","02":"02 Vercel studio","03":"03 Factory","04":"04 Codex FX",
+  "06":"06 Krea Motion","07":"07 Hermes Agent","08":"08 Coinbase One","10":"10 Pause 1.0 Flash"
+};
+// id, film, time, note, flag ("" | "pick" | "wild"), use
+const R = [
+ ["R01","01","0:00.9","Giant type, camera tracks the line, then zooms out","",""],
+ ["R02","01","0:03.7","Gradient orbs burst into paint splats around the words","wild","W9 · MG14 bugs land as splats"],
+ ["R03","01","0:07.7","Light-flare / frosted slab wipe","","Panel-only wipe between canvases"],
+ ["R04","01","0:10.0","Floating UI parts that act (typing, toggle)","",""],
+ ["R05","01","0:11.4","Test cards, ✓ rows tick in","","MG14 checklist option"],
+ ["R06","01","0:13.0","Stepper pill, checks fill in order","pick","Pick 9 · MG09 / MG13"],
+ ["R07","01","0:14.0","Word enters blurred from below and settles","","Confirms blur 7px→0 rule"],
+ ["R08","01","0:16.7","Glass scanner slab turns every label into a chip","pick","Pick 2 · MG06 every input goes green"],
+ ["R09","01","0:18.7","Chips converge into the logo; camera flies through","",""],
+ ["R10","01","0:20.7","Status line, spinner → green check","","MG06 / MG17 PROVED ✓"],
+ ["R11","01","0:22.0","Type-on, camera rides the caret","",""],
+ ["R12","01","0:29.7","Strike through, then reflow to the new line","pick","Pick 7 · MG17 / MG15"],
+ ["R13","01","0:33.7","Smash into the button, fly through the arrow","",""],
+ ["R14","01","0:38.3","Selection box + connector, camera rides it","pick","Pick 4 · MG09 hinge"],
+ ["R15","01","0:41.0","Pull back to a 3D staircase of the three boxes","pick","Pick 4 · recap after MG12"],
+ ["R16","01","0:45.0","Stat with a logo ring","",""],
+ ["R17","02","0:00.7","Ink pour over a hidden logo","",""],
+ ["R18","02","0:03.3","PCB traces grow into the central chip","pick","Pick 3 · MG08 C / MG22"],
+ ["R19","02","0:07.3","Prism: one line splits into a spectrum","wild","W6 · MG10 sim + formal"],
+ ["R20","02","0:08.3","Exploded wireframe with callouts","wild","W7 · MG11 labels"],
+ ["R21","02","0:12.0","Redaction bars invert letters","","Green bar behind one word"],
+ ["R22","02","0:13.7","Glyph with type-metric guidelines","wild","W2 · MG08 option D"],
+ ["R23","02","0:15.0","Primitives snap into a dot-matrix word","","MG08 B (motes) sharper"],
+ ["R24","02","0:16.7","Icon row morphs shape to shape","wild","W3 · MG12 icons"],
+ ["R25","02","0:25.0","ASCII type + live counters on leader lines","pick","Pick 8 · MG16 / MG14"],
+ ["R26","02","0:27.3","/model list rolls like a slot machine","",""],
+ ["R27","02","0:28.2","Decode scramble","","Refines our LOCKED decrypt"],
+ ["R28","02","0:32.7","Blueprint architecture diagram","",""],
+ ["R29","02","0:35.0","Line chart labelled at the line ends","","MG10 line labels"],
+ ["R30","02","0:38.3","Plexus forming a shape","",""],
+ ["R31","02","0:40.0","Text ring rotating around a globe","",""],
+ ["R32","02","0:42.0","Bezier construction handles","",""],
+ ["R33","02","0:49.7","Red PCB on a blueprint grid","","Pick 3 reference"],
+ ["R34","02","0:57.8","Mark, then wordmark types on","","MG22 alternative"],
+ ["R35","03","0:00.7","Treemap subdivides","","MG04 alternative 70/30"],
+ ["R36","03","0:01.7","Slope chart, one hero line","","MG10 / MG16"],
+ ["R37","03","0:02.0","Isometric exploded network","",""],
+ ["R38","03","0:03.4","Pipeline tags on elbow connectors","","MG11 tags"],
+ ["R39","03","0:04.7","Head drawn in binary characters","wild","W1 · MG08 bits portrait"],
+ ["R40","03","0:05.0","Giant word with scan lines","",""],
+ ["R41","03","0:05.7","Knowledge cloud with labels","",""],
+ ["R42","03","0:06.0","Mono manifesto block","",""],
+ ["R43","03","0:06.3","Sparkline KPI cards","",""],
+ ["R44","03","0:08.0","Org tree, right-angle branches","","MG07 fallback"],
+ ["R45","03","0:09.3","Look-alike symbol scramble (B@}5 → BUILD)","","Decrypt refinement"],
+ ["R46","03","0:11.7","Giant words on patterns","",""],
+ ["R47","03","0:12.3","Pipeline KPI board","",""],
+ ["R48","03","0:13.0","Agent tool-call log scrolling","",""],
+ ["R49","03","0:13.7","Registration crosshairs","","Panel framing"],
+ ["R50","03","0:14.7","Halftone image with data callouts","",""],
+ ["R51","04","0:00.7","Inline object flips between two words","pick","Pick 6 · MG13 option B"],
+ ["R52","04","0:03.7","Gradient highlight word to word","","MG13 / MG20 word lights"],
+ ["R53","04","0:04.7","Logo animates inside the sentence","pick","Pick 6"],
+ ["R54","04","0:08.3","Coins orbit the line","",""],
+ ["R55","04","0:10.3","Concentric ripple rings","","Bug glow ring"],
+ ["R56","04","0:13.0","Ticker ruler scrolls past the object","pick","Pick 11 · MG16 axis stretch"],
+ ["R57","06","0:01.0","Brush strokes + echo outlines","",""],
+ ["R58","06","0:02.0","Image ring flies out into depth","",""],
+ ["R59","06","0:03.0","Chat bubbles drop in","",""],
+ ["R60","06","0:04.7","Staircase pixel mask","wild","W4 · panel exits"],
+ ["R61","06","0:08.7","Floating panels at depth, halftone","wild","W8 · grain · MG19 parallax"],
+ ["R62","06","0:09.4","Letter vortex","",""],
+ ["R63","06","0:10.3","Round icon stretches into a search bar","pick","Pick 12 · panel entrance"],
+ ["R64","06","0:12.8","Text squashes into a line that writes the next thing","pick","Pick 5 · DEPTH → axis"],
+ ["R65","06","0:14.0","\"Available in [logo]\" slot","",""],
+ ["R66","07","0:05.0","Roads peel off the horizon","pick","Pick 1 · MG07"],
+ ["R67","07","0:10.0","Roads braid into an endless network","pick","Pick 1 · MG07"],
+ ["R68","07","0:15.3","Light pulse through the traces","pick","Pick 1 · the pulse that dies"],
+ ["R69","07","0:18.3","Every trace bends to one centre","pick","Pick 3 · MG08 C / MG22"],
+ ["R70","07","0:20.0","Line-art badge resolves","",""],
+ ["R71","08","0:02.3","Rim light runs along the edge in the dark","pick","Pick 10 · MG03 finish / MG22"],
+ ["R72","08","0:10.3","Chip macro, raking light","pick","Pick 10"],
+ ["R73","08","0:15.3","Hex dump on the card back","wild","W5 · MG11 real RTL"],
+ ["R74","08","0:20.7","Light through the card projects the hex","wild","W5"],
+ ["R75","08","0:28.0","Mono end line + legal","",""],
+ ["R76","10","0:01.8","Thumbnail inside the sentence","pick","Pick 6"],
+ ["R77","10","0:02.3","Brush stroke wipe","",""],
+ ["R78","10","0:03.0","Scattered letters + mascot","",""],
+ ["R79","10","0:05.7","Mascot splits the word","wild","W10 · pixel bug sprite"],
+ ["R80","10","0:09.0","Drag thumbnails into the prompt","",""],
+ ["R81","10","0:12.3","Send button grows into the next scene","pick","Pick 12 · panel from a pill"],
+ ["R82","10","0:14.0","Agent step list on a spine","pick","Pick 9 · MG12 / MG13"],
+ ["R83","10","0:17.7","Macro timeline, shallow focus, captions","","W5 camera model"],
+ ["R84","10","0:20.0","Hand-drawn strike, then the answer","pick","Pick 7 · MG17 BOUNDED → ∞"],
+ ["R85","10","0:22.3","Notification card with ripples + click","",""]
+];
+let filter = "picks";
+const F = document.getElementById("filters"), M = document.getElementById("main");
+const ORDER = ["01","02","03","04","06","07","08","10"];
+const opts = [["picks","Picks + wild cards"],["all","All 85"],...ORDER.map(k=>[k,FILMS[k]])];
+opts.forEach(([k,l])=>{ const b=document.createElement("button"); b.textContent=l; b.onclick=()=>{filter=k;draw();}; b.dataset.k=k; F.appendChild(b); });
+function card(r){
+  const [id,film,t,note,flag,use]=r;
+  const tag = flag==="pick"?'<span class="tag pick">PICK</span>':flag==="wild"?'<span class="tag wild">WILD</span>':"";
+  return `<figure><img src="stills/${id}.jpg" alt="${id}" loading="lazy"><figcaption>
+    <div class="meta"><span class="id">${id}</span><span>${FILMS[film]} · ${t}</span>${tag}</div>
+    <div class="note">${note}</div>${use?`<div class="use">${use}</div>`:""}</figcaption></figure>`;
+}
+function draw(){
+  [...F.children].forEach(b=>b.classList.toggle("on",b.dataset.k===filter));
+  let html="";
+  if(filter==="picks"){
+    html+=`<h2>Top picks</h2><div class="grid">${R.filter(r=>r[4]==="pick").map(card).join("")}</div>`;
+    html+=`<h2>Wild cards</h2><div class="grid">${R.filter(r=>r[4]==="wild").map(card).join("")}</div>`;
+  } else if(filter==="all"){
+    for(const f of ORDER) html+=`<h2>${FILMS[f]}</h2><div class="grid">${R.filter(r=>r[1]===f).map(card).join("")}</div>`;
+  } else {
+    html+=`<h2>${FILMS[filter]}</h2><div class="grid">${R.filter(r=>r[1]===filter).map(card).join("")}</div>`;
+  }
+  M.innerHTML=html;
+}
+const lb=document.getElementById("lb");
+M.addEventListener("click",e=>{ if(e.target.tagName==="IMG"){ lb.querySelector("img").src=e.target.src; lb.style.display="flex"; }});
+lb.onclick=()=>lb.style.display="none";
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 C2 "The hidden 70%" animated (Akshit 11 Dec 2026: "smooth blur animation, keyframed, graphical animation").
+     The room floods behind her: design is the tip above the water, verification the mass below.
+     ?w=<seconds into window>. Window = footage 0:47.0-0:55.0, frame i = round(w*23.976)+1.
+     Layers: frame > water + iceberg (tracked, pinned in the room) > her cut-out > labels (tracked).
+     Her words: companies 47.78, spend 48.40, more 48.82, time 49.20, verifying 49.70-50.32, chip 50.60,
+     actually 51.42, designing 51.88-52.30, it 52.64, this problem 54.26-54.62, next "we're" 54.84. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg" class="L"><svg id="back" class="L" viewBox="0 0 1920 1080"></svg><img id="her" class="L"><svg id="front" class="L" viewBox="0 0 1920 1080"></svg>
+<script src="../mg04/anim/track.js"></script>
+<script>
+const q=new URLSearchParams(location.search),WT=+(q.get('w')||3),FI=Math.round(WT*23.976)+1,T=47.0+WT,N3=String(FI).padStart(3,'0');
+bg.src='../mg04/anim/frames/f_'+N3+'.jpg';her.src='../mg04/anim/matte/her_'+N3+'.png';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0);
+const BACKOUT=x=>{x=cl(x);const c1=1.25,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const k=(t0,d,e=EASE)=>e(cl((T-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sd,extra={}){const id='b'+(fid++);const d=el('defs',{},p);d.innerHTML=`<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${sd.toFixed(2)}"/></filter>`;return el('g',Object.assign(sd>.05?{filter:`url(#${id})`}:{},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,opacity:o.op??1},o.extra||{}),p);e.textContent=s;return e}
+el('defs',{},back).innerHTML=`<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a3f" stop-opacity=".58"/><stop offset=".45" stop-color="#082a24" stop-opacity=".72"/><stop offset="1" stop-color="#03100d" stop-opacity=".84"/></linearGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2FB283" stop-opacity=".38"/><stop offset="1" stop-color="#2FB283" stop-opacity="0"/></radialGradient>
+ <filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="10" flood-color="#000" flood-opacity=".38"/></filter>`;
+el('defs',{},front).innerHTML=`<filter id="sh2" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="10" flood-color="#000" flood-opacity=".4"/></filter>`;
+
+// ---------- scene (rest coordinates; the camera track moves the whole scene) ----------
+const WL=600, CX=1270, S=.95;
+const TOP=[[-170,0],[-120,-90],[-60,-120],[-20,-250],[40,-180],[95,-140],[150,-60],[200,0]];
+const BOT=[[200,0],[330,90],[380,250],[300,420],[160,500],[-40,470],[-230,400],[-330,230],[-290,80],[-170,0]];
+const FT=[[[-20,-250],[0,0]],[[-120,-90],[0,0]],[[95,-140],[0,0]],[[-60,-120],[-20,-250]]];
+const FB=[[[200,0],[60,260]],[[-170,0],[60,260]],[[60,260],[300,420]],[[60,260],[-230,400]],[[60,260],[160,500]],[[-330,230],[60,260]],[[380,250],[60,260]],[[0,0],[60,260]]];
+function go(){
+ const M=(window.CAM&&CAM[FI-1])||[1,0,0,1,0,0],MT=`matrix(${M.join(',')})`;
+ const gB=el('g',{transform:MT},back),gF=el('g',{transform:MT},front);
+ // ----- timing -----
+ const rise=k(47.70,1.00,OUT), drain=k(54.32,.52,IN);                  // water comes up / goes down
+ const level=WL+ (1-rise)*560 + drain*560;                              // surface height
+ const amp=mix(26,3.5,k(47.9,1.1,OUT))+drain*14;                        // ripple settles, stirs on the way out
+ const lineK=k(48.35,.55);                                               // the waterline brightens from the centre out
+ const tip=k(48.78,.62,BACKOUT), tipBlur=mix(9,0,k(48.78,.5,OUT));
+ const body=k(49.18,1.05,OUT), bodyBlur=mix(14,0,k(49.18,.7,OUT));
+ const facT=k(49.10,.45), facB=k(49.75,.6);
+ const design=k(51.80,.45,OUT);
+ const sink=k(54.22,.5,IN);
+ const bob=5*Math.sin(2*Math.PI*T/2.7), tilt=.6*Math.sin(2*Math.PI*T/3.4+.8);
+ if(rise<=0.001||drain>=.999){done();return}
+ // ----- water: wavy surface + tint below it -----
+ const wave=x=>level+amp*Math.sin(x/95+T*2.2)+amp*.45*Math.sin(x/41-T*3.1);
+ let d=`M-1200,2600 L-1200,${wave(-1200).toFixed(1)}`;for(let x=-1200;x<=3120;x+=24)d+=` L${x},${wave(x).toFixed(1)}`;d+=' L3120,2600 Z';
+ el('path',{d,fill:'url(#wat)'},gB);
+ // light streaks under the surface, drifting slowly
+ for(let i=0;i<7;i++){const y=level+40+i*58,x0=((i*397+T*40*(i%2?1:-1))%2400)-300;el('line',{x1:x0,y1:y,x2:x0+260+i*30,y2:y,stroke:'#9be7cd','stroke-width':1.2,opacity:(.10-i*.01)*rise*(1-drain)},gB)}
+ // the iceberg (bobbing, tilting; sinks on the way out)
+ const sy=sink*420, ib=el('g',{transform:`translate(${CX},${level+bob+sy}) rotate(${tilt}) scale(${S})`,opacity:1-sink*.9},gB);
+ // glow under the water around the mass
+ if(body>0)el('ellipse',{cx:20,cy:250,rx:520,ry:330,fill:'url(#glow)',opacity:body*(1-sink)},ib);
+ // BODY: morphs out of the waterline downward (points' depth scaled 0->1, width .55->1)
+ if(body>0){const g=blurG(ib,bodyBlur+sink*10),P=BOT.map(([x,y])=>[x*mix(.55,1,body),y*body]);
+  el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:`rgba(47,178,131,${(.30*body).toFixed(3)})`,stroke:GR,'stroke-width':2.4,'stroke-linejoin':'round'},g);
+  FB.forEach(([a,b],i)=>{const m=cl(facB*1.6-i*.08);if(m<=0)return;const A=[a[0]*mix(.55,1,body),a[1]*body],B=[b[0]*mix(.55,1,body),b[1]*body];
+   el('line',{x1:A[0],y1:A[1],x2:mix(A[0],B[0],m),y2:mix(A[1],B[1],m),stroke:GR,'stroke-width':1.3,opacity:.65},g)})}
+ // TIP: rises out of the water (heights scaled 0->1 with a little overshoot)
+ if(tip>0){const g=blurG(ib,tipBlur+sink*8),P=TOP.map(([x,y])=>[x,y*tip]).concat([[200,0],[-170,0]]);
+  el('polygon',{points:P.map(p=>p.join(',')).join(' '),fill:`rgba(255,255,255,${mix(.12,.46,design).toFixed(3)})`,stroke:'#fff','stroke-width':mix(2.2,3,design),'stroke-linejoin':'round'},g);
+  FT.forEach(([a,b],i)=>{const m=cl(facT*1.5-i*.1);if(m<=0)return;el('line',{x1:a[0],y1:a[1]*tip,x2:mix(a[0],b[0],m),y2:mix(a[1],b[1],m)*tip,stroke:'#fff','stroke-width':1.3,opacity:.6},g)})}
+ // the waterline itself, drawn from her side outward
+ if(lineK>0){const half=2400*lineK,cx=CX-200;let dl='';for(let x=cx-half;x<=cx+half;x+=20)dl+=(dl?' L':'M')+x.toFixed(0)+','+wave(x).toFixed(1);
+  el('path',{d:dl,fill:'none',stroke:'#fff','stroke-width':1.7,opacity:.8*(1-drain)},gB)}
+ // ----- labels (front, tracked; blur in / out) -----
+ const outL=k(54.18,.32,IN);
+ const n70=Math.round(70*k(49.62,.70,OUT)), l70=k(49.62,.42,OUT);
+ if(l70>0){const g=blurG(gF,mix(12,0,l70)+outL*12,{opacity:l70*(1-outL)});const x=CX+40*S,y=level+bob+sy+235+(1-l70)*18;
+  txt(g,x,y,n70+'%',{size:150,wt:500,fill:GR,extra:{filter:'url(#sh2)'}});
+  const lv=k(49.92,.4,OUT);if(lv>0)txt(g,x+6,y+54,'verification',{size:42,wt:300,op:lv,extra:{filter:'url(#sh2)'}})}
+ if(design>0){const g=blurG(gF,mix(12,0,design)+outL*12,{opacity:design*(1-outL)});const x=CX+225*S,y=level+bob-118+(1-design)*16;
+  txt(g,x,y,'30%',{size:104,wt:500,extra:{filter:'url(#sh2)'}});txt(g,x+5,y+46,'design',{size:40,wt:300,extra:{filter:'url(#sh2)'}})}
+ done()}
+function done(){document.title='done'}
+window.addEventListener('load',()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message}},30))});
+</script></body></html>

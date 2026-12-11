@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- MG18 v2 storyboard options (Akshit 12 Dec 2026: "I also want more options for this motion graphics ... 4 images storyboarded ... what are the other things
+     that we can do here"). ?o=A|B|C|D&t=<new-base s>. Over her full-frame footage, no white panels, no scrim, no shadow, white lines/text, green = proven.
+     Her words: "designing chips" 232.75, "generation task" 236.41, "the bottleneck" 238.83, "sound mathematical proofs" 242.47-244.17, "validate the generated design" 245.75-247.47.
+     A hourglass: generated chips pour into a funnel, jam at the neck, proofs turn the neck green and they drop through one by one, each turning green.
+     B conveyor + proof gate: chips stream along a line into a closed gate and queue; proofs open it as a green scan line, chips pass and turn green.
+     C type only: words from bits; "bottleneck" is squeezed between two closing bars; "sound mathematical proofs" resolves with a green underline.
+     D one big chip die: blocks fill it from bits ("generation"), stall under a stuck scan bar ("bottleneck"), a green proof sweep crosses it and turns every block green. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=1;var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,O=q.get('o')||'A';const T=q.get('i')?231.69+(+q.get('i')-1)/FPS:+(q.get('t')||239.6);I=q.get('i')?+q.get('i'):Math.round((T-231.69)*FPS)+1;
+const T_DES=232.75,T_GEN=236.41,T_BOT=238.83,T_PRF=242.47,T_VAL=245.75,WH='rgba(255,255,255,.9)';
+const HEADS=[['designing chips',T_DES],['the bottleneck',T_BOT],['sound mathematical proofs',T_PRF]];
+function heading(x,y,px){let k=-1;HEADS.forEach((h,i)=>{if(T>=h[1]-.05)k=i});if(k<0)return;const p=cl((T-HEADS[k][1]+.05)/.6);
+  bitsWord(HEADS[k][0],x,y,px,0,.38,p*.8,21+k*13,{align:'l',wt:400,track:0,spread:.12,col:'#fff'})}
+function chip(x,y,s,col,a=1,fill=0){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.strokeRect(x-s/2,y-s/2,s,s);ctx.strokeRect(x-s/5,y-s/5,s*.4,s*.4);
+  if(fill){ctx.fillStyle=col;ctx.globalAlpha=a*.35*fill;ctx.fillRect(x-s/2,y-s/2,s,s);ctx.globalAlpha=a}
+  const n=4,pl=s*.16;for(let i=0;i<n;i++){const o=-s/2+s*(i+.5)/n;ctx.beginPath();ctx.moveTo(x+o,y-s/2);ctx.lineTo(x+o,y-s/2-pl);ctx.moveTo(x+o,y+s/2);ctx.lineTo(x+o,y+s/2+pl);
+    ctx.moveTo(x-s/2,y+o);ctx.lineTo(x-s/2-pl,y+o);ctx.moveTo(x+s/2,y+o);ctx.lineTo(x+s/2+pl,y+o);ctx.stroke()}ctx.restore()}
+const mix=(a,b,u)=>u<.5?a:b;
+/* A: hourglass */
+function A(){const cx=1500,top=300,neck=590,bot=860,tw=300,nw=34;heading(1180,200,52);
+  const ln=EO(cl((T-T_DES)/.6)),green=cl((T-T_PRF)/.4);
+  ctx.save();ctx.lineWidth=1.8;ctx.globalAlpha=ln;[-1,1].forEach(sd=>{ctx.strokeStyle=WH;ctx.beginPath();ctx.moveTo(cx+sd*tw,top);ctx.lineTo(cx+sd*nw,neck);ctx.lineTo(cx+sd*tw,bot);ctx.stroke()});
+  ctx.strokeStyle=green>0?`rgba(47,178,131,${green})`:WH;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-nw-10,neck);ctx.lineTo(cx-nw+2,neck);ctx.moveTo(cx+nw-2,neck);ctx.lineTo(cx+nw+10,neck);ctx.stroke();ctx.restore();
+  const N=12;for(let i=0;i<N;i++){const r=Math.floor(i/4),c=i%4,sx=cx+(c-1.5)*62*(1-r*.12),sy=top+70+r*74;const app=i===0?cl((T-T_DES)/.5):cl((T-T_GEN-i*.12)/.4);if(app<=0)continue;
+    const jam=cl((T-T_BOT)/.6),jx=lerp(sx,cx+(c-1.5)*40,jam),jy=lerp(sy,sy+60+r*-6,jam);
+    const pp=cl((T-T_PRF-.3-i*.28)/.55);let x=jx,y=jy;if(pp>0){const k=EIO(pp);const lr=Math.floor(i/4),lc=i%4;x=lerp(jx,cx+(lc-1.5)*62*(.76+lr*.12),k);y=pp<.5?lerp(jy,neck,pp*2):lerp(neck,bot-60-lr*70,(pp-.5)*2)}
+    chip(x,y,40,pp>.5?GRNF:'#fff',app,pp>.5?1:0)}}
+/* B: conveyor + proof gate */
+function B(){const y=700,x0=1180,x1=1880,G=1560;heading(1180,480,52);const ln=EO(cl((T-T_DES)/.6)),open=cl((T-T_PRF)/.4);
+  ctx.save();ctx.globalAlpha=ln;ctx.strokeStyle=WH;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y+34);ctx.lineTo(lerp(x0,x1,ln),y+34);ctx.stroke();
+  const gc=open>0?`rgba(47,178,131,${.4+.6*open})`:WH;ctx.strokeStyle=gc;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(G,y-70);ctx.lineTo(G,y+50);ctx.stroke();
+  if(open<1){ctx.strokeStyle=WH;ctx.globalAlpha=ln*(1-open);ctx.beginPath();ctx.moveTo(G-30,y-6);ctx.lineTo(G+30,y-6);ctx.stroke()}
+  if(open>0){const g=ctx.createLinearGradient(G-40,0,G+40,0);g.addColorStop(0,'rgba(47,178,131,0)');g.addColorStop(.5,`rgba(47,178,131,${.35*open})`);g.addColorStop(1,'rgba(47,178,131,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(G-40,y-70,80,120)}
+  ctx.restore();
+  const N=9;let passed=0;for(let i=0;i<N;i++){const sp=i===0?T_DES:T_GEN+i*.3,pt=T_PRF+.3+i*.42;if(T<sp)continue;const app=cl((T-sp)/.35);let x,col='#fff',f=0;
+    if(T<pt){const rank=i-passed;x=Math.min(x0+40+(T-sp)*260,G-44-rank*58)}else{passed++;const u=T-pt;x=G+44+u*260;col=GRNF;f=1;if(x>x1-20)continue}
+    chip(x,y-6,40,col,app*(x>x1-120?cl((x1-20-x)/100):1),f)}}
+/* C: type only */
+function C(){let k=-1;HEADS.forEach((h,i)=>{if(T>=h[1]-.05)k=i});const x=1120,y=520;if(k<0)return;const p=cl((T-HEADS[k][1]+.05)/.6);
+  if(k===0)bitsWord('designing chips',x,y,84,0,.38,p*.8,21,{align:'l',wt:400,track:0,spread:.12,col:'#fff'});
+  if(k===1){const sq=EIO(cl((T-T_BOT-.5)/.9)),wd=640,bw=lerp(wd,300,sq);bitsWord('the',x,y-110,52,0,.38,p*.8,5,{align:'l',wt:400,track:0,spread:.12,col:'#fff'});
+    ctx.save();ctx.translate(x,y);ctx.scale(lerp(1,.47,sq),1);bitsWord('bottleneck',0,0,96,0,.38,p*.8,9,{align:'l',wt:400,track:0,spread:.12,col:'#fff'});ctx.restore();
+    ctx.save();ctx.strokeStyle=WH;ctx.lineWidth=2.2;ctx.globalAlpha=cl(p*2);[x-26,x+bw+26].forEach(xx=>{ctx.beginPath();ctx.moveTo(xx,y-96);ctx.lineTo(xx,y+34);ctx.stroke()});ctx.restore()}
+  if(k===2){bitsWord('sound mathematical',x,y-60,76,0,.38,p*.8,31,{align:'l',wt:400,track:0,spread:.12,col:'#fff'});bitsWord('proofs',x,y+40,76,0,.38,cl((T-243.6)/.6)*.8,37,{align:'l',wt:400,track:0,spread:.12,col:GRNF});
+    const u=EO(cl((T-T_VAL)/.7));ctx.save();ctx.strokeStyle=GRNF;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+80);ctx.lineTo(x+700*u,y+80);ctx.stroke();ctx.restore();
+    const v=cl((T-T_VAL-.4)/.4);if(v>0){ctx.save();ctx.globalAlpha=v;ctx.strokeStyle=GRNF;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+722,y+46);ctx.lineTo(x+740,y+64);ctx.lineTo(x+776,y+22);ctx.stroke();ctx.restore()}}}
+/* D: one big die with a proof sweep */
+function D(){const x0=1220,y0=330,s=520,n=6,c=s/n;heading(1220,250,52);const ln=EO(cl((T-T_DES)/.8));
+  ctx.save();ctx.globalAlpha=ln;ctx.strokeStyle=WH;ctx.lineWidth=2;ctx.strokeRect(x0,y0,s,s);
+  for(let i=0;i<10;i++){const o=s*(i+.5)/10,pl=16;ctx.beginPath();ctx.moveTo(x0+o,y0);ctx.lineTo(x0+o,y0-pl);ctx.moveTo(x0+o,y0+s);ctx.lineTo(x0+o,y0+s+pl);ctx.moveTo(x0,y0+o);ctx.lineTo(x0-pl,y0+o);ctx.moveTo(x0+s,y0+o);ctx.lineTo(x0+s+pl,y0+o);ctx.stroke()}ctx.restore();
+  const sw=cl((T-T_PRF-.2)/3.2),sx=x0+s*EIO(sw),stuck=cl((T-T_BOT)/.4)*(1-cl((T-T_PRF)/.3));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const r=rng(i*13+j*7)(),a=cl((T-T_GEN-r*1.6)/.35);if(a<=0)continue;const bx=x0+i*c+8,by=y0+j*c+8,g=sw>0&&bx+c/2<sx;
+    ctx.save();ctx.globalAlpha=a*(stuck>0&&!g?.55:1);ctx.strokeStyle=g?GRNF:WH;ctx.lineWidth=1.4;ctx.strokeRect(bx,by,c-16,c-16);if(g){ctx.fillStyle='rgba(47,178,131,.35)';ctx.fillRect(bx,by,c-16,c-16)}ctx.restore()}
+  if(stuck>0){ctx.save();ctx.globalAlpha=stuck;ctx.strokeStyle=WH;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0+c*.9,y0-24);ctx.lineTo(x0+c*.9,y0+s+24);ctx.stroke();ctx.restore()}
+  if(sw>0&&sw<1){ctx.save();const g=ctx.createLinearGradient(sx-60,0,sx+6,0);g.addColorStop(0,'rgba(47,178,131,0)');g.addColorStop(1,'rgba(47,178,131,.45)');ctx.fillStyle=g;ctx.fillRect(sx-60,y0-24,66,s+48);
+    ctx.strokeStyle=GRNF;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,y0-24);ctx.lineTo(sx,y0+s+24);ctx.stroke();ctx.restore()}}
+(async()=>{await document.fonts.load("400 40px GeistL");const F=await img(`../anim_v1/frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  // the camera follows her through the gate (one shot): the graphics travel left with it so they stay off her
+  const dx=-1060*EIO(cl((T-240.9)/1.8)),fo=cl((T-247.9)/.5);if(fo<1){const L=document.createElement('canvas');L.width=W;L.height=H;const k=ctx;ctx=L.getContext('2d');
+  ctx.translate(dx,0);({A,B,C,D})[O]();ctx=k;ctx.save();ctx.globalAlpha=1-fo;if(fo>0)ctx.filter=`blur(${fo*8}px)`;ctx.drawImage(L,0,0);ctx.restore()}document.title='done'})();
+</script></body></html>

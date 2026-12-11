@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG07 storyboard round 4 (11 Dec 2026). Akshit on v3: "We cannot mask it ... Masking is out of the playbook now ... use the right side and show
+     that gravity of increasing ... this same style ... more smoother", and "start somewhere in the talking head frame and then quickly switch to, with our grid
+     style transition ... show the gravity of this, and then quickly come back to the talking head".  NO cut-out anywhere on this page.
+     ?o=A|B&f=N  (frame N of mg07/anim_v3, time (2085+N)/23.976 on the new base). Words: "formal" 87.48, "doesn't" 87.88, "scale" 88.24, "large" 88.66,
+     "designs" 88.92, silence to 94.28.
+     A = the doubling tree on the right side only (CL look: scrim + grid), grows left to right, the left levels blur away at the panel edge.
+     B = talking head -> grid flip x bit wash (TX v2 row 1) on "scale" -> full-screen tree on white, pulling back -> tiles flip back -> talking head. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;var ctx=document.getElementById('cv').getContext('2d');const q=new URLSearchParams(location.search),OPT=q.get('o')||'A',FR=+(q.get('f')||1),t=(2085+FR)/23.976,I=2085+FR;</script>
+<script src="../tx/v2/src/lib.js"></script>
+<script>
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(u,a,b)=>((A(a,b)*u+B(a,b))*u+C(a))*u,d=(u,a,b)=>3*A(a,b)*u*u+2*B(a,b)*u+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let u=x;for(let i=0;i<8;i++){const e=f(u,x1,x2)-x;if(Math.abs(e)<1e-6)break;u-=e/(d(u,x1,x2)||1e-6)}return f(u,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),SOFT=bez(.33,0,.15,1),GLIDE=bez(.45,0,.2,1);
+const k=(t0,d,e=MORPH)=>e(cl((t-t0)/d)),mix=lerp;
+// shapes: 72-point outlines, so the gate morphs out of a dot point by point (MG03 method)
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shDot=(x,y,r)=>resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[x+r*Math.cos(a),y+r*Math.sin(a)]}));
+function shGate(x,y,s){const p=[[x-s,y-.8*s],[x,y-.8*s]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([x+.8*s*Math.cos(a),y+.8*s*Math.sin(a)])}p.push([x,y+.8*s],[x-s,y+.8*s]);return resample(p)}
+const lerpSh=(A,B,m)=>A.map((p,i)=>[mix(p[0],B[i][0],m),mix(p[1],B[i][1],m)]);
+const path=P=>{ctx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)ctx.lineTo(P[i][0],P[i][1]);ctx.closePath()};
+
+/* the doubling tree of gates. c = layout + timing + look */
+function tree(c){const LV=c.TB.length,front=tt=>{let f=0;for(let kk=1;kk<LV;kk++)f+=GLIDE(cl((tt-c.TB[kk])/.55));return f};
+ const camRaw=tt=>Math.max(0,c.X0+front(tt)*c.DX-c.target)+Math.max(0,tt-c.TB[LV-1]-.5)*c.drift;
+ let cs=0,cw=0;for(let i=-10;i<=10;i++){const ww=1-Math.abs(i)/11;cs+=camRaw(t+i*.045)*ww;cw+=ww}const CAMX=cs/cw;
+ const Z=c.zoom?c.zoom():1,ZX=c.zx||960,ZY=c.CY;const P=(x,y)=>[ZX+(x-CAMX-ZX)*Z,ZY+(y-ZY)*Z];
+ const fadeX=x=>SOFT(cl((x-c.fx0)/c.fw));const nodeY=(kk,i)=>c.CY+((i+.5)/2**kk-.5)*c.SP[kk];
+ const L=c.look;
+ for(let kk=0;kk<LV;kk++){if(t<c.TB[kk]-.05)continue;const n=2**kk,xs=P(c.X0+kk*c.DX,0)[0],fade=fadeX(xs);if(fade<=0)continue;const green=kk<=c.greenTo;
+  ctx.save();ctx.globalAlpha=fade*(c.alpha??1);const bl=7*(1-fade);if(bl>.4)ctx.filter=`blur(${bl.toFixed(1)}px)`;
+  if(kk>0){const wd=k(c.TB[kk]-.04,.5),xp=P(c.X0+(kk-1)*c.DX,0)[0],x1=xs-c.GS[kk]*Z*1.25,x0=xp+c.GS[kk-1]*Z*1.1;ctx.beginPath();
+   for(let i=0;i<n;i++){const y0=P(0,nodeY(kk-1,i>>1))[1],y1=P(0,nodeY(kk,i))[1],Q=[[x0,y0],[mix(x0,x1,.5),y0],[mix(x0,x1,.5),y1],[x1,y1]],u=wd;
+    const l=(a,b)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)],A=l(Q[0],Q[1]),B=l(Q[1],Q[2]),C2=l(Q[2],Q[3]),D=l(A,B),E=l(B,C2),R=l(D,E);ctx.moveTo(x0,y0);ctx.bezierCurveTo(A[0],A[1],D[0],D[1],R[0],R[1])}
+   ctx.lineWidth=Math.max(.6,(2.4-kk*.2)*c.lw);ctx.strokeStyle=green?L.wireG:L.wire(kk);ctx.lineCap='round';ctx.stroke()}
+  const born=k(c.TB[kk]+(kk?.2:0),.45);
+  if(born>0){
+   if(kk==0){const h=c.hero,hb=k(h.t0,.55),hm=k(h.tm,.5),s0=mix(h.s,c.GS[0]*Z,hm),x=mix(h.x,xs,hm),y=mix(h.y,P(0,c.CY)[1],hm),Pp=lerpSh(shDot(x,y,3),shGate(x,y,s0),hb);
+    const bb=7*(1-hb)+2*Math.sin(Math.PI*hm);if(bb>.4)ctx.filter=`blur(${bb.toFixed(1)}px)`;
+    ctx.beginPath();path(Pp);ctx.fillStyle=L.fillG(.55*hb);ctx.fill();ctx.lineWidth=mix(3.4,2.2,hm);ctx.strokeStyle=L.strokeG;ctx.lineJoin='round';ctx.stroke();
+    const wl=hb*s0*.5;if(wl>1){ctx.beginPath();ctx.moveTo(x-s0,y-.4*s0);ctx.lineTo(x-s0-wl,y-.4*s0);ctx.moveTo(x-s0,y+.4*s0);ctx.lineTo(x-s0-wl,y+.4*s0);ctx.moveTo(x+.8*s0,y);ctx.lineTo(x+.8*s0+wl*.6,y);ctx.lineCap='round';ctx.stroke()}}
+   else if(kk<=6){const s=c.GS[kk]*Z;if(born<1&&6*(1-born)>.4)ctx.filter=`blur(${(6*(1-born)+bl).toFixed(1)}px)`;ctx.beginPath();for(let i=0;i<n;i++){const y=P(0,nodeY(kk,i))[1];path(lerpSh(shDot(xs,y,1.5),shGate(xs,y,s),born))}
+    ctx.fillStyle=green?L.fillG(.5):L.fillW;ctx.fill();ctx.lineWidth=Math.max(.8,(2.2-kk*.2)*c.lw);ctx.strokeStyle=green?L.strokeG:L.strokeW;ctx.lineJoin='round';ctx.stroke()}}
+  ctx.restore()}}
+const DARK={wireG:'rgba(120,222,182,.85)',wire:kk=>`rgba(255,255,255,${(kk<=5?.75-kk*.03:[.5,.36,.26,.19,.14][kk-6]).toFixed(2)})`,fillG:a=>`rgba(47,178,131,${a})`,strokeG:'rgb(165,232,205)',fillW:'rgba(255,255,255,.08)',strokeW:'rgba(255,255,255,.9)'};
+const LIGHT={wireG:'rgba(10,122,83,.8)',wire:kk=>`rgba(12,12,12,${(kk<=5?.62-kk*.03:[.44,.36,.29,.23,.19][kk-6]).toFixed(2)})`,fillG:a=>`rgba(47,178,131,${a*.7})`,strokeG:GRN,fillW:'rgba(12,12,12,.03)',strokeW:'rgba(12,12,12,.75)'};
+
+(async()=>{await document.fonts.load("300 40px GeistL");const F=await img(`../mg07/anim_v3/frames/f_${pad(FR)}.jpg`);plate(F);
+ if(OPT=='A'){
+  /* A · right side only. Panel x 1360-1920 (her face never past x 1250 in this window); scrim + site grid on the right (CL look) */
+  const VIS=k(87.3,.5,SOFT)*(1-k(93.5,.65,SOFT));
+  if(VIS>0){const g=ctx.createLinearGradient(1920,0,1000,0);g.addColorStop(0,`rgba(0,0,0,${.62*VIS})`);g.addColorStop(.5,`rgba(0,0,0,${.32*VIS})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   ctx.save();const m=ctx.createLinearGradient(1180,0,1460,0);ctx.beginPath();ctx.rect(1180,0,740,H);ctx.clip();grid({cell:81,ink:'255,255,255',base:.13,alpha:VIS,fx:1640,fy:540,push:40});ctx.restore();
+   ctx.save();ctx.beginPath();ctx.rect(1340,0,580,H);ctx.clip();ctx.globalAlpha=VIS;
+   tree({X0:1470,CY:540,DX:88,SP:[0,190,380,560,720,850,950,1020,1060,1090,1110],GS:[30,24,19,15,11,8,6,4.5,3.4,2.6,2],TB:[87.40,88.24,88.58,88.90,89.18,89.46,89.74,90.02,90.30,90.58,90.86],
+    target:1870,drift:14,fx0:1370,fw:200,greenTo:3,lw:1.15,look:DARK,hero:{t0:87.40,tm:88.0,x:1650,y:470,s:54}});
+   ctx.restore()}}
+ else{
+  /* B · grid flip x bit wash on "scale" -> full-screen tree on white -> tiles flip back -> her */
+  const u=(t-88.15)/1.25;
+  const gA=cl((t-87.85)/.15)*(1-cl((t-91.75)/.2));if(gA>0){ctx.fillStyle=`rgba(0,0,0,${.06*gA})`;ctx.fillRect(0,0,W,H);grid({cell:135,ink:'255,255,255',base:.34,alpha:gA,fx:lerp(1100,800,cl((t-87.85)/3.9)),fy:470,push:50})}
+  const TT=tiles(u,{c:135,in0:.04,inD:.36,out0:2.40,outD:.30});
+  if(TT.T.length){ctx.save();tileClip(TT);ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);grid({cell:135,base:.12,fx:960,fy:540,push:30});
+   tree({X0:560,CY:540,DX:122,SP:[0,230,470,700,900,1080,1250,1420,1580,1740,1900],GS:[40,32,25,19,14,10.5,7.5,5.5,4,3,2.2],TB:[88.40,88.66,88.92,89.16,89.40,89.64,89.88,90.12,90.36,90.60,90.84],
+    target:1560,drift:30,fx0:110,fw:430,greenTo:3,lw:1,look:LIGHT,hero:{t0:88.40,tm:88.55,x:960,y:540,s:84},
+    zoom:()=>mix(1.18,.94,k(88.6,2.6,SOFT)),zx:960});
+   ctx.restore();tileFronts(TT)}}
+ document.title='done'})();
+// tiles (grid flip x bit wash), copied from tx/v2/src/v2.html row X so the cutaway is the same family
+function tiles(u,cfg){const c=cfg.c,ox=(W%c)/2,oy=(H%c)/2,cols=Math.ceil(W/c),rows=Math.ceil(H/c),tin=cl((u-cfg.in0)/cfg.inD),tout=cl((u-cfg.out0)/cfg.outD),T=[];
+  for(let i=-1;i<=cols;i++)for(let j=-1;j<=rows;j++){const d=(i+j+2)/(cols+rows+2),d2=((cols-i)+(rows-j))/(cols+rows+2);
+    const pin=cl((tin*1.6-d)/.6),pout=cl((tout*1.6-d2)/.6),p=EIO(pin)*(1-EIO(pout));if(p>0||(pin>0&&pin<1))T.push({x:ox+i*c,y:oy+j*c,p,front:(pin>0&&pin<1)||(pout>0&&pout<1),i,j})}
+  return {T,c}}
+function tileClip(TT){const c=TT.c;ctx.beginPath();TT.T.forEach(o=>{const s=c*o.p;if(s>0)ctx.rect(o.x+(c-s)/2,o.y+(c-s)/2,s,s)})}
+function tileFronts(TT){const c=TT.c;TT.T.forEach(o=>{if(!o.front)return;const s=c*Math.max(o.p,.35),r=rng(o.i*97+o.j*13+I*5);
+  ctx.save();ctx.strokeStyle=GRN;ctx.globalAlpha=.75*(1-o.p*.6);ctx.lineWidth=1.3;ctx.strokeRect(o.x+(c-s)/2,o.y+(c-s)/2,s,s);
+  font(Math.round(c*.2),400,MONO);ctx.fillStyle=o.p>.5?GRN:GRNF;for(let a=0;a<3;a++)for(let b=0;b<2;b++){ctx.globalAlpha=(.35+.65*r())*(1-o.p*.5);ctx.fillText(r()<.5?'0':'1',o.x+c*.2+a*c*.24,o.y+c*.42+b*c*.26)}ctx.restore()})}
+</script></body></html>

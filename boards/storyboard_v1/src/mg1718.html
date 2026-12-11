@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG17 + MG18 v1 (11 Dec 2026), new base. Akshit: "Let's now build MG17 and 18". Built from MG_PLAN_v1 in the style he locked for MG14-MG16:
+     one-line headings in one weight, word by word with blur on her spoken words; one object; CL scrim + site grid on the free side (right); no masking, no tags.
+     ?m=17|18&f=N (1-based frame of mgNN/anim_v1/frames).
+     MG17 window 219.60-225.40 (proxy frames 5265-5404): "unbounded" 219.99 / "proofs" 220.49 heading; a green infinity draws itself, a light keeps running the loop;
+       "never achieved before" 223.41-224.21; out 224.75.
+     MG18 window 231.69-248.60 (proxy frames 5555-5960): "designing chips" 232.75 one chip draws itself; "generation task" 236.41 it multiplies into a queue;
+       "the bottleneck" 238.83 a narrow gate, the queue jams; "sound mathematical proofs" 242.47-244.17 the gate turns green and the chips pass one by one,
+       each turning green ("validate the generated design"); out 247.9. Motion blur: 3 sub-frames. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="out" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;var ctx;const q=new URLSearchParams(location.search),M=+(q.get('m')||17),FR=+(q.get('f')||1),S0=M==17?5265:5555,TF=(S0+FR-1)/(24000/1001);let t=TF;</script>
+<script src="../tx/v2/src/lib.js"></script>
+<script>
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(u,a,b)=>((A(a,b)*u+B(a,b))*u+C(a))*u,d=(u,a,b)=>3*A(a,b)*u*u+2*B(a,b)*u+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let u=x;for(let i=0;i<8;i++){const e=f(u,x1,x2)-x;if(Math.abs(e)<1e-6)break;u-=e/(d(u,x1,x2)||1e-6)}return f(u,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),SOFT=bez(.33,0,.15,1),GLIDE=bez(.45,0,.2,1),mix=(a,b,m)=>a+(b-a)*m,C1=x=>Math.max(0,Math.min(1,x));
+const BACK=x=>{x=C1(x);const c1=1.25,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const K=(t0,d,e=SOFT)=>e(C1((t-t0)/d));
+const G2='120,222,182',FONT=(s,w=300)=>`${w} ${s}px GeistL`;
+function blurred(b,fn){ctx.save();if(b>.35)ctx.filter=`blur(${b.toFixed(1)}px)`;fn();ctx.restore()}
+// CL look on the right: dark scrim from the right edge + the site grid
+function side(A){if(A<=0)return;const g=ctx.createLinearGradient(1920,0,1000,0);g.addColorStop(0,`rgba(0,0,0,${.6*A})`);g.addColorStop(.5,`rgba(0,0,0,${.3*A})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.beginPath();ctx.rect(1180,0,740,H);ctx.clip();grid({cell:81,ink:'255,255,255',base:.13,alpha:A,fx:1640,fy:540,push:40});ctx.restore()}
+// one line, one weight, right-aligned at x 1812, each word in on its spoken time with blur + rise; tOut sends the line away the same way
+function line(ws,y,size,tOut=1e9,xo=0){ctx.font=FONT(size);const sp=ctx.measureText(' ').width,wd=ws.map(w=>ctx.measureText(w[0]).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+ let x=1812-tot;const o=SOFT(C1((t-tOut)/.35));ws.forEach(([w,t0],i)=>{const p=SOFT(C1((t-t0+.08)/.45)),a=p*(1-o)*(1-xo);if(a>.003)blurred((1-p)*8+o*10+xo*10,()=>{ctx.globalAlpha=a;ctx.font=FONT(size);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=14;ctx.fillText(w,x,y+(1-p)*16-o*14)});x+=wd[i]+sp})}
+
+/* ---------------- MG17: unbounded proofs ---------------- */
+function lem(s,a){const d=1+Math.sin(s)**2;return[a*Math.cos(s)/d,a*Math.sin(s)*Math.cos(s)/d]}
+function mg17(){const A=K(219.62,.5)*(1-K(224.75,.45)),xo=K(224.75,.45);side(A);
+ line([['unbounded',219.99],['proofs',220.49]],236,44,1e9,xo);
+ // the infinity: draws itself from "unbounded", lands on "proofs", keeps turning slowly in depth; a light runs the loop for good
+ const pin=K(219.9,.45),dr=K(219.95,.8,MORPH),sc=mix(.82,1,BACK(C1((t-219.9)/.7)))*(1+.04*K(220.45,.5)),yaw=(14*Math.sin((t-219.9)*.85))*Math.PI/180,a=235*sc,cx=1600,cy=560;
+ if(pin>0){const P=s=>{const p=lem(s,a);return[cx+p[0]*Math.cos(yaw),cy+p[1]*(1+.06*Math.sin(yaw))]},s0=-Math.PI/2,span=2*Math.PI*dr,n=Math.max(2,Math.ceil(220*dr));
+  blurred((1-pin)*10+xo*10,()=>{ctx.globalAlpha=pin*(1-xo);ctx.lineCap='round';ctx.lineJoin='round';
+   ctx.beginPath();for(let i=0;i<=n;i++){const p=P(s0+span*i/n);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
+   ctx.shadowColor=`rgba(${G2},.55)`;ctx.shadowBlur=22;ctx.strokeStyle=`rgba(${G2},.95)`;ctx.lineWidth=7;ctx.stroke();ctx.shadowBlur=0;
+   // the light: rides the pen while drawing, then keeps running the loop with a short comet tail
+   const head=dr<1?s0+span:s0+2*Math.PI+(t-220.75)*3.6;for(let j=0;j<26;j++){const p=P(head-j*.035);ctx.globalAlpha=pin*(1-xo)*(1-j/26)*.9;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p[0],p[1],6.5*(1-j/34),0,6.283);ctx.fill()}
+   // on "proofs": one echo of the loop breathes out and fades
+   const e=C1((t-220.49)/.9);if(e>0&&e<1){ctx.globalAlpha=(1-e)*.5*(1-xo);ctx.beginPath();for(let i=0;i<=200;i++){const p=lem(s0+2*Math.PI*i/200,a*(1+.35*SOFT(e)));const x=cx+p[0]*Math.cos(yaw),y=cy+p[1];i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=`rgba(${G2},1)`;ctx.lineWidth=2;ctx.stroke()}})}
+ line([['never',223.41],['achieved',223.95],['before',224.21]],860,44,1e9,xo)}
+
+/* ---------------- MG18: AI designs chips, proofs are the gate ---------------- */
+const QX=[1440,1504,1568],DX_=[1720,1784,1848],RY=[449,513,577,641],GX=1644,GY=545,NC=12;
+// slot order: the chip nearest the gate goes first
+const ORDER=[];for(let r of[1,2,0,3])for(let c=2;c>=0;c--)ORDER.push([c,r]);
+function chipShape(x,y,s,green,draw=1){// hairline chip: body, die, pins; draw (0..1) traces it on
+ const g=C1(green),st=`rgba(${Math.round(mix(255,120,g))},${Math.round(mix(255,222,g))},${Math.round(mix(255,182,g))},.95)`;
+ ctx.save();ctx.translate(x,y);ctx.lineWidth=Math.max(1.4,s*.045);ctx.strokeStyle=st;ctx.lineJoin='round';
+ const per=8*s;if(draw<1){ctx.setLineDash([per*draw,per*2])}
+ ctx.fillStyle=`rgba(47,178,131,${.45*g})`;ctx.beginPath();ctx.rect(-s,-s,2*s,2*s);if(g>0)ctx.fill();ctx.stroke();ctx.setLineDash([]);
+ if(draw>.6){ctx.globalAlpha*=C1((draw-.6)/.4);ctx.beginPath();ctx.rect(-s*.42,-s*.42,s*.84,s*.84);ctx.stroke();
+  ctx.beginPath();for(let i=-2;i<=2;i++){const v=i*s*.36;ctx.moveTo(v,-s);ctx.lineTo(v,-s*1.28);ctx.moveTo(v,s);ctx.lineTo(v,s*1.28);ctx.moveTo(-s,v);ctx.lineTo(-s*1.28,v);ctx.moveTo(s,v);ctx.lineTo(s*1.28,v)}ctx.lineCap='round';ctx.stroke()}
+ ctx.restore()}
+function mg18(){const A=K(231.75,.5)*(1-K(247.9,.5)),xo=K(247.9,.5);side(A);
+ line([['designing',232.75],['chips',233.15]],236,44,238.45,xo);
+ line([['the',238.61],['bottleneck',238.83]],236,44,242.2,xo);
+ line([['sound',242.47],['mathematical',243.11],['proofs',244.17]],236,44,1e9,xo);
+ // the gate: appears on "bottleneck", turns green on "sound", opens a little
+ const gi=K(238.83,.55,MORPH),gg=K(242.47,.6),slot=mix(40,50,gg);
+ if(gi>0)blurred((1-gi)*10+xo*10,()=>{ctx.globalAlpha=(1-xo);ctx.strokeStyle=`rgba(${Math.round(mix(255,120,gg))},${Math.round(mix(255,222,gg))},${Math.round(mix(255,182,gg))},.95)`;ctx.lineWidth=5;ctx.lineCap='round';
+  if(gg>0){ctx.shadowColor=`rgba(${G2},${.6*gg})`;ctx.shadowBlur=20*gg}
+  const h=170*gi;ctx.beginPath();ctx.moveTo(GX,GY-slot);ctx.lineTo(GX,GY-slot-h);ctx.moveTo(GX,GY+slot);ctx.lineTo(GX,GY+slot+h);ctx.stroke();
+  ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(GX-14,GY-slot);ctx.lineTo(GX+14,GY-slot);ctx.moveTo(GX-14,GY+slot);ctx.lineTo(GX+14,GY+slot);ctx.stroke()});
+ // chips
+ const split=K(236.41,.6,MORPH),jam=K(238.95,.7)*(1-K(242.6,.4)),shove=Math.max(0,Math.sin((t-239.2)*2*Math.PI/.7))**6*jam;
+ for(let k=0;k<NC;k++){const [c,r]=ORDER[k],qx=QX[c]+22*jam+6*shove*(c==2?1:.6),qy=RY[r];
+  // birth: chip 0 is the drawn one, the rest split off it on "generation task"
+  let x,y,s,a,b,draw=1,green=0;
+  if(k==0){const d=K(232.7,.75,MORPH),p=K(232.65,.4);s=mix(95,27,split);x=mix(1620,qx,split);y=mix(560,qy,split);a=p;b=(1-p)*10;draw=d}
+  else{const p=C1((t-236.41-k*.045)/.55),m=MORPH(p);if(p<=0)continue;s=27*mix(.5,1,BACK(p));x=mix(mix(1620,QX[2],split),qx,m);y=mix(560,qy,m);a=SOFT(p);b=(1-SOFT(p))*9}
+  // pass: one by one through the gate on "proofs", turning green as they cross it
+  const p0=244.05+k*.26,pp=C1((t-p0)/.62);
+  if(pp>0){const e=GLIDE(pp),[dc,dr]=[2-c,r],dx=DX_[dc],dy=RY[dr];
+   const pts=[[qx,qy],[GX-40,GY],[GX+40,GY],[dx,dy]],u=e*3,i=Math.min(2,Math.floor(u)),f=u-i,sm=f*f*(3-2*f);
+   x=mix(pts[i][0],pts[i+1][0],i==1?f:sm);y=mix(pts[i][1],pts[i+1][1],i==1?f:sm);green=C1((x-GX+10)/30);b=Math.max(b,Math.sin(Math.PI*pp)*3)}
+  if(t>247.47)green=1;const pulse=k<NC&&t>247.47?1+.08*Math.sin(Math.PI*C1((t-247.47)/.35)):1;
+  blurred(b+xo*10,()=>{ctx.globalAlpha=a*(1-xo);chipShape(x,y,s*pulse,green,draw)})}}
+
+let PLATE,ACC,ACX,TMP,TCX;
+(async()=>{await document.fonts.load("300 44px GeistL");PLATE=await img(`../mg${M}/anim_v1/frames/f_${pad(FR)}.jpg`);
+ const out=document.getElementById('out'),o=out.getContext('2d');ACC=document.createElement('canvas');ACC.width=W;ACC.height=H;ACX=ACC.getContext('2d');TMP=document.createElement('canvas');TMP.width=W;TMP.height=H;TCX=TMP.getContext('2d');
+ const SF=3;ACX.globalCompositeOperation='lighter';
+ for(let i=0;i<SF;i++){t=TF+(i-(SF-1)/2)/(SF*23.976)*.5*SF/1.5;ctx=TCX;TCX.setTransform(1,0,0,1,0,0);TCX.globalAlpha=1;TCX.filter='none';TCX.clearRect(0,0,W,H);M==17?mg17():mg18();ACX.globalAlpha=1/SF;ACX.drawImage(TMP,0,0)}
+ o.drawImage(PLATE,0,0,W,H);o.drawImage(ACC,0,0);
+ document.title='done'})();
+</script></body></html>

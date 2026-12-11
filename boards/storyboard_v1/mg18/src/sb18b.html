@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- MG18 round 2 storyboard (Akshit 12 Dec 2026: "still not intuitive, not very informative. Bottleneck could be showed in so many different ways. Designing chips
+     could be showed in so many different ways ... give me a storyboard of something other than this ... very cool"). Her line: "AI is getting better at designing
+     chips ... the bottleneck is shifting to ... scalable, sound mathematical proofs that can validate the generated design". Every option shows WHERE the
+     bottleneck is and that it MOVES from design to validation. ?o=A|B|C|D&t= or &i=. White lines/text, green = proven, no panels, no shadow.
+     Layout: right of her until she walks through the gate (dissolve out 240.9), rebuilt on the left from 243.5. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=1;var ctx=document.getElementById('cv').getContext('2d');</script>
+<script src="../../tx/v2/src/lib.js"></script>
+<script src="../../tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,O=q.get('o')||'A';const T=q.get('i')?231.69+(+q.get('i')-1)/FPS:+(q.get('t')||240.2);I=q.get('i')?+q.get('i'):Math.round((T-231.69)*FPS)+1;
+const WH='rgba(255,255,255,.9)',GR=GRNF;
+const HEADS=[['designing chips',232.75],['the bottleneck is shifting',238.83],['sound mathematical proofs',243.5],['validate the generated design',245.75]];
+const g=(d,s)=>Math.exp(-d*d/(2*s*s)),fr=x=>x-Math.floor(x),hash=i=>fr(Math.sin(i*127.1+11.7)*43758.5);
+function heading(){let k=-1;HEADS.forEach((h,i)=>{if(T>=h[1]-.05)k=i});if(k<0)return;const p=cl((T-HEADS[k][1]+.05)/.6);
+  bitsWord(HEADS[k][0],0,-46,40,0,.38,p*.8,21+k*13,{align:'l',wt:400,track:0,spread:.12,col:'#fff'})}
+function label(s,x,y,px=24,col=WH,a=1,al='center'){ctx.save();ctx.globalAlpha=a;font(px,400);ctx.textAlign=al;ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.restore()}
+function sq(x,y,s,col,a=1,fill=0){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.3;ctx.strokeRect(x-s/2,y-s/2,s,s);ctx.strokeRect(x-s/6,y-s/6,s/3,s/3);if(fill){ctx.fillStyle=col;ctx.globalAlpha=a*.4;ctx.fillRect(x-s/2,y-s/2,s,s)}ctx.restore()}
+function check(x,y,s,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=GR;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-s*.5,y);ctx.lineTo(x-s*.15,y+s*.35);ctx.lineTo(x+s*.5,y-s*.4);ctx.stroke();ctx.restore()}
+
+/* A  THE PIPE: design -> validate. The pinch starts on "designing" and opens as AI gets better; on "shifting" it slides to "validate" and the flow jams;
+      proofs open it green and everything pours through. */
+function A(){heading();const L=0,R=540,cy=280,hw=62,openL=EIO(cl((T-233.2)/2.6)),pin=EIO(cl((T-239.5)/.9)),open=EIO(cl((T-244.1)/1.2));
+  // the pinch is one object: it sits at x=150, then travels to x=400 on "shifting"
+  const px=lerp(150,400,EIO(cl((T-239.4)/1.1))),depth=.82*(T<239.4?(1-openL):pin)*(1-open);const w=x=>hw*(1-depth*g(x-px,34));
+  ctx.save();ctx.lineWidth=1.8;[-1,1].forEach(sd=>{ctx.beginPath();for(let x=L;x<=R;x+=5){const y=cy+sd*w(x);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=WH;ctx.stroke()});
+  if(open>0){ctx.strokeStyle=GR;ctx.globalAlpha=open;ctx.lineWidth=2.4;[-1,1].forEach(sd=>{ctx.beginPath();for(let x=300;x<=R;x+=5){const y=cy+sd*w(x);x>300?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()})}ctx.restore();
+  ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.moveTo(275,cy-hw-14);ctx.lineTo(275,cy+hw+14);ctx.stroke();ctx.restore();
+  label('designing',140,cy-hw-26,24);label('validate',405,cy-hw-26,24,open>.5?GR:WH);
+  const v=T<234.5?90:90+230*cl((T-234.5)/1.5),s=T*v,jam=pin*(1-open),N=46;
+  for(let i=0;i<N;i++){let x=fr(hash(i)+s/600)*600-30;if(x<L||x>R)continue;let a=1;
+    if(T<239.4&&x>150)a*=lerp(.18,1,openL);
+    if(jam>0){if(x<400)x=400-(400-x)*(1-jam*.62);else a*=1-jam*.92}
+    const y=cy+(hash(i+99)-.5)*1.5*w(x),green=open>0&&x>400;sq(x,y,14,green?GR:'#fff',a,green?1:0)}
+  if(jam>.3)label('the bottleneck',400,cy+hw+44,24,WH,cl((jam-.3)*2));}
+
+/* B  THE GAP: two progress bars. "designing chips" races to full; "validate" crawls. The gap between them is the bottleneck. Proofs: validate catches up, green. */
+function B(){heading();const X=0,Wd=520,y1=150,y2=330,bh=30;
+  const d=EO(cl((T-232.9)/4.2)),v0=.13*cl((T-233)/9),pv=EIO(cl((T-244.1)/1.8)),v=lerp(v0,1,pv);
+  label('designing chips',X,y1-20,26,WH,1,'left');label('validate',X,y2-20,26,pv>.5?GR:WH,1,'left');
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.2;[y1,y2].forEach(y=>ctx.strokeRect(X,y,Wd,bh));ctx.restore();
+  const n=Math.floor(Wd/26);for(let k=0;k<n;k++){const cx=X+13+k*26;if(cx<X+Wd*d)sq(cx,y1+bh/2,18,'#fff',1);if(cx<X+Wd*v)sq(cx,y2+bh/2,18,pv>0?GR:'#fff',1,pv>0?1:0)}
+  const ga=cl((T-238.9)/.5)*(1-pv);if(ga>0){const xa=X+Wd*v,xb=X+Wd*d;ctx.save();ctx.globalAlpha=ga;ctx.strokeStyle=WH;ctx.lineWidth=1.6;ctx.setLineDash([5,6]);
+    [xa,xb].forEach(x=>{ctx.beginPath();ctx.moveTo(x,y1+bh+8);ctx.lineTo(x,y2-8);ctx.stroke()});ctx.setLineDash([]);
+    const my=(y1+y2+bh)/2;ctx.beginPath();ctx.moveTo(xa+6,my);ctx.lineTo(xb-6,my);ctx.stroke();[[xa+6,1],[xb-6,-1]].forEach(([x,s])=>{ctx.beginPath();ctx.moveTo(x+s*10,my-7);ctx.lineTo(x,my);ctx.lineTo(x+s*10,my+7);ctx.stroke()});ctx.restore();
+    label('the bottleneck',(xa+xb)/2,my-16,26,WH,ga)}
+  check(X+Wd+40,y2+bh/2,30,cl((T-246)/.4))}
+
+/* C  THE INSPECTOR: AI auto-routes a chip in seconds, then dozens of designs stack up; one inspector checks them one at a time (the bottleneck).
+      Proofs: a green proof lattice drops over the whole stack and every design is checked at once. */
+const ROUTES=(()=>{const r=rng(7),R=[];for(let k=0;k<16;k++){const a=[30+Math.floor(r()*8)*30,0],b=[30+Math.floor(r()*8)*30,270];const mx=40+Math.floor(r()*7)*30,my=30+Math.floor(r()*8)*30;
+  R.push(r()<.5?[a,[a[0],my],[mx,my],[mx,b[1]],b]:[[0,a[0]],[my,a[0]],[my,mx],[270,mx]])}return R})();
+function die(x,y,s,col,a,route=1){ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.strokeRect(0,0,s,s);
+  for(let i=0;i<9;i++){const o=s*(i+.5)/9;ctx.beginPath();ctx.moveTo(o,0);ctx.lineTo(o,-9);ctx.moveTo(o,s);ctx.lineTo(o,s+9);ctx.moveTo(0,o);ctx.lineTo(-9,o);ctx.moveTo(s,o);ctx.lineTo(s+9,o);ctx.stroke()}
+  ctx.lineWidth=1.1;const k=s/300;ROUTES.forEach((P,j)=>{const u=cl(route*16-j);if(u<=0)return;let L=0;for(let m=1;m<P.length;m++)L+=Math.hypot(P[m][0]-P[m-1][0],P[m][1]-P[m-1][1]);let left=L*u;
+    ctx.beginPath();ctx.moveTo(P[0][0]*k,P[0][1]*k);for(let m=1;m<P.length&&left>0;m++){const d=Math.hypot(P[m][0]-P[m-1][0],P[m][1]-P[m-1][1]),f=Math.min(1,left/d);ctx.lineTo(lerp(P[m-1][0],P[m][0],f)*k,lerp(P[m-1][1],P[m][1],f)*k);left-=d}ctx.stroke()});ctx.restore()}
+function C(){heading();const s=270,bx=60,by=150,route=cl((T-232.8)/2.2),n=T<236.4?0:Math.min(7,Math.floor((T-236.4)/.22)),lat=cl((T-244.0)/1.4);
+  for(let k=n;k>=1;k--){const kk=k/7,x=bx+k*30,y=by-k*22,ok=lat>0&&lat*8>k;die(x,y,s,ok?GR:'rgba(255,255,255,.55)',.4+.4*(1-kk),1)}
+  const ok0=lat>0||T>241.0;die(bx,by,s,ok0?GR:'#fff',1,route);
+  label('designing chips',bx,by+s+50,24,WH,cl((T-233)/.4)*(1-cl((T-236.4)/.4)),'left');
+  const ins=cl((T-238.9)/.5)*(1-lat);if(ins>0){const ix=bx+s*.5+Math.sin(T*1.3)*60,iy=by+s*.5+Math.cos(T*.9)*50;ctx.save();ctx.globalAlpha=ins;ctx.strokeStyle=WH;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(ix,iy,46,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(ix+33,iy+33);ctx.lineTo(ix+62,iy+62);ctx.stroke();ctx.restore();
+    label('1 at a time',bx,by+s+50,24,WH,ins,'left')}
+  if(lat>0){ctx.save();ctx.strokeStyle=GR;ctx.lineWidth=1.2;const y0=by-7*22-20,y1=by+s+20,yl=lerp(y0,y1,EIO(lat));ctx.globalAlpha=.75;
+    for(let x=bx-20;x<=bx+s+7*30+20;x+=30){ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,yl);ctx.stroke()}for(let y=y0;y<=yl;y+=30){ctx.beginPath();ctx.moveTo(bx-20,y);ctx.lineTo(bx+s+7*30+20,y);ctx.stroke()}ctx.restore();
+    check(bx+s+7*30+60,by+40,40,cl((T-245.8)/.4))}}
+
+/* D  THE WALL (3D): AI-generated chips fly out of the depth toward us, faster and faster. On "the bottleneck" they hit a wall and pile up flat against it.
+      Proofs: the wall becomes a green proof grid, they fly through and turn green. */
+function D(){heading();const VP=[270,250],wallP=.5,cnt=T<236.4?3:3+Math.floor(27*cl((T-236.4)/1.6)),sp=T<236.4?.22:.22+.3*cl((T-236.4)/1.6),wall=cl((T-238.85)/.4),open=EIO(cl((T-244.1)/.8));
+  const wr=300*wallP,wa=wall;ctx.save();ctx.globalAlpha=wa;ctx.strokeStyle=open>0?GR:WH;ctx.lineWidth=2;ctx.strokeRect(VP[0]-wr,VP[1]-wr*.8,wr*2,wr*1.6);
+  if(open>0){ctx.lineWidth=1;ctx.globalAlpha=wa*.7;for(let k=1;k<8;k++){const x=VP[0]-wr+k*wr/4;ctx.beginPath();ctx.moveTo(x,VP[1]-wr*.8);ctx.lineTo(x,VP[1]+wr*.8);ctx.stroke()}for(let k=1;k<6;k++){const y=VP[1]-wr*.8+k*wr*1.6/6;ctx.beginPath();ctx.moveTo(VP[0]-wr,y);ctx.lineTo(VP[0]+wr,y);ctx.stroke()}}
+  ctx.restore();if(wall>.3&&open<1)label('the bottleneck',VP[0],VP[1]+wr*.8+44,24,WH,cl((wall-.3)*2)*(1-open));
+  const items=[];for(let i=0;i<cnt;i++){const side=T<242?1:-1,dir=[side*lerp(-.3,1,hash(i)),lerp(-.75,.75,hash(i+50))];/* fly away from her: outward on her right, toward the left edge after the gate */let p=fr(hash(i+7)+T*sp);const jam=wall*(1-open);let col='#fff',f=0;
+    if(jam>0&&p>wallP){p=lerp(p,wallP-.01*hash(i+3),jam)}if(open>0&&p>wallP){col=GR;f=1}items.push([p,dir,col,f])}
+  items.sort((a,b)=>a[0]-b[0]).forEach(([p,dir,col,f])=>{const e=p*p,x=VP[0]+dir[0]*600*e,y=VP[1]+dir[1]*600*e,s=6+90*e,a=cl(p*5)*cl((1-p)*4);sq(x,y,s,col,a,f)})}
+
+(async()=>{await document.fonts.load("400 40px GeistL");const F=await img(`../anim_v1/frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  // right of her (x 1290) until the gate, rebuilt on the left (x 90) once she has walked past
+  const right=T<242,RX=right?1230:60,RY=230,vis=cl((T-232.6)/.4)*(right?1-cl((T-240.9)/.4):cl((T-243.5)/.4))*(1-cl((T-247.9)/.5));
+  if(vis>0){const L=document.createElement('canvas');L.width=W;L.height=H;const k=ctx;ctx=L.getContext('2d');ctx.translate(RX,RY);ctx.scale(1.25,1.25);({A,B,C,D})[O]();ctx=k;
+    ctx.save();ctx.globalAlpha=vis;if(vis<1)ctx.filter=`blur(${(1-vis)*8}px)`;ctx.drawImage(L,0,0);ctx.restore()}
+  document.title='done'})();
+</script></body></html>

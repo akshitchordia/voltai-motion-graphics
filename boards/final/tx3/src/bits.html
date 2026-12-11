@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Transitions v3 (Akshit 12 Dec 2026: "can we just get the super intelligence with the bit reveal sort of like just above their head without the ... grid style
+     transition"). No white card, no grid. Her word forms from bits just above her head (tracked), holds, falls back to bits and blurs out.
+     ?d=<window dir>&s=<window start s>&i=<frame>&tin=&tout=&w=<word>. 1/10 shutter on the graphics only; footage untouched. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="cv" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;const q=new URLSearchParams(location.search);var I=+(q.get('i')||1);var ctx=document.getElementById('cv').getContext('2d');
+const DIR=q.get('d');</script>
+<script src="../../../storyboard_v1/tx/v2/src/lib.js"></script>
+<script src="../../../storyboard_v1/tx/v2/src/lib2.js"></script>
+<script>
+const FPS=23.976,S0=+q.get('s'),TIN=+q.get('tin'),TOUT=+q.get('tout'),WD=q.get('w'),PX=+(q.get('px')||116);
+let HD,MX;const clp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function headAt(t){const f=clp((t-S0)*FPS,0,HD.length-1),i=Math.floor(f),j=Math.min(HD.length-1,i+1),u=f-i;return[lerp(HD[i][0],HD[j][0],u),lerp(HD[i][1],HD[j][1],u)]}
+function drawAt(t){const pin=cl((t-TIN)/.6),pout=cl((t-TOUT)/.45);if(pin<=0||pout>=1)return null;
+  const [hx,ht]=headAt(t),u=pin*.8*(1-pout);
+  const L=document.createElement('canvas');L.width=W;L.height=H;const k=ctx;ctx=L.getContext('2d');ctx.shadowColor='rgba(0,0,0,.3)';ctx.shadowBlur=16;
+  font(PX,400);const ww=ctx.measureText(WD).width,x=clp(lerp(MX,hx,.6),80+ww/2,W-80-ww/2),y=Math.max(PX+30,ht-46);
+  bitsWord(WD,x,y,PX,0,.38,u,41,{wt:400,track:0,spread:.12,col:'#fff'});ctx=k;return {L,a:1-pout,b:pout*8}}
+(async()=>{await new Promise(r=>{const e=document.createElement('script');e.src=`file:///${DIR}/head.js`;e.onload=r;e.onerror=r;document.head.appendChild(e)});HD=window.HEAD;MX=HD.reduce((a,b)=>a+b[0],0)/HD.length;await document.fonts.load("400 40px GeistL");const F=await img(`file:///${DIR}/frames/f_${pad(I)}.jpg`);ctx.drawImage(F,0,0,W,H);
+  const T=S0+(I-1)/FPS,N=8,acc=document.createElement('canvas');acc.width=W;acc.height=H;const ac=acc.getContext('2d');ac.globalCompositeOperation='lighter';
+  for(let j=0;j<N;j++){const r=drawAt(T-.05+.1*j/(N-1));if(!r)continue;ac.save();ac.globalAlpha=r.a/N;if(r.b>.3)ac.filter=`blur(${r.b}px)`;ac.drawImage(r.L,0,0);ac.restore()}
+  ctx.drawImage(acc,0,0);document.title='done'})();
+</script></body></html>

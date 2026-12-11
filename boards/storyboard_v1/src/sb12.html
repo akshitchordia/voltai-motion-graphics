@@ -1,0 +1,218 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI storyboard stills for MG12a (safety vs liveness) and MG12b (deadlocks, livelocks, starvation; "scales liveness as well as safety"), four options each, four keys each.
+     Akshit 11 Dec 2026: "lets work on MG12a and 12b give me couple of motion graphic variations for them and ill select from that use REFERENCE_LAUNCH_VIDEOS_v1.md".
+     NEW BASE (BASE_v2.md): frames from base_proxy/final_proxy_1080p.mp4, times are new-base seconds (NEW = OLD - 17.393).
+     ?m=12a|12b&o=A-D&k=1-4
+     MG12a right (she is centre, x 530-1410; the door sits behind the graphic): k1 160.9 "What safety proves", k2 162.8 "nothing bad ever happens", k3 165.6 "something good", k4 167.6 "will eventually happen".
+     MG12b right (she walks out of the door and stands centre-left, x 370-1250): k1 172.1 "deadlocks", k2 173.6 "livelocks", k3 174.7 "starvation", k4 179.6 "as well as it can scale safety".
+     Library copied from src/sb1011.html (same CL look: white = information, green = proven, red = bug; site grid on the graphic side; her cut-out on top). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg,#cv,#sv,#her,#sv2{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg"><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="9" flood-color="#000" flood-opacity=".3"/></filter></defs></svg>
+<canvas id="her" width="1920" height="1080"></canvas>
+<svg id="sv2" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="sh2" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter></defs></svg>
+<script>
+const q=new URLSearchParams(location.search),M=q.get('m')||'12a',OPT=q.get('o')||'A',K=+(q.get('k')||1);
+const KI=M=='12a'?K:K+4,SIDE='R';
+const bg=document.getElementById('bg');bg.src=`../mg12/kf/k${KI}.jpg`;
+const mt=new Image();mt.src=`../mg12/matte/k${KI}.png`;
+const sv=document.getElementById('sv'),sv2=document.getElementById('sv2'),ctx=document.getElementById('cv').getContext('2d'),NS='http://www.w3.org/2000/svg',SANS="'GeistL',Geist,sans-serif";
+const RED='#E2603F',GRN='#2FB283',GL='120,222,182';
+const cl=x=>Math.max(0,Math.min(1,x)),EX=x=>x>=1?1:1-Math.pow(2,-10*x),mix=(a,b,m)=>a+(b-a)*m,f1=n=>n.toFixed(1);
+function el(n,a,par=sv){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);par.appendChild(e);return e}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const BLUR={};function blurId(sd){const q=Math.round(sd*2)/2;if(q<.5)return null;const id='bl'+String(q).replace('.','_');if(!BLUR[id]){const f=el('filter',{id,x:'-50%',y:'-50%',width:'200%',height:'200%'},sv.querySelector('defs'));el('feGaussianBlur',{stdDeviation:q},f);BLUR[id]=1}return id}
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const shRect=(x0,y0,x1,y1)=>resample([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+const FOC=1500,RAD=Math.PI/180;
+function mkPR(p){const ct=Math.cos(p.tilt*RAD),st=Math.sin(p.tilt*RAD),cz=Math.cos(p.spin*RAD),sz=Math.sin(p.spin*RAD);
+ return(u,v,h=0)=>{u=(u-(p.ou||0))*p.s;v=(v-(p.ov||0))*p.s;h*=p.s;const X=u*cz-v*sz,Y=u*sz+v*cz,Zh=-h,Y2=Y*ct+Zh*st,Z2=-Y*st+Zh*ct,kk=FOC/(FOC+Z2);return[p.x+X*kk,p.y+Y2*kk,Z2]}}
+let PR;
+const dP=(P,h=0)=>'M'+P.map(p=>{const s=PR(p[0],p[1],h);return f1(s[0])+','+f1(s[1])}).join(' L')+' Z';
+const dL=(pts,h=0)=>'M'+pts.map(p=>{const s=PR(p[0],p[1],p[2]!==undefined?p[2]:h);return f1(s[0])+','+f1(s[1])}).join(' L');
+function seg(par,a,b,o){const A=PR(a[0],a[1],a[2]||0),B=PR(b[0],b[1],b[2]||0);return el('line',Object.assign({x1:f1(A[0]),y1:f1(A[1]),x2:f1(B[0]),y2:f1(B[1]),'stroke-linecap':'round'},o),par)}
+function box(par,u,v,s,h,o){const P=shRect(u-s,v-s,u+s,v+s);if(h>.5){el('path',{d:dP(P,0),fill:o.side||'none',stroke:o.edge||o.stroke,'stroke-width':o.lw*.8},par);[0,18,36,54].forEach(i=>seg(par,[P[i][0],P[i][1],0],[P[i][0],P[i][1],h],{stroke:o.edge||o.stroke,'stroke-width':o.lw*.8}))}
+ el('path',{d:dP(P,h),fill:o.fill||'none',stroke:o.stroke,'stroke-width':o.lw,'stroke-linejoin':'round'},par)}
+
+// ---------- site-exact grid on the graphic side (right) ----------
+const GS1=1920/1440,PAD=76.8,GC=(1920-2*PAD)/22,R_P=220*GS1,PU=60*GS1,R_L=280*GS1,R_D=168*GS1,COLS=23,ROWS=Math.ceil(1080/GC)+5;
+function grid(G,fx,fy){const mask=x=>cl((x-1180)/240)*G;const pt=[];
+ for(let i=0;i<COLS;i++){pt[i]=[];for(let j=0;j<ROWS;j++){const bx=PAD+i*GC,by=-2*GC+j*GC,dx=bx-fx,dy=by-fy,d=Math.hypot(dx,dy);let x=bx,y=by;if(d<R_P&&d>0){const h=Math.pow(1-d/R_P,3),a=Math.atan2(dy,dx);x+=Math.cos(a)*h*PU;y+=Math.sin(a)*h*PU}pt[i][j]={x,y}}}
+ const gr=ctx.createRadialGradient(fx,fy,0,fx,fy,R_L);gr.addColorStop(0,`rgba(255,255,255,${.05*G})`);gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080);
+ const sg=(a,b)=>{const x=(a.x+b.x)/2,y=(a.y+b.y)/2,m=mask(x);if(m<=.005)return;const d=Math.hypot(x-fx,y-fy);let kk=0;if(d<R_L){const g=1-d/R_L;kk=.25*g*g}ctx.lineWidth=kk>.01?1.1:.9;ctx.strokeStyle=`rgba(255,255,255,${((.15+kk)*m).toFixed(3)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()};
+ for(let j=0;j<ROWS;j++)for(let i=0;i<COLS-1;i++)sg(pt[i][j],pt[i+1][j]);for(let i=0;i<COLS;i++)for(let j=0;j<ROWS-1;j++)sg(pt[i][j],pt[i][j+1]);
+ for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){const p=pt[i][j],d=Math.hypot(p.x-fx,p.y-fy);if(d>=R_D)continue;const f=1-d/R_D,g=f*f*.5*mask(p.x);if(g<=.02)continue;ctx.fillStyle=`rgba(255,255,255,${g})`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()}}
+function plane(par,P,sd=0,op=1){PR=mkPR(P);const A=PR(0,0),X=PR(1,0),Y=PR(0,1),b=blurId(sd);return el('g',Object.assign({transform:`matrix(${(X[0]-A[0]).toFixed(4)},${(X[1]-A[1]).toFixed(4)},${(Y[0]-A[0]).toFixed(4)},${(Y[1]-A[1]).toFixed(4)},${f1(A[0])},${f1(A[1])})`,opacity:op},b?{filter:`url(#${b})`}:{}),par)}
+function T_(par,x,y,str,o={}){const e=el('text',Object.assign({x,y,'font-family':SANS,'font-size':o.size||24,'font-weight':o.w||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.2,opacity:o.op??1,'font-variant-numeric':'tabular-nums'},o.anchor?{'text-anchor':o.anchor}:{},o.stroke?{stroke:o.stroke,'stroke-width':o.sw||1.4}:{}),par);e.textContent=str;return e}
+const TICK=(par,x,y,s,col,w=2.4)=>el('path',{d:`M${x-s*.5},${y} l${s*.35},${s*.35} l${s*.65},${-s*.7}`,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},par);
+const XMARK=(par,x,y,s,col,w=2.6)=>{el('line',{x1:x-s,y1:y-s,x2:x+s,y2:y+s,stroke:col,'stroke-width':w,'stroke-linecap':'round'},par);el('line',{x1:x-s,y1:y+s,x2:x+s,y2:y-s,stroke:col,'stroke-width':w,'stroke-linecap':'round'},par)};
+const G2=`rgb(${GL})`,GF=a=>`rgba(47,178,131,${a})`,WF=a=>`rgba(255,255,255,${a})`,RF=a=>`rgba(226,96,63,${a})`;
+function ringP(par,x,y,r0,r1,col=RED){[0,.33,.66].forEach(p=>{const r=mix(r0,r1,EX(p));el('circle',{cx:x,cy:y,r,fill:'none',stroke:col,'stroke-width':1.6,opacity:((1-p)*.9).toFixed(2)},par)})}
+// arrowhead at (x,y) pointing along angle a
+function head(par,x,y,a,col,s=9,w=1.8){el('path',{d:`M${f1(x-s*Math.cos(a-.42))},${f1(y-s*Math.sin(a-.42))} L${f1(x)},${f1(y)} L${f1(x-s*Math.cos(a+.42))},${f1(y-s*Math.sin(a+.42))}`,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},par)}
+function arrow(par,x1,y1,x2,y2,col,o={}){el('line',Object.assign({x1,y1,x2,y2,stroke:col,'stroke-width':o.w||1.8,'stroke-linecap':'round'},o.dash?{'stroke-dasharray':o.dash}:{}),par);head(par,x2,y2,Math.atan2(y2-y1,x2-x1),col,o.s||9,o.w||1.8)}
+function carrow(par,x1,y1,cx,cy,x2,y2,col,o={}){el('path',Object.assign({d:`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`,fill:'none',stroke:col,'stroke-width':o.w||1.8,'stroke-linecap':'round'},o.dash?{'stroke-dasharray':o.dash}:{}),par);head(par,x2,y2,Math.atan2(y2-cy,x2-cx),col,o.s||9,o.w||1.8)}
+const arcD=(cx,cy,r,a0,a1)=>{const p0=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)],p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)],big=Math.abs(a1-a0)>Math.PI?1:0;return`M${f1(p0[0])},${f1(p0[1])} A${r},${r} 0 ${big},${a1>a0?1:0} ${f1(p1[0])},${f1(p1[1])}`};
+// a ring of n states with clockwise arrows; returns the state centres (and their angles)
+function stateRing(par,cx,cy,r,n,o={}){const pts=[],sr=o.sr||11,d=(sr+5)/r;for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*2*Math.PI;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a),a])}
+ pts.forEach((p,i)=>{const a0=p[2]+d,a1=pts[(i+1)%n][2]+(i==n-1?2*Math.PI:0)-d;el('path',{d:arcD(cx,cy,r,a0,a1),fill:'none',stroke:WF(.55),'stroke-width':1.3},par);const hx=cx+r*Math.cos(a1),hy=cy+r*Math.sin(a1);head(par,hx,hy,a1+Math.PI/2,WF(.7),7,1.3)});
+ pts.forEach(p=>el('circle',{cx:f1(p[0]),cy:f1(p[1]),r:sr,fill:'rgba(255,255,255,.07)',stroke:WF(.85),'stroke-width':1.4},par));return pts}
+// the header: item number, item name, her clause (wrapped lines)
+function header(x,lines){T_(sv2,x,236,'3',{size:26,op:.6});T_(sv2,x+32,236,'Liveness',{size:52});lines.forEach((s,i)=>T_(sv2,x+34,282+i*34,s,{size:28,op:.85}))}
+const HX={'12a':1450,'12b':1300}[M];
+const CLAUSE={'12a':[['What safety proves'],['nothing bad ever happens'],['What liveness proves is','something good'],['something good will','eventually happen']],
+ '12b':[['problems like deadlocks'],['deadlocks, livelocks'],['livelocks, starvation'],['bitlevel scales liveness','as well as it can scale safety']]}[M][K-1];
+
+// ======================= MG12a · SAFETY VS LIVENESS (right) =======================
+// A · TWO LOOPS ON ONE CANVAS: a run laps a ring of states; safety's red state is never reached; the camera travels down to liveness's ring, whose run leaves and lands on green
+function m12aA(root){const g=plane(root,{x:1468,y:372,s:1,tilt:6,spin:-2}),S=[120,104,82],L=[130,300,96],dimS=K>=3?.45:1;
+ const sg=el('g',Object.assign({opacity:dimS},K>=3?{transform:'scale(.6)'}:{}),g);const P=stateRing(sg,S[0],S[1],S[2],5);
+ const bad=[350,30];el('line',{x1:P[1][0]+12,y1:P[1][1]-6,x2:bad[0]-16,y2:bad[1]+4,stroke:WF(.45),'stroke-width':1.4,'stroke-dasharray':'4 5'},sg);
+ el('circle',{cx:bad[0],cy:bad[1],r:15,fill:RF(.25),stroke:RED,'stroke-width':1.8},sg);T_(sg,bad[0],bad[1]-26,'bad',{size:20,anchor:'middle',op:.9});
+ // the run: K1 one lap so far, K2 laps on and on (the ring wears in)
+ if(K==1){el('path',{d:arcD(S[0],S[1],S[2],-Math.PI/2,Math.PI*.55),fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},sg);const a=Math.PI*.55;el('circle',{cx:S[0]+S[2]*Math.cos(a),cy:S[1]+S[2]*Math.sin(a),r:6,fill:'#fff'},sg)}
+ if(K>=2){[[0,.35],[7,.6],[14,1]].forEach(([dr,op])=>el('circle',{cx:S[0],cy:S[1],r:S[2]-dr+7,fill:'none',stroke:WF(op*.55),'stroke-width':1.4},sg));el('circle',{cx:S[0]+S[2]*Math.cos(1.1),cy:S[1]+S[2]*Math.sin(1.1),r:6,fill:'#fff'},sg);
+  const mx=(P[1][0]+bad[0])/2,my=(P[1][1]+bad[1])/2-2;el('line',{x1:mx-10,y1:my-14,x2:mx+8,y2:my+14,stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},sg);T_(sg,bad[0]+22,bad[1]+44,'never',{size:20,anchor:'end',op:.9});T_(sg,S[0],S[1]+8,'∞',{size:26,anchor:'middle',op:.8})}
+ T_(sg,0,S[1]+S[2]+52,'Safety',{size:40});T_(sg,0,S[1]+S[2]+82,'nothing bad ever happens',{size:20,op:.8});if(K>=2)TICK(sg,142,S[1]+S[2]+40,22,G2);
+ if(K>=3){const lg=el('g',{},g),Q=stateRing(lg,L[0],L[1],L[2],5,{sr:13}),good=[360,L[1]+118];
+  el('line',{x1:Q[2][0]+13,y1:Q[2][1]+6,x2:good[0]-17,y2:good[1]-6,stroke:K>=4?G2:WF(.6),'stroke-width':K>=4?3:1.4},lg);
+  if(K==3){el('path',{d:arcD(L[0],L[1],L[2],-Math.PI/2,Math.PI*1.2),fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},lg);const a=Math.PI*1.2;el('circle',{cx:L[0]+L[2]*Math.cos(a),cy:L[1]+L[2]*Math.sin(a),r:6,fill:'#fff'},lg);
+   el('circle',{cx:good[0],cy:good[1],r:15,fill:'none',stroke:G2,'stroke-width':1.8},lg)}
+  if(K>=4){[[0,.35],[7,.6]].forEach(([dr,op])=>el('circle',{cx:L[0],cy:L[1],r:L[2]-dr+7,fill:'none',stroke:WF(op*.55),'stroke-width':1.4},lg));el('path',{d:arcD(L[0],L[1],L[2],Q[1][2],Q[2][2]),fill:'none',stroke:G2,'stroke-width':3},lg);
+   el('circle',{cx:good[0],cy:good[1],r:15,fill:G2,stroke:G2,'stroke-width':1.8},lg);ringP(lg,good[0],good[1],18,52,G2);T_(lg,good[0],good[1]-30,'good',{size:20,op:.9,anchor:'middle'});TICK(lg,178,L[1]+L[2]+40,22,G2)}
+  else T_(lg,good[0],good[1]-30,'good',{size:20,op:.85,anchor:'middle'});
+  T_(lg,0,L[1]+L[2]+52,'Liveness',{size:40});T_(lg,0,L[1]+L[2]+82,'something good will eventually happen',{size:20,op:.8})}
+ return K>=3?[1600,780]:[1600,480]}
+// B · EVERY RUN, THROUGH TIME: runs are lines moving right; safety: none ever enters the red band, out to ∞; liveness: every line wanders, then each one touches green, some late
+function m12aB(root){const g=plane(root,{x:1462,y:372,s:1,tilt:6,spin:-2}),W=410,dimS=K>=3?.42:1;
+ const sg=el('g',Object.assign({opacity:dimS},K>=3?{transform:'scale(.6)'}:{}),g);el('rect',{x:0,y:0,width:W,height:30,fill:RF(.24)},sg);el('line',{x1:0,y1:30,x2:W,y2:30,stroke:RED,'stroke-width':1.6,'stroke-dasharray':'6 5'},sg);T_(sg,W-8,22,'bad',{size:20,anchor:'end',fill:'#fff',op:.95});
+ el('line',{x1:0,y1:176,x2:W,y2:176,stroke:WF(.7),'stroke-width':1.3},sg);for(let x=0;x<=W;x+=41)el('line',{x1:x,y1:172,x2:x,y2:180,stroke:WF(.6)},sg);T_(sg,W-30,166,'time →',{size:17,anchor:'end',op:.65});T_(sg,W,198,K>=2?'∞':'',{size:20,anchor:'end',op:.85});
+ const xe=K==1?236:W;for(let i=0;i<5;i++){const R=rng(11+i);let y=110+i*9,d=`M0,${y}`;for(let x=6;x<=xe;x+=6){y+=(R()-.5)*16;y=Math.max(52,Math.min(162,y));d+=` L${x},${y.toFixed(1)}`}el('path',{d,fill:'none',stroke:WF(.85),'stroke-width':1.9,'stroke-linejoin':'round'},sg);el('circle',{cx:xe,cy:y,r:4,fill:'#fff'},sg)}
+ if(K>=2){T_(sg,6,54,'no run, at any step',{size:19,op:.9});TICK(sg,142,214,22,G2)}
+ T_(sg,0,226,'Safety',{size:40});T_(sg,0,256,'nothing bad ever happens',{size:20,op:.8});
+ if(K>=3){const lg=el('g',{},g),y0=196;el('rect',{x:0,y:y0,width:W,height:30,fill:GF(.2)},lg);el('line',{x1:0,y1:y0+30,x2:W,y2:y0+30,stroke:G2,'stroke-width':1.6},lg);T_(lg,W-8,y0+22,'good',{size:20,anchor:'end',op:.95});
+  el('line',{x1:0,y1:y0+176,x2:W,y2:y0+176,stroke:WF(.7),'stroke-width':1.3},lg);for(let x=0;x<=W;x+=41)el('line',{x1:x,y1:y0+172,x2:x,y2:y0+180,stroke:WF(.6)},lg);T_(lg,W-30,y0+166,'time →',{size:17,anchor:'end',op:.65});
+  const hits=[86,170,236,312,392],lim=K==3?150:W;
+  hits.forEach((hx,i)=>{const R=rng(31+i);let w=y0+130+i*5,d=`M0,${w}`,yy=w;const end=Math.min(hx,lim);for(let x=6;x<=end;x+=6){w+=(R()-.5)*16;w=Math.max(y0+64,Math.min(y0+165,w));const m=Math.pow(x/hx,3);yy=mix(w,y0+31,m);d+=` L${x},${yy.toFixed(1)}`}
+   const hit=hx<=lim;el('path',{d,fill:'none',stroke:WF(.85),'stroke-width':1.9,'stroke-linejoin':'round'},lg);el('circle',{cx:end,cy:hit?y0+31:yy,r:hit?6:4,fill:hit?G2:'#fff'},lg);if(hit&&i==4&&K>=4){ringP(lg,end,y0+31,8,40,G2);T_(lg,end-8,y0+66,'eventually',{size:20,anchor:'end',fill:G2})}});
+  if(K>=4)TICK(lg,178,y0+214,22,G2);
+  T_(lg,0,y0+226,'Liveness',{size:40});T_(lg,0,y0+256,'something good will eventually happen',{size:20,op:.8})}
+ return K>=3?[1640,760]:[1640,480]}
+// C · THE FLOOR, PARTLY BEHIND HER (MG05's floor comes back): safety fences the bad tile and the run laps around it forever; liveness turns the floor, a green tile far off, the run wanders and lands, the tile rises
+function m12aC(root){const live=K>=3,Nn=7,C=44,half=Nn*C/2;PR=mkPR({x:1570,y:600,s:1.28,tilt:58,spin:live?-48:-26});const g=el('g',{},root);
+ const ctr=(i,j)=>[-half+(i+.5)*C,-half+(j+.5)*C],BAD=[5,1],GOOD=[6,6];
+ const R=rng(live?9:4),visited=new Set();
+ // the run: lists of tile steps (never the bad tile)
+ const loopA=[[1,5],[1,4],[1,3],[2,2],[3,2],[4,3],[4,4],[3,5],[2,5],[1,5]],loopB=[[0,6],[0,4],[1,2],[2,1],[3,0],[4,1],[4,2],[5,3],[6,4],[5,5],[4,6],[2,6],[0,6]],loopC=[[2,4],[3,3],[4,2],[6,2],[6,0],[4,0],[3,1],[2,3],[2,4]];
+ const runs=live?(K==3?[[[0,1],[1,1],[2,2],[2,3],[1,4],[1,5],[2,5],[3,4],[3,3]]]:[[[0,1],[1,1],[2,2],[2,3],[1,4],[1,5],[2,5],[3,4],[3,3],[4,3],[5,4],[5,5],[6,6]]]):(K==1?[loopA.slice(0,7)]:[loopA,loopB,loopC]);
+ runs.forEach(r=>r.forEach(([i,j])=>visited.add(i+','+j)));
+ el('path',{d:dP(shRect(-half-8,-half-8,half+8,half+8),0),fill:'rgba(255,255,255,.04)',stroke:WF(.5),'stroke-width':1.2},g);
+ for(let i=0;i<Nn;i++)for(let j=0;j<Nn;j++){const isBad=!live&&i==BAD[0]&&j==BAD[1],isGood=live&&i==GOOD[0]&&j==GOOD[1];if(isGood&&K>=4)continue;
+  el('path',{d:dP(shRect(-half+i*C+3,-half+j*C+3,-half+(i+1)*C-3,-half+(j+1)*C-3),0),fill:isBad?RF(.55):isGood?GF(.12):visited.has(i+','+j)?WF(.16):'none',stroke:isBad?RED:isGood?G2:WF(.3),'stroke-width':isBad||isGood?1.6:1},g)}
+ if(!live){const [u,v]=ctr(...BAD),s=C/2-1,fh=34;const P=shRect(u-s,v-s,u+s,v+s);[0,18,36,54].forEach(q=>seg(g,[P[q][0],P[q][1],0],[P[q][0],P[q][1],fh],{stroke:WF(.9),'stroke-width':1.6}));el('path',{d:dP(P,fh),fill:RF(.08),stroke:WF(.9),'stroke-width':1.6},g);
+  for(let h=8;h<fh;h+=9)el('path',{d:dP(P,h),fill:'none',stroke:WF(.35),'stroke-width':.9},g)}
+ runs.forEach((r,ri)=>{const pts=r.map(([i,j])=>{const c=ctr(i,j);return[c[0],c[1],2]});el('path',{d:dL(pts),fill:'none',stroke:live&&K>=4&&ri==0?G2:WF(ri==runs.length-1?1:.5),'stroke-width':ri==runs.length-1?2.6:1.6,'stroke-linejoin':'round'},g);
+  if(ri==runs.length-1&&!(live&&K>=4)){const e=PR(...pts[pts.length-1]);el('circle',{cx:e[0],cy:e[1],r:6,fill:'#fff'},g)}});
+ if(live&&K>=4){const [u,v]=ctr(...GOOD);box(g,u,v,C/2-3,46,{fill:GF(.5),side:GF(.25),stroke:G2,edge:GF(.8),lw:1.6});const t=PR(u,v,46);ringP(g,t[0],t[1],14,58,G2)}
+ // labels: right column, clear of her
+ const lx=1460,ly=870;if(!live){T_(sv2,lx,ly,'Safety',{size:40});T_(sv2,lx,ly+32,'nothing bad ever happens',{size:22,op:.85});if(K>=2){TICK(sv2,lx+142,ly-12,22,G2);const p=PR(...ctr(...BAD),34);el('line',{x1:p[0],y1:p[1]-8,x2:p[0],y2:p[1]-58,stroke:RED,'stroke-width':1.6},sv2);T_(sv2,p[0]+8,p[1]-62,'never reached',{size:22})}}
+ else{T_(sv2,lx,ly,'Liveness',{size:40});T_(sv2,lx,ly+32,'something good will eventually happen',{size:22,op:.85});if(K>=4)TICK(sv2,lx+178,ly-12,22,G2);if(K==3){const p=PR(...ctr(...GOOD),0);T_(sv2,p[0]-10,p[1]+46,'good',{size:22,fill:G2,anchor:'middle'})}}
+ return PR(0,0,0)}
+// D · ALWAYS AND EVENTUALLY: the two operators of the logic itself, □ ¬bad and ◇ good; a scanner checks every step out to ∞, then passes plain steps until one far step turns green; her key words land big
+function m12aD(root){const g=plane(root,{x:1462,y:356,s:1,tilt:6,spin:-2}),dimS=K>=3?.42:1;
+ const sg=el('g',Object.assign({opacity:dimS},K>=3?{transform:'scale(.6)'}:{}),g);el('rect',{x:2,y:6,width:50,height:50,fill:'none',stroke:'#fff','stroke-width':3},sg);T_(sg,74,-4,'always',{size:18,op:.65,ls:1});T_(sg,72,50,'¬ bad',{size:48});
+ el('line',{x1:72,y1:58,x2:400,y2:58,stroke:WF(.22),'stroke-width':1},sg);T_(sg,400,-4,'□ ¬bad',{size:18,anchor:'end',op:.55});
+ T_(sg,0,128,'nothing bad',{size:58,w:460});T_(sg,0,166,'ever happens',{size:32,op:.9});
+ const tl=(par,y,upto,mode)=>{for(let i=0;i<=10;i++){const x=i*36;el('line',{x1:x,y1:y-7,x2:x,y2:y+7,stroke:WF(.75),'stroke-width':1.4},par);if(mode=='all'&&i<=upto)TICK(par,x,y-22,14,G2,2.2)}el('line',{x1:0,y1:y,x2:384,y2:y,stroke:WF(.6),'stroke-width':1.2},par);T_(par,0,y+30,'step 0',{size:17,op:.6});T_(par,410,y+8,'…∞',{size:22,anchor:'end',op:.85})};
+ tl(sg,212,K==1?5:10,'all');if(K==1){el('rect',{x:198,y:180,width:16,height:52,fill:WF(.14),stroke:G2,'stroke-width':1},sg)}if(K>=2){T_(sg,408,252,'every step, forever',{size:18,anchor:'end',fill:G2});TICK(sg,422,212,14,G2,2)}
+ if(K>=3){const lg=el('g',{},g),y0=190;el('rect',{x:2,y:y0+6,width:36,height:36,fill:'none',stroke:'#fff','stroke-width':3,transform:`rotate(45 20 ${y0+24})`},lg);T_(lg,74,y0-4,'eventually',{size:18,op:.65,ls:1});T_(lg,72,y0+50,'good',{size:48,fill:K>=4?G2:'#fff'});
+  el('line',{x1:72,y1:y0+58,x2:400,y2:y0+58,stroke:WF(.22),'stroke-width':1},lg);T_(lg,400,y0-4,'◇ good',{size:18,anchor:'end',op:.55});
+  T_(lg,0,y0+108,'something good will',{size:32,op:.9});const ev=T_(lg,0,y0+166,'eventually',{size:62,w:480,fill:K>=4?G2:'#fff'});T_(lg,322,y0+166,'happen',{size:32,op:.9});
+  tl(lg,y0+216,0,'none');if(K==3)el('rect',{x:162,y:y0+184,width:16,height:52,fill:WF(.14),stroke:WF(.6),'stroke-width':1},lg);
+  if(K>=4){const x=9*36;el('circle',{cx:x,cy:y0+216,r:8,fill:G2},lg);ringP(lg,x,y0+216,10,42,G2);TICK(lg,x,y0+192,16,G2,2.4);T_(lg,x-14,y0+254,'one step, eventually',{size:18,anchor:'end',fill:G2})}}
+ return K>=3?[1640,760]:[1640,470]}
+
+// ======================= MG12b · THE PROBLEMS IT SOLVES, AND "SCALES LIVENESS AS WELL AS SAFETY" (right) =======================
+const SUB={dead:'each waits on the other, forever',live:'always busy, never done',starve:'one request is never served'};
+function iconDead(par,cx,cy,col){el('circle',{cx:cx-24,cy,r:11,fill:'none',stroke:'#fff','stroke-width':1.6},par);el('circle',{cx:cx+24,cy,r:11,fill:'none',stroke:'#fff','stroke-width':1.6},par);carrow(par,cx-16,cy-10,cx,cy-32,cx+16,cy-10,col,{s:7,w:1.8});carrow(par,cx+16,cy+10,cx,cy+32,cx-16,cy+10,col,{s:7,w:1.8})}
+function iconLive(par,cx,cy,col){[[-22,.25],[22,.25],[-11,.5],[11,.5],[0,1]].forEach(([dx,op])=>el('circle',{cx:cx+dx,cy,r:7,fill:WF(op)},par));el('path',{d:arcD(cx,cy,30,-Math.PI*.9,Math.PI*.6),fill:'none',stroke:col,'stroke-width':1.6},par);head(par,cx+30*Math.cos(Math.PI*.6),cy+30*Math.sin(Math.PI*.6),Math.PI*.6+Math.PI/2,col,7,1.6)}
+function iconStarve(par,cx,cy,col,ok){el('rect',{x:cx-34,y:cy-30,width:68,height:9,rx:2,fill:WF(.8)},par);[-27,-9,9,27].forEach((dx,i)=>{const last=i==3;el('circle',{cx:cx+dx,cy:cy+22,r:6,fill:last&&!ok?col:WF(.9)},par);if(!last||ok)el('line',{x1:cx+dx,y1:cy+14,x2:cx+dx,y2:cy-18,stroke:last?G2:WF(.6),'stroke-width':1.4},par);else el('line',{x1:cx+dx,y1:cy+14,x2:cx+dx,y2:cy-6,stroke:col,'stroke-width':1.4,'stroke-dasharray':'3 3'},par)})}
+// A · ONE SPINE, THREE ROWS: each problem lands on her word as a row with a small working drawing; earlier rows dim; then all three tick green and two equal bars say "as well as"
+function m12bA(root){const g=plane(root,{x:1330,y:366,s:1,tilt:6,spin:-2}),rows=[['Deadlock',SUB.dead,iconDead],['Livelock',SUB.live,iconLive],['Starvation',SUB.starve,iconStarve]],act=K-1,done=K>=4,yy=i=>34+i*134;
+ const last=done?2:act;el('line',{x1:0,y1:0,x2:0,y2:yy(last)+(done?60:30),stroke:done?G2:WF(.5),'stroke-width':1.4},g);
+ rows.forEach(([w,s,ic],i)=>{if(i>last)return;const y=yy(i),on=i==act&&!done,op=done?.95:on?1:.42,rg=el('g',{opacity:op},g);
+  el('circle',{cx:0,cy:y,r:7,fill:done?G2:on?'#fff':'none',stroke:done?G2:'#fff','stroke-width':1.4},rg);
+  el('rect',{x:30,y:y-46,width:92,height:92,rx:6,fill:WF(.05),stroke:WF(.35),'stroke-width':1},rg);const ig=el('g',{transform:`translate(76 ${y}) scale(1.3) translate(-76 ${-y})`},rg);ic(ig,76,y,done?G2:RED,done);
+  const tw=T_(rg,146,y+4,w,{size:44});T_(rg,148,y+36,s,{size:21,op:.8});if(done)TICK(rg,146+tw.getComputedTextLength()+24,y-8,20,G2)});
+ if(done){const y=yy(2)+120;T_(g,0,y,'bitlevel',{size:26,fill:G2,w:420});T_(g,104,y,'scales both, the same',{size:20,op:.8});
+  [['Safety',0],['Liveness',1]].forEach(([n,i])=>{const by=y+40+i*44;T_(g,0,by+8,n,{size:22});el('rect',{x:112,y:by-6,width:380,height:12,rx:6,fill:GF(.85)},g)});el('line',{x1:492,y1:y+18,x2:492,y2:y+98,stroke:WF(.8),'stroke-width':1.4,'stroke-dasharray':'4 4'},g);T_(g,492,y+120,'large designs',{size:16,anchor:'end',op:.7})}
+ return[1600,620]}
+// B · ONE SHAPE, THREE FAILURES (shape morph): two processes and two locks jam in a red cycle; the same two shuffle forever; they become four requesters at one resource, one never served; then the proof serves everyone
+function m12bB(root){const g=plane(root,{x:1330,y:360,s:1,tilt:6,spin:-2}),cx=260,done=K>=4;
+ const names=['Deadlock','Livelock','Starvation'],subs=[SUB.dead,SUB.live,SUB.starve];
+ if(!done){T_(g,0,40,names[K-1],{size:52});T_(g,2,74,subs[K-1],{size:20,op:.8})}else{T_(g,0,40,'Every request,',{size:40});T_(g,0,82,'eventually served',{size:40,fill:G2})}
+ const dg=el('g',{},g);
+ if(K==1){const A=[cx-120,280],B=[cx+120,280],L1=[cx,170],L2=[cx,390];
+  [[A,'A'],[B,'B']].forEach(([p,n])=>{el('circle',{cx:p[0],cy:p[1],r:30,fill:WF(.06),stroke:'#fff','stroke-width':1.8},dg);T_(dg,p[0],p[1]+8,n,{size:24,anchor:'middle'})});
+  [[L1,'lock 1'],[L2,'lock 2']].forEach(([p,n])=>{el('rect',{x:p[0]-22,y:p[1]-22,width:44,height:44,rx:4,fill:WF(.06),stroke:'#fff','stroke-width':1.8},dg);T_(dg,p[0]+34,p[1]+6,n,{size:16,op:.7})});
+  el('line',{x1:A[0]+20,y1:A[1]-22,x2:L1[0]-22,y2:L1[1]+10,stroke:WF(.8),'stroke-width':2.4},dg);el('line',{x1:B[0]-20,y1:B[1]+22,x2:L2[0]+22,y2:L2[1]-10,stroke:WF(.8),'stroke-width':2.4},dg);
+  arrow(dg,A[0]+20,A[1]+22,L2[0]-26,L2[1]-8,RED,{dash:'6 5',w:2});arrow(dg,B[0]-20,B[1]-22,L1[0]+26,L1[1]+8,RED,{dash:'6 5',w:2});
+  T_(dg,A[0]-6,A[1]-60,'holds',{size:15,op:.6,anchor:'end'});T_(dg,A[0]-6,A[1]+72,'waits',{size:15,fill:RED,anchor:'end'});
+  el('path',{d:`M${cx-60},${280} a60,60 0 1,0 120,0 a60,60 0 1,0 -120,0`,fill:'none',stroke:RF(.35),'stroke-width':1,'stroke-dasharray':'2 4'},dg)}
+ if(K==2){const A=[cx-50,280],B=[cx+50,280];[[-44,.18],[-22,.4],[0,1]].forEach(([dx,op])=>{el('circle',{cx:A[0]+dx,cy:A[1]-dx*.2,r:28,fill:'none',stroke:WF(op),'stroke-width':1.8},dg);el('circle',{cx:B[0]-dx,cy:B[1]+dx*.2,r:28,fill:'none',stroke:WF(op),'stroke-width':1.8},dg)});
+  T_(dg,A[0],A[1]+8,'A',{size:22,anchor:'middle'});T_(dg,B[0],B[1]+8,'B',{size:22,anchor:'middle'});carrow(dg,A[0],A[1]-40,cx,200,B[0],B[1]-40,RED,{w:1.8});carrow(dg,B[0],B[1]+40,cx,360,A[0],A[1]+40,RED,{w:1.8});
+  el('rect',{x:cx-150,y:410,width:300,height:8,rx:4,fill:WF(.14)},dg);el('rect',{x:cx-150,y:410,width:6,height:8,rx:3,fill:RED},dg);T_(dg,cx-150,444,'progress',{size:16,op:.65});T_(dg,cx+150,444,'none',{size:16,anchor:'end',fill:RED})}
+ if(K>=3){const res=[cx,170],xs=[cx-180,cx-60,cx+60,cx+180];el('rect',{x:res[0]-80,y:res[1]-24,width:160,height:48,rx:6,fill:done?GF(.16):WF(.06),stroke:done?G2:'#fff','stroke-width':1.8},dg);T_(dg,res[0],res[1]+7,'resource',{size:18,anchor:'middle',op:.85});
+  xs.forEach((x,i)=>{const last=i==3,ok=!last||done;el('circle',{cx:x,cy:380,r:24,fill:WF(.06),stroke:ok?(done?G2:'#fff'):RED,'stroke-width':1.8},dg);T_(dg,x,388,'ABCD'[i],{size:20,anchor:'middle'});
+   if(ok){el('line',{x1:x,y1:354,x2:res[0]+(x-res[0])*.35,y2:res[1]+26,stroke:done?G2:WF(.75),'stroke-width':1.8},dg);TICK(dg,x+30,330,14,G2,2)}else{el('line',{x1:x,y1:354,x2:x-30,y2:270,stroke:RED,'stroke-width':1.8,'stroke-dasharray':'5 5'},dg);T_(dg,x+30,440,'waiting… never served',{size:16,fill:RED,anchor:'end'})}})}
+ // history strip
+ const hy=K>=4?470:478;names.forEach((n,i)=>{if(i>K-1&&!done)return;const x=i*160,cur=i==K-1&&!done;T_(g,x+(done?24:0),hy+40,n,{size:20,op:done?.95:cur?1:.42});if(done)TICK(g,x+8,hy+33,14,G2,2)});
+ if(done){[['Safety',0],['Liveness',1]].forEach(([n,i])=>{const x=i*220,y=hy+76;el('rect',{x,y,width:200,height:44,rx:22,fill:GF(.22),stroke:G2,'stroke-width':1.4},g);T_(g,x+30,y+30,n,{size:22});TICK(g,x+172,y+22,16,G2,2.2)});T_(g,0,hy+160,'bitlevel scales both',{size:18,fill:G2})}
+ return[1600,620]}
+// C · ON THE CHIP (network-on-chip): a 3 × 3 router mesh in 3D; four packets wait on each other in a cycle; one packet bounces and never arrives; one router's packet never gets through; then the mesh grows and goes green
+function m12bC(root){const done=K>=4,n=done?6:3,sp=done?62:118,o=(n-1)*sp/2;PR=mkPR({x:done?1585:1610,y:600,s:done?1.1:1.25,tilt:54,spin:-32});const g=el('g',{},root),P=(i,j)=>[-o+i*sp,-o+j*sp];
+ if(done){el('path',{d:dP(shRect(-o-50,-o-50,o+50,o+50),60),fill:GF(.08),stroke:G2,'stroke-width':1.6},g)}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const [u,v]=P(i,j);if(i<n-1)seg(g,[u,v],[u+sp,v],{stroke:done?GF(.85):WF(.5),'stroke-width':1.4});if(j<n-1)seg(g,[u,v],[u,v+sp],{stroke:done?GF(.85):WF(.5),'stroke-width':1.4})}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const [u,v]=P(i,j);box(g,u,v,done?14:22,done?9:16,{fill:done?GF(.45):'rgba(255,255,255,.08)',side:done?GF(.2):'rgba(255,255,255,.03)',stroke:done?G2:WF(.85),edge:done?GF(.7):WF(.45),lw:1.3})}
+ const pk=(u,v,col,r=7)=>{const p=PR(u,v,26);el('circle',{cx:p[0],cy:p[1],r,fill:col},g);return p};
+ const LX=1330,LY=860;
+ if(K==1){const cyc=[[0,0],[1,0],[1,1],[0,1]];cyc.forEach((a,i)=>{const b=cyc[(i+1)%4],A=P(...a),B=P(...b),m=[mix(A[0],B[0],.62),mix(A[1],B[1],.62)];const p0=PR(mix(A[0],B[0],.2),mix(A[1],B[1],.2),26),p1=PR(mix(A[0],B[0],.85),mix(A[1],B[1],.85),26);arrow(g,p0[0],p0[1],p1[0],p1[1],RED,{w:2});pk(m[0],m[1],RED)});
+  T_(sv2,LX,LY,'Deadlock',{size:40});T_(sv2,LX,LY+30,'four packets, each waiting on the next',{size:21,op:.85})}
+ if(K==2){const A=P(2,0),B=P(2,1),D=P(2,2);const zz=[];for(let s=0;s<=8;s++){const t=s/8;zz.push([A[0]+(s%2?14:-14),mix(A[1],B[1],(Math.sin(t*Math.PI*3)+1)/2),26])}el('path',{d:dL(zz),fill:'none',stroke:RF(.85),'stroke-width':1.6},g);[.3,.55].forEach(op=>{});pk(B[0]-6,mix(A[1],B[1],.55),RED);
+  const d=PR(D[0],D[1],0);el('circle',{cx:d[0],cy:d[1],r:26,fill:'none',stroke:G2,'stroke-width':1.6,'stroke-dasharray':'4 4'},g);T_(sv2,d[0]-10,d[1]+56,'its destination',{size:20,fill:G2,anchor:'middle'});
+  T_(sv2,LX,LY,'Livelock',{size:40});T_(sv2,LX,LY+30,'it keeps moving, never arrives',{size:21,op:.85})}
+ if(K==3){const S=P(0,2),X=P(1,2);pk(S[0]+30,S[1],RED,8);const pp=PR(S[0]+30,S[1],26);ringP(sv,pp[0],pp[1],10,30);
+  for(let s=0;s<5;s++){pk(X[0],mix(P(1,0)[1],X[1]+60,s/4),WF(.95),6)}const a=PR(X[0],P(1,0)[1]-30,26),b=PR(X[0],X[1]+80,26);arrow(g,a[0],a[1],b[0],b[1],WF(.6),{w:1.4});
+  T_(sv2,LX,LY,'Starvation',{size:40});T_(sv2,LX,LY+30,'one packet never gets through',{size:21,op:.85})}
+ if(done){T_(sv2,LX,LY-20,'Safety',{size:34});TICK(sv2,LX+122,LY-32,20,G2);T_(sv2,LX+170,LY-20,'Liveness',{size:34});TICK(sv2,LX+322,LY-32,20,G2);T_(sv2,LX,LY+14,'bitlevel, at scale',{size:20,fill:G2})}
+ return PR(0,0,0)}
+// D · WORDS THAT DO WHAT THEY MEAN (kinetic type in 3D): DEAD and LOCK slam together and jam; LIVELOCK shudders side to side; STARVATIO waits for its last letter, which never arrives; then SAFETY and LIVENESS stand equal, both green
+function m12bD(root){const g=plane(root,{x:1316,y:540,s:1,tilt:8,spin:-2}),done=K>=4,S=100,o={size:S,w:330,ls:-3},wd=t=>t.getComputedTextLength();
+ const hist=['Deadlock','Livelock'].slice(0,done?0:K-1);hist.forEach((w,i)=>T_(g,4,-130+i*36,w,{size:28,op:.42}));
+ if(K==1){const a=T_(g,0,0,'Dead',o),wa=wd(a),gap=10;T_(g,wa+gap,0,'lock',o);const sx=wa+gap/2;el('rect',{x:sx-2,y:-78,width:4,height:92,fill:RED},g);
+  el('path',{d:`M${sx-16},-92 l-10,0 l0,118 l10,0`,fill:'none',stroke:RED,'stroke-width':2},g);el('path',{d:`M${sx+16},-92 l10,0 l0,118 l-10,0`,fill:'none',stroke:RED,'stroke-width':2},g);
+  T_(g,4,58,SUB.dead,{size:24,op:.85})}
+ if(K==2){[[-28,.14],[28,.14],[-13,.3],[13,.3]].forEach(([dx,op])=>T_(g,dx,0,'Livelock',Object.assign({},o,{op})));const t=T_(g,0,0,'Livelock',o),w=wd(t);arrow(g,w/2-50,40,w/2-120,40,WF(.75),{w:1.8});arrow(g,w/2+50,40,w/2+120,40,WF(.75),{w:1.8});T_(g,4,84,SUB.live,{size:24,op:.85})}
+ if(K==3){const t=T_(g,0,0,'Starvatio',o),w=wd(t);T_(g,w+26,64,'n',Object.assign({},o,{fill:'none',stroke:RED,sw:1.6}));el('path',{d:`M${w+4},10 C${w+4},40 ${w+12},52 ${w+22},58`,fill:'none',stroke:RED,'stroke-width':1.4,'stroke-dasharray':'4 5'},g);T_(g,4,60,'its last letter never gets a turn',{size:24,op:.85})}
+ if(done){[['Deadlock',0],['Livelock',1],['Starvation',2]].forEach(([w,i])=>{T_(g,30,-150+i*32,w,{size:24,op:.85});TICK(g,10,-158+i*32,14,G2,2)});
+  const a=T_(g,0,20,'Liveness',{size:92,w:330,fill:G2,ls:-3});T_(g,0,112,'Safety',{size:92,w:330,fill:G2,ls:-3});const bx=wd(a)+24;el('path',{d:`M${bx},-50 l14,0 l0,176 l-14,0`,fill:'none',stroke:G2,'stroke-width':2},g);T_(g,bx+30,32,'bitlevel',{size:24,fill:G2,w:420});T_(g,bx+30,62,'scales both',{size:22,op:.85})}
+ return[1600,560]}
+function go(){
+ const fn={'12a':{A:m12aA,B:m12aB,C:m12aC,D:m12aD},'12b':{A:m12bA,B:m12bB,C:m12bC,D:m12bD}}[M][OPT];
+ const gg=ctx.createLinearGradient(1920,0,1080,0);gg.addColorStop(0,'rgba(0,0,0,.6)');gg.addColorStop(.55,'rgba(0,0,0,.3)');gg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gg;ctx.fillRect(0,0,1920,1080);
+ const root=el('g',{filter:'url(#sh)'});const c=fn(root);grid(1,c[0],c[1]);
+ if(mt.naturalWidth)document.getElementById('her').getContext('2d').drawImage(mt,0,0,1920,1080);
+ header(HX,OPT=='D'&&M=='12a'?[]:CLAUSE);
+ document.title='done'}
+const ready=im=>new Promise(r=>{if(im.complete)r();else{im.onload=r;im.onerror=r}});
+window.addEventListener('load',()=>{Promise.all([ready(bg),ready(mt),document.fonts.load("300 40px GeistL")]).finally(()=>setTimeout(()=>{try{go()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}},30))});
+</script></body></html>

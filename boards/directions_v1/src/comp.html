@@ -1,0 +1,191 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI direction round 1 — composition page. Open with ?s=A..F&b=tag|formal|bitlevel. Renders one 1920x1080 still. -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#dom,#cv,#sv{position:absolute;left:0;top:0}
+.frost{position:absolute;backdrop-filter:blur(30px) saturate(1.05) brightness(1.18);background:rgba(255,255,255,.74)}
+</style></head>
+<body><div id="stage"><img id="bg"><div id="dom"></div><canvas id="cv" width="1920" height="1080"></canvas>
+<svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <filter id="sh" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#000" flood-opacity=".38"/></filter>
+ <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs></svg></div>
+<script>
+const q=new URLSearchParams(location.search), S=q.get('s')||'A', B=q.get('b')||'formal';
+const FR={tag:'tag_0m25s',formal:'formal_1m33s',bitlevel:'bitlevel_2m00s'};
+document.getElementById('bg').src='../frames/'+FR[B]+'.jpg';
+const sv=document.getElementById('sv'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),dom=document.getElementById('dom'),NS='http://www.w3.org/2000/svg';
+const SANS="'GeistL',Geist,sans-serif", MONO="Consolas,'Cascadia Mono',monospace";
+// Voltai light-theme tokens (DESIGN_SYSTEM.md)
+const INK='#0C0C0C',G='#0A7A53',R='#B9472F',BL='#2F6BB0',GR='#767676',RULE='rgba(15,23,32,.22)',W='#FFFFFF';
+// glow-only brighter tints, only ever used on footage (style C), never as flat fills on white
+const G2='#63E6AE',R2='#FF7F62';
+
+function el(t,a,p=sv){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function g(a={}){return el('g',a)}
+function txt(x,y,s,o={},p=sv){const t=el('text',Object.assign({x,y,'font-family':o.mono?MONO:SANS,'font-size':o.size||28,'font-weight':o.w||(o.mono?400:300),fill:o.fill||INK,'letter-spacing':o.ls??(o.mono?2.2:0),'text-anchor':o.anchor||'start'},o.a||{}),p);t.textContent=s;if(o.shadow)t.setAttribute('filter','url(#sh)');if(o.glow)t.setAttribute('filter','url(#gl)');return t}
+function line(x1,y1,x2,y2,c,w=1,p=sv,a={}){return el('line',Object.assign({x1,y1,x2,y2,stroke:c,'stroke-width':w},a),p)}
+function rect(x,y,w,h,a,p=sv){return el('rect',Object.assign({x,y,width:w,height:h},a),p)}
+function circ(cx,cy,r,a,p=sv){return el('circle',Object.assign({cx,cy,r},a),p)}
+function cross(x,y,c,s=17,w=1,p=sv){line(x-s/2,y,x+s/2,y,c,w,p);line(x,y-s/2,x,y+s/2,c,w,p)}
+function corners(x,y,w,h,c,len=18,sw=1.5,off=0,p=sv,which='all'){const L=[[x-off,y-off,1,1],[x+w+off,y-off,-1,1],[x-off,y+h+off,1,-1],[x+w+off,y+h+off,-1,-1]];
+ L.forEach(([cx,cy,dx,dy],i)=>{if(which!=='all'&&!which.includes(i))return;el('path',{d:`M${cx+dx*len},${cy} L${cx},${cy} L${cx},${cy+dy*len}`,fill:'none',stroke:c,'stroke-width':sw,'stroke-linecap':'square'},p)})}
+function rpath(pts,r){let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];const l1=Math.hypot(x1-x0,y1-y0),l2=Math.hypot(x2-x1,y2-y1),rr=Math.min(r,l1/2,l2/2);
+ d+=` L${x1-(x1-x0)/l1*rr},${y1-(y1-y0)/l1*rr} Q${x1},${y1} ${x1+(x2-x1)/l2*rr},${y1+(y2-y1)/l2*rr}`}const l=pts[pts.length-1];return d+` L${l[0]},${l[1]}`}
+
+// ---- Voltai warped grid (GRID_BACKGROUND_SPEC.md, 1920 values), drawn into a clip rect, optional left/right fade ----
+function grid(r,cell,f,o={}){
+ const oc=document.createElement('canvas');oc.width=1920;oc.height=1080;const c=oc.getContext('2d');
+ const col=o.col||'0,0,0',a=o.a??.18,RB=o.R||293,PUSH=o.push||80,LR=o.lit||373,DR=o.dotR||224,lw=o.lw||.67;
+ if(o.glow!==false){const gg=c.createRadialGradient(f.x,f.y,0,f.x,f.y,LR);gg.addColorStop(0,`rgba(${col},${o.glowA||.06})`);gg.addColorStop(.5,`rgba(${col},${(o.glowA||.06)/3})`);gg.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gg;c.fillRect(r.x,r.y,r.w,r.h)}
+ const ox=o.ox??r.x,oy=o.oy??r.y,i0=Math.floor((r.x-ox)/cell)-2,i1=Math.ceil((r.x+r.w-ox)/cell)+2,j0=Math.floor((r.y-oy)/cell)-2,j1=Math.ceil((r.y+r.h-oy)/cell)+2,V={};
+ const P=(i,j)=>{const k=i+','+j;if(V[k])return V[k];let x=ox+i*cell,y=oy+j*cell;const dx=x-f.x,dy=y-f.y,d=Math.hypot(dx,dy);if(d<RB&&d>0){const h=Math.pow(1-d/RB,3);x+=dx/d*h*PUSH;y+=dy/d*h*PUSH}return V[k]={x,y}};
+ c.lineWidth=lw;c.strokeStyle=`rgba(${col},${a})`;
+ for(let j=j0;j<=j1;j++){c.beginPath();for(let i=i0;i<=i1;i++){const p=P(i,j);i==i0?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y)}c.stroke()}
+ for(let i=i0;i<=i1;i++){c.beginPath();for(let j=j0;j<=j1;j++){const p=P(i,j);j==j0?c.moveTo(p.x,p.y):c.lineTo(p.x,p.y)}c.stroke()}
+ c.lineWidth=lw*1.6;const seg=(p,qq)=>{const d=Math.hypot((p.x+qq.x)/2-f.x,(p.y+qq.y)/2-f.y);if(d>=LR)return;const gg=1-d/LR,k=((o.litA??.2))*gg*gg;if(k<=.01)return;c.strokeStyle=`rgba(${col},${k})`;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(qq.x,qq.y);c.stroke()};
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<i1;i++)seg(P(i,j),P(i+1,j));for(let i=i0;i<=i1;i++)for(let j=j0;j<j1;j++)seg(P(i,j),P(i,j+1));
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const p=P(i,j),d=Math.hypot(p.x-f.x,p.y-f.y);if(d>=DR)continue;const al=Math.pow(1-d/DR,2)*.5;if(al<=.02)continue;c.fillStyle=`rgba(${col},${al})`;c.beginPath();c.arc(p.x,p.y,2,0,6.283);c.fill()}
+ c.globalCompositeOperation='destination-in';c.fillStyle='#000';c.fillRect(r.x,r.y,r.w,r.h);
+ if(o.fade){const gr=c.createLinearGradient(o.fade[0],0,o.fade[1],0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,1920,1080)}
+ c.globalCompositeOperation='source-over';ctx.drawImage(oc,0,0);
+}
+function fillRectC(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function scrimLeft(x0,x1,a=.34){const gr=ctx.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.6,`rgba(0,0,0,${a*.55})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080)}
+function scrimRight(x0,x1,a=.34){const gr=ctx.createLinearGradient(x1,0,x0,0);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.6,`rgba(0,0,0,${a*.55})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,1920,1080)}
+function frost(x,y,w,h,extra=''){const d=document.createElement('div');d.className='frost';d.style.cssText+=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}`;dom.appendChild(d);return d}
+
+// ---- shared content (real content only; see MG_PLAN_v1.md) ----
+const NAME_SCR='K7#QA  R/4ZN';            // her name, mid-decrypt: name is OPEN (Q1)
+let PATH=[[0,0],[0,3],[4,3],[4,6],[7,6],[7,9],[9,9]], BUG=[9,9], N=12;
+// the green "bit": a square set after a word, measured from the rendered text
+function bit(t,sz,col,gap=14,glow=0){const b=t.getBBox(),y=+t.getAttribute('y');const r=rect(b.x+b.width+gap,y-sz,sz,sz,{fill:col});if(glow)r.setAttribute('filter','url(#gl)');return r}
+function formal(proj,c){ // c: ok, okA, r, path, pw, bug, ring, square, rad
+ const gp=g();
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i==BUG[0]&&j==BUG[1])continue;const[x,y]=proj(i,j);
+  if(c.square)rect(x-c.r,y-c.r,c.r*2,c.r*2,{fill:c.ok,opacity:c.okA??1},gp);else circ(x,y,c.r,{fill:c.ok,opacity:c.okA??1},gp);
+  if(c.stem)line(x,y,x,y+c.stem,c.ok,1.4,gp,{opacity:.7})}
+ if(c.glow)gp.setAttribute('filter','url(#gl)');
+ const pts=PATH.map(p=>proj(...p));
+ const pa=el('path',{d:rpath(pts,c.rad??12),fill:'none',stroke:c.path,'stroke-width':c.pw||4,'stroke-linecap':'round','stroke-linejoin':'round'});if(c.glow)pa.setAttribute('filter','url(#gl)');
+ const[s0x,s0y]=pts[0];rect(s0x-7,s0y-7,14,14,{fill:'none',stroke:c.path,'stroke-width':2});
+ const[bx,by]=proj(...BUG);
+ if(c.isoRing){el('ellipse',{cx:bx,cy:by,rx:c.r*5,ry:c.r*2.5,fill:'none',stroke:c.bug,'stroke-width':2,opacity:.6});el('ellipse',{cx:bx,cy:by,rx:c.r*8.5,ry:c.r*4.25,fill:'none',stroke:c.bug,'stroke-width':1.5,opacity:.25})}
+ else{circ(bx,by,c.r*3.6,{fill:'none',stroke:c.bug,'stroke-width':2,opacity:.6});circ(bx,by,c.r*6,{fill:'none',stroke:c.bug,'stroke-width':1.5,opacity:.22})}
+ const b=c.square?rect(bx-c.r*1.5,by-c.r*1.5,c.r*3,c.r*3,{fill:c.bug}):circ(bx,by,c.r*1.6,{fill:c.bug});if(c.glow)b.setAttribute('filter','url(#gl)');
+ return{bx,by}
+}
+function legend(x,y,items,o={}){items.forEach(([col,label],k)=>{const yy=y+k*(o.gap||46);if(o.square)rect(x,yy-17,14,14,{fill:col});else circ(x+7,yy-10,7,{fill:col});txt(x+30,yy,label,{mono:1,size:28,fill:o.fill||INK,shadow:o.shadow})})}
+
+const P={x:72,y:150,w:576,h:780}; // panel zone, DESIGN_SYSTEM.md
+const flat=(ox,oy,sp)=>(i,j)=>[ox+i*sp,oy+j*sp];
+
+// =================================== STYLES ===================================
+const STY={
+// A — WHITE CANVAS: the Jev white canvas, contained in a card. Grid inside, ink crop marks.
+A:{
+ formal(){fillRectC(P.x,P.y,P.w,P.h,'rgba(255,255,255,.97)');const pr=flat(P.x+68,P.y+168,40),[bx,by]=pr(...BUG);
+  grid(P,48,{x:bx,y:by},{a:.1,litA:.16,push:60,R:240});rect(P.x,P.y,P.w,P.h,{fill:'none',stroke:RULE});
+  corners(P.x+18,P.y+18,P.w-36,P.h-36,INK,16,1.5);txt(P.x+48,P.y+82,'// FORMAL METHODS',{mono:1});line(P.x,P.y+118,P.x+P.w,P.y+118,RULE);cross(P.x,P.y+118,INK);cross(P.x+P.w,P.y+118,INK);
+  formal(pr,{ok:G,r:5.5,path:R,pw:4,bug:R});legend(P.x+48,P.y+P.h-108,[[G,'EVERY INPUT'],[R,'EXACT BUG']])},
+ bitlevel(){const Q={x:72,y:290,w:576,h:500};fillRectC(Q.x,Q.y,Q.w,Q.h,'rgba(255,255,255,.97)');const f={x:Q.x+Q.w/2,y:470};grid(Q,48,f,{a:.1,litA:.2,push:120,R:300});rect(Q.x,Q.y,Q.w,Q.h,{fill:'none',stroke:RULE});
+  corners(Q.x+18,Q.y+18,Q.w-36,Q.h-36,INK,16,1.5);const t=txt(Q.x+64,520,'bitlevel',{size:128,ls:-3});bit(t,22,G);
+  line(Q.x,592,Q.x+Q.w,592,RULE);cross(Q.x,592,INK);cross(Q.x+Q.w,592,INK);
+  txt(Q.x+66,660,'FORMAL-POWERED',{mono:1});txt(Q.x+66,704,'VERIFICATION SUITE',{mono:1})},
+ tag(){const T={x:1250,y:300,w:540};fillRectC(T.x,T.y,T.w,190,'rgba(255,255,255,.97)');rect(T.x,T.y,T.w,190,{fill:'none',stroke:RULE});
+  txt(T.x+36,T.y+66,NAME_SCR,{mono:1,size:40,fill:GR,ls:4});txt(T.x+T.w-48,T.y+66,'×',{mono:1,size:40});line(T.x,T.y+100,T.x+T.w,T.y+100,INK,1.5);
+  txt(T.x+36,T.y+158,'↳ VOLTAI',{mono:1,size:34,ls:5});corners(T.x,T.y,T.w,190,W,22,3,12,sv,[1,2]);
+  line(T.x+70,T.y+190,1122,610,W,2.5,sv,{filter:'url(#sh)'});line(1110,598,1134,622,W,2.5)}
+},
+// B — FROST: frosted white glass, the footage's colour breathes through. Sentence-case Geist voice + mono labels.
+B:{
+ formal(){frost(P.x,P.y,P.w,P.h);const pr=flat(P.x+68,P.y+196,40),[bx,by]=pr(...BUG);grid(P,48,{x:bx,y:by},{a:.09,litA:.14,push:60,R:240});
+  corners(P.x,P.y,P.w,P.h,W,26,2.5,14);txt(P.x+48,P.y+76,'FORMAL',{mono:1,fill:G});txt(P.x+48,P.y+130,'Every possible input.',{size:44,ls:-.6});
+  formal(pr,{ok:G,r:5.5,path:R,pw:4,bug:R});legend(P.x+48,P.y+P.h-92,[[R,'THE EXACT BUG']])},
+ bitlevel(){const Q={x:72,y:290,w:576,h:500};frost(Q.x,Q.y,Q.w,Q.h);const f={x:Q.x+Q.w/2,y:470};grid(Q,48,f,{a:.09,litA:.2,push:120,R:300});corners(Q.x,Q.y,Q.w,Q.h,W,26,2.5,14);
+  circ(f.x,f.y,150,{fill:'none',stroke:G,'stroke-width':1.5,opacity:.35});circ(f.x,f.y,230,{fill:'none',stroke:G,'stroke-width':1,opacity:.15});
+  const t=txt(Q.x+64,505,'bitlevel',{size:118,ls:-3});bit(t,20,G);txt(Q.x+66,620,'A formal-powered',{size:40,ls:-.4,fill:'#2a2a2a'});txt(Q.x+66,672,'verification suite.',{size:40,ls:-.4,fill:'#2a2a2a'})},
+ tag(){const T={x:1250,y:300,w:540};frost(T.x,T.y,T.w,190);txt(T.x+36,T.y+66,NAME_SCR,{mono:1,size:40,fill:GR,ls:4});txt(T.x+T.w-48,T.y+66,'×',{mono:1,size:40});
+  line(T.x+36,T.y+100,T.x+T.w-36,T.y+100,RULE,1.5);txt(T.x+36,T.y+156,'Voltai',{size:42,ls:-.5});corners(T.x,T.y,T.w,190,W,22,2.5,12);
+  line(T.x+6,T.y+190,1122,610,W,2.5,sv,{filter:'url(#sh)'});circ(1122,610,6,{fill:W})}
+},
+// C — ON AIR: no container. White hairlines and type drawn straight into the shot (Jev name tag, M11, M18). Soft scrim for legibility.
+C:{
+ formal(){scrimLeft(0,820,.46);const pr=flat(P.x+68,P.y+190,40),[bx,by]=pr(...BUG);grid({x:0,y:0,w:760,h:1080},96,{x:bx,y:by},{col:'255,255,255',a:.14,litA:.3,push:70,R:280,fade:[420,760],ox:0,oy:0,glowA:.05});
+  const[gx0,gy0]=pr(0,0),[gx1,gy1]=pr(N-1,N-1);corners(gx0-26,gy0-26,gx1-gx0+52,gy1-gy0+52,W,24,2,0);txt(gx0-26,P.y+92,'FORMAL',{mono:1,fill:W,shadow:1});txt(gx0-26,P.y+136,'every possible input',{size:40,fill:W,shadow:1,ls:-.4});
+  formal(pr,{ok:G2,r:5,path:R2,pw:4,bug:R2,glow:1});legend(gx0-26,gy1+84,[[R2,'EXACT BUG']],{fill:W,shadow:1})},
+ bitlevel(){scrimLeft(0,840,.55);const f={x:P.x+P.w/2,y:500};grid({x:0,y:0,w:800,h:1080},96,f,{col:'255,255,255',a:.13,litA:.34,push:120,R:300,fade:[460,800],ox:0,oy:0,glowA:.06});
+  const t=txt(P.x+30,530,'bitlevel',{size:136,ls:-3,fill:W,shadow:1});bit(t,24,G2,14,1);
+  line(P.x+34,586,P.x+34,700,W,2);txt(P.x+60,628,'FORMAL-POWERED',{mono:1,fill:W,shadow:1});txt(P.x+60,672,'VERIFICATION SUITE',{mono:1,fill:W,shadow:1})},
+ tag(){const T={x:1250,y:300,w:540};scrimRight(1100,1920,.3);const gt=g({filter:'url(#sh)'});rect(T.x,T.y,T.w,100,{fill:'none',stroke:W,'stroke-width':3},gt);rect(T.x,T.y+100,T.w,90,{fill:'none',stroke:W,'stroke-width':3},gt);
+  txt(T.x+36,T.y+66,NAME_SCR,{mono:1,size:40,fill:'rgba(255,255,255,.55)',ls:4},gt);txt(T.x+T.w-48,T.y+66,'×',{mono:1,size:40,fill:W},gt);txt(T.x+36,T.y+158,'VOLTAI',{mono:1,size:36,fill:W,ls:6},gt);
+  corners(T.x,T.y,T.w,190,W,22,3,12,gt,[1,2]);line(T.x+6,T.y+190,1122,610,W,2.5,gt);line(1110,598,1134,622,W,2.5,gt)}
+},
+// D — SPEC SHEET: a column of voltai.com laid into the frame. Full-height paper column, page rules, 17px crosses, section ids. Square bits.
+D:{
+ col(x0,x1){fillRectC(x0,0,x1-x0,1080,'rgba(250,250,249,.93)');line(x0,0,x0,1080,'rgba(15,23,32,.3)');line(x1,0,x1,1080,'rgba(15,23,32,.3)')},
+ row(y,x0,x1){line(x0-40,y,x1+40,y,'rgba(15,23,32,.3)');cross(x0,y,INK);cross(x1,y,INK)},
+ formal(){const x0=72,x1=648;this.col(x0,x1);this.row(150,x0,x1);this.row(232,x0,x1);this.row(820,x0,x1);this.row(930,x0,x1);
+  txt(x0+40,206,'02 // FORMAL METHODS',{mono:1});const pr=flat(x0+70,300,40);formal(pr,{ok:G,r:6,path:R,pw:3,bug:R,square:1,rad:0});
+  line(360,820,360,930,'rgba(15,23,32,.3)');rect(x0+40,862,14,14,{fill:G});txt(x0+68,876,'EVERY INPUT',{mono:1});rect(384,862,14,14,{fill:R});txt(412,876,'EXACT BUG',{mono:1})},
+ bitlevel(){const x0=72,x1=648;this.col(x0,x1);[150,232,640,720,800].forEach(y=>this.row(y,x0,x1));txt(x0+40,206,'03 // BITLEVEL',{mono:1});
+  grid({x:x0,y:232,w:x1-x0,h:408},48,{x:360,y:440},{a:.08,litA:.18,push:90,R:260,ox:x0,oy:232});
+  const t=txt(x0+40,500,'bitlevel',{size:124,ls:-3});bit(t,22,G);
+  txt(x0+40,692,'FORMAL-POWERED',{mono:1});txt(x0+40,772,'VERIFICATION SUITE',{mono:1});txt(x1-40,692,'01',{mono:1,anchor:'end',fill:GR});txt(x1-40,772,'02',{mono:1,anchor:'end',fill:GR})},
+ tag(){const x0=1250;fillRectC(x0,282,1920-x0,226,'rgba(250,250,249,.93)');[282,360,508].forEach(y=>{line(x0-60,y,1920,y,'rgba(15,23,32,.3)');cross(x0,y,INK)});line(x0,282,x0,508,'rgba(15,23,32,.3)');
+  txt(x0+36,334,'WELCOME TO VOLTAI',{mono:1,fill:GR});txt(x0+36,450,NAME_SCR,{mono:1,size:44,fill:GR,ls:4});txt(1840,450,'×',{mono:1,size:40,anchor:'end'});
+  line(x0,508,1122,610,W,2.5,sv,{filter:'url(#sh)'});cross(1122,610,W,22,2.5)}
+},
+// E — ISOMETRIC: Voltai's own hairline iso drawing language (site figures, Jev M19). Diagrams live on a floating plate.
+E:{
+ iso(ox,oy,s){return(i,j)=>[ox+(i-j)*s*.866,oy+(i+j)*s*.5]},
+ plate(pr,a,b,th=16,fill='rgba(255,255,255,.94)'){const c=[pr(a,a),pr(b,a),pr(b,b),pr(a,b)];
+  el('path',{d:`M${c[1][0]},${c[1][1]} L${c[2][0]},${c[2][1]} L${c[2][0]},${c[2][1]+th} L${c[1][0]},${c[1][1]+th}Z`,fill:'#E4E4E2',stroke:RULE});
+  el('path',{d:`M${c[3][0]},${c[3][1]} L${c[2][0]},${c[2][1]} L${c[2][0]},${c[2][1]+th} L${c[3][0]},${c[3][1]+th}Z`,fill:'#D6D6D3',stroke:RULE});
+  el('path',{d:`M${c.map(p=>p.join(',')).join(' L')}Z`,fill,stroke:'rgba(15,23,32,.35)'});return c},
+ shadow(cx,cy,rx,ry){el('ellipse',{cx,cy,rx,ry,fill:'rgba(0,0,0,.35)',filter:'url(#soft)'})},
+ formal(){scrimLeft(0,760,.42);const pr=this.iso(352,420,21.5);const[c0x,c0y]=pr(-1,12),[c2x,c2y]=pr(12,12);this.shadow(352,c2y+40,230,52);this.plate(pr,-1,12,16);
+  for(let k=0;k<=12;k++){line(...pr(k-.5,-1),...pr(k-.5,12),'rgba(15,23,32,.08)');line(...pr(-1,k-.5),...pr(12,k-.5),'rgba(15,23,32,.08)')}
+  formal(pr,{ok:G,r:3.6,path:R,pw:3,bug:R,stem:-8,isoRing:1,rad:7});const[bx,by]=pr(...BUG);line(bx,by,bx,by-70,R,3);rect(bx-6,by-82,12,12,{fill:R});
+  txt(96,214,'FORMAL',{mono:1,fill:W,shadow:1});txt(96,262,'every possible input',{size:40,fill:W,shadow:1,ls:-.4});
+  const lx=120,ly=c2y+132;line(bx-4,by-76,lx+150,ly-40,W,1.5,sv,{filter:'url(#sh)'});circ(bx-4,by-76,3,{fill:W});txt(lx,ly,'EXACT BUG',{mono:1,fill:W,shadow:1});line(lx,ly+14,lx+150,ly+14,R2,3)},
+ bitlevel(){scrimLeft(0,760,.42);const pr=this.iso(360,520,27);this.shadow(362,790,240,56);this.plate(pr,-.6,8.6,20);
+  for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){if(i==4&&j==4)continue;const[x,y]=pr(i,j);line(x,y,x,y-8,'rgba(15,23,32,.35)',1.2);circ(x,y-9,3,{fill:'rgba(15,23,32,.45)'})}
+  const[cx,cy]=pr(4,4);el('ellipse',{cx,cy,rx:56,ry:28,fill:'none',stroke:G,'stroke-width':2,opacity:.6});el('ellipse',{cx,cy,rx:96,ry:48,fill:'none',stroke:G,'stroke-width':1.2,opacity:.28});
+  line(cx,cy,cx,cy-64,G,4);rect(cx-10,cy-84,20,20,{fill:G});
+  txt(360,372,'bitlevel',{size:124,ls:-3,anchor:'middle',fill:W,shadow:1});txt(360,428,'FORMAL-POWERED VERIFICATION SUITE',{mono:1,size:28,ls:1.2,anchor:'middle',fill:W,shadow:1})},
+ tag(){const T={x:1260,y:290,w:520,h:190},sk='matrix(1,-0.17,0,1,0,0)';const gt=g({transform:`translate(${T.x},${T.y}) ${sk}`});
+  el('path',{d:`M${T.w},0 L${T.w+14},10 L${T.w+14},${T.h+10} L${T.w},${T.h}Z`,fill:'#D6D6D3'},gt);el('path',{d:`M0,${T.h} L${T.w},${T.h} L${T.w+14},${T.h+10} L14,${T.h+10}Z`,fill:'#C9C9C6'},gt);
+  rect(0,0,T.w,T.h,{fill:'rgba(255,255,255,.96)',stroke:'rgba(15,23,32,.35)'},gt);txt(32,64,NAME_SCR,{mono:1,size:38,fill:GR,ls:4},gt);txt(T.w-44,64,'×',{mono:1,size:38},gt);
+  line(0,100,T.w,100,INK,1.5,gt);txt(32,156,'↳ VOLTAI',{mono:1,size:34,ls:5},gt);
+  line(T.x+40,T.y+T.h-4,1122,610,W,2.5,sv,{filter:'url(#sh)'});el('ellipse',{cx:1122,cy:610,rx:12,ry:6,fill:'none',stroke:W,'stroke-width':2})}
+},
+// F — TILE MOSAIC: the grid-tile wipe (M02) frozen as a look. Content lives in white grid cells; footage shows through the gaps.
+F:{
+ tiles(x0,x1,y0,y1,cell,fade){grid({x:x0,y:y0,w:x1-x0,h:y1-y0},cell,{x:-9999,y:-9999},{col:'255,255,255',a:.22,glow:false,ox:0,oy:0,lw:1,fade})},
+ tile(c,r,cw=1,rh=1,fill='rgba(255,255,255,.97)',cell=96,gap=4,flip=0){const x=c*cell+gap/2,y=r*cell+gap/2,w=cw*cell-gap,h=rh*cell-gap;
+  if(flip){const g2=g({transform:`translate(${x+w/2},${y}) scale(${flip},1) translate(${-w/2},0)`});rect(0,0,w,h,{fill:'rgba(235,235,233,.95)'},g2);return g2}rect(x,y,w,h,{fill});return{x,y,w,h}},
+ formal(){this.tiles(0,760,0,1080,96,[560,760]);this.tile(1,2,3,1);this.tile(4,2,1,1,0,96,4,.35);this.tile(6,5,1,1,0,96,4,.3);for(let r=3;r<8;r++)for(let c=1;c<6;c++)this.tile(c,r);
+  txt(96+30,2*96+62,'FORMAL',{mono:1});N=10;PATH=[[0,0],[0,2],[3,2],[3,5],[6,5],[6,7],[7,7]];BUG=[7,7];const pr=flat(96+24,288+24,48);formal(pr,{ok:G,r:6,path:R,pw:4,bug:R});
+  const a=this.tile(1,8,3,1,G);txt(a.x+26,a.y+58,'EVERY INPUT',{mono:1,fill:W});const b=this.tile(4,8,2,1,R);txt(b.x+20,b.y+58,'EXACT BUG',{mono:1,fill:W,size:26,ls:1.2})},
+ bitlevel(){this.tiles(0,760,0,1080,96,[560,760]);const cell=64,ox=72,oy=448,h=cell*1.6-4;const L='bitlevel'.split('');
+  L.forEach((ch,k)=>{const x=ox+k*cell+2,y=oy+2;rect(x,y,cell-4,h,{fill:'rgba(255,255,255,.97)'});txt(x+(cell-4)/2,y+h*.68,ch,{size:64,anchor:'middle'})});
+  rect(ox+8*cell+2,oy+2,cell-4,h,{fill:G});
+  [[3,-1],[6,-1],[1,-1]].forEach(([k,r],n)=>{const x=ox+k*cell+2,y=oy+r*cell+2,fl=[.3,.65,.15][n];const g2=g({transform:`translate(${x+30},${y}) scale(${fl},1) translate(-30,0)`});rect(0,0,60,60,{fill:'rgba(240,240,238,.9)'},g2)});
+  rect(ox+2,oy+h+8,cell*9-4,118,{fill:'rgba(255,255,255,.97)'});txt(ox+28,oy+h+56,'FORMAL-POWERED',{mono:1});txt(ox+28,oy+h+100,'VERIFICATION SUITE',{mono:1});
+  const x2=ox+7*cell+2,y2=oy+h+8+118+4;const g3=g({transform:`translate(${x2+30},${y2}) scale(.4,1) translate(-30,0)`});rect(0,0,60,60,{fill:'rgba(240,240,238,.9)'},g3)},
+ tag(){this.tiles(1150,1920,192,576,64,null);const ox=1216,oy=320,cell=64;const s=NAME_SCR.replace(/ /g,'').split('');
+  s.forEach((ch,k)=>{const x=ox+k*cell+2,y=oy+2,flip=(k==3)?.35:0;if(flip){const g2=g({transform:`translate(${x+30},${y}) scale(${flip},1) translate(-30,0)`});rect(0,0,60,60,{fill:'rgba(235,235,233,.95)'},g2)}else{rect(x,y,60,60,{fill:'rgba(255,255,255,.97)'});txt(x+30,y+43,ch,{mono:1,size:36,anchor:'middle',fill:GR,ls:0})}});
+  'VOLTAI'.split('').forEach((ch,k)=>{const x=ox+k*cell+2,y=oy+cell+2;rect(x,y,60,60,{fill:'rgba(255,255,255,.97)'});txt(x+30,y+43,ch,{mono:1,size:36,anchor:'middle',ls:0})});
+  rect(ox+6*cell+2,oy+cell+2,60,60,{fill:G});line(ox+2,oy+2*cell,1122,610,W,2.5,sv,{filter:'url(#sh)'});rect(1114,602,16,16,{fill:W})}
+}
+};
+const go=()=>{try{STY[S][B].call(STY[S]);document.title='done'}catch(e){document.title='ERR '+e.message+' | '+(e.stack||'').split('\n')[1]}};
+window.addEventListener('load',()=>{document.fonts.load("300 40px GeistL").then(()=>document.fonts.load("28px Consolas")).finally(()=>setTimeout(go,50))});
+</script></body></html>

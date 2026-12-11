@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltai directions round 1</title>
+<meta name="claude:search" content="A storyboard board comparing six motion graphic directions for a product launch video, each drawn as stills over real ungraded footage. Viewers switch between three story beats to compare the six styles side by side, then read each direction's idea, motion notes, strengths and risks. Light, white page with green accents, like a design review sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review sheet for one motion designer
+   IDEA the contact sheet a studio pins on the wall, pick circled in green
+   PICTURE six stills side by side for one beat, switchable between three beats
+   COLOUR white ground, ink #0C0C0C, Voltai green #0A7A53 for the pick, red #B9472F only for the bug
+   TYPE Geist (stand-in for Modern Era) + Space Mono for timecodes only
+   LAYOUT title and beat switch across the top, 3x2 grid of stills, then one band per direction; phone stacks to one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1110);--ink:light-dark(#0c0c0c,#eeeeec);--mute:light-dark(#5f5f5f,#a3a6a4);--rule:light-dark(rgba(15,23,32,.16),rgba(255,255,255,.16));--soft:light-dark(#f4f4f2,#181b1a);--g:light-dark(#0a7a53,#3ec795);--r:light-dark(#b9472f,#ec7a60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-weight:400;font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0}
+p{margin:0 0 10px}
+.lede{max-width:68ch;color:var(--mute);font-size:17px}
+.lede b{color:var(--ink);font-weight:500}
+.tc{font-family:'Space Mono',Consolas,monospace;font-size:13px}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.pickcard{border:1.5px solid var(--g);padding:18px 20px;border-radius:2px}
+.pickcard h3{margin:0 0 6px;font-size:20px;font-weight:500;color:var(--g)}
+.pickcard p{font-size:15px;margin:0}
+.beats{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
+.beats button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer;text-align:left}
+.beats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.beats button:focus-visible,.shot:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.said{font-size:17px;margin:0 0 18px;max-width:80ch}
+.said q{font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shot{position:relative;display:block;padding:0;border:0;background:var(--soft);cursor:zoom-in;aspect-ratio:16/9;overflow:hidden;width:100%}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:8px 2px 0;font-size:15px}
+.cap b{font-weight:500}
+.cap .tc{color:var(--mute);white-space:nowrap}
+.tile.is-pick .shot{outline:3px solid var(--g);outline-offset:-3px}
+.flag{display:inline-block;background:var(--g);color:#fff;font-size:13px;padding:1px 8px;border-radius:2px;margin-left:6px;vertical-align:2px}
+.dir{border-top:1px solid var(--rule)}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-bottom:18px}
+.letter{font-size:clamp(44px,5vw,64px);line-height:.9;font-weight:300;color:var(--mute)}
+.is-pick .letter{color:var(--g)}
+.idea{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:20px}
+.notes h4{margin:0 0 4px;font-size:15px;font-weight:600}
+.notes p{font-size:15px;color:var(--mute)}
+.notes .plus h4{color:var(--g)}.notes .minus h4{color:var(--r)}
+.fine{font-size:14px;color:var(--mute);max-width:90ch}
+.fine li{margin-bottom:4px}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1600px);width:100%}
+dialog::backdrop{background:rgba(8,9,9,.92)}
+dialog img{display:block;width:100%;height:auto}
+.lbbar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#eee;padding:10px 2px;font-size:15px;flex-wrap:wrap}
+.lbbar button{font:inherit;min-height:44px;min-width:44px;padding:6px 14px;background:transparent;color:#eee;border:1px solid rgba(255,255,255,.35);border-radius:2px;cursor:pointer}
+@media(max-width:900px){.top{grid-template-columns:1fr}.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.grid,.row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid,.row3{grid-template-columns:1fr}.notes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div>
+   <h1>Six ways to put motion graphics beside her, on real frames from the walk-through</h1>
+   <p class="lede">Each direction is drawn on the same three moments from the ungraded 720p footage: the <b>name tag</b> at the door, <b>formal methods</b> on “exact bug”, and the <b>bitlevel</b> reveal. Graphics stay left or right of her, never full screen. Click any still to see it large.</p>
+  </div>
+  <div class="pickcard">
+   <h3>Pick: A, white canvas, entering on F’s tiles</h3>
+   <p>A is the closest to the Jev white canvas you liked and to voltai.com’s light theme, and it holds the grid, crop marks and decrypt type. F’s tile flip (the M02 wipe you liked) becomes how A’s panels arrive and leave. Second choice is B, if the grade comes out bright.</p>
+  </div>
+ </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Side by side</h2>
+ <div class="beats" id="beats" role="group" aria-label="Choose a beat"></div>
+ <p class="said" id="said"></p>
+ <div class="grid" id="grid"></div>
+</div></section>
+
+<main id="dirs"></main>
+
+<section class="band dir"><div class="wrap">
+ <h2>Read before judging</h2>
+ <ul class="fine">
+  <li>Frames are the downscaled, ungraded log preview, upscaled to 1920×1080. Colour and contrast will change after the grade; B and C depend on it most.</li>
+  <li>Fonts are stand-ins: Geist for Modern Era Light, Consolas for Space Mono. The real files are still open (Q3).</li>
+  <li>Her name is still open (Q1), so the tag shows it mid-decrypt. In motion it resolves to her real name.</li>
+  <li>The formal diagram is the same in every style: a grid of every input, the path the solver walks, and the exact bug in red at 1:33.9.</li>
+  <li>Frame counts are at 24 fps: fast 4f, normal 7f, slow 14f, reveal 19f, decrypt up to 29f.</li>
+  <li>These are stills for choosing a look. Nothing is animated until you say “build”.</li>
+ </ul>
+</div></section>
+
+<dialog id="lb" aria-label="Still, enlarged">
+ <img id="lbimg" alt="">
+ <div class="lbbar"><span id="lbcap"></span><span><button id="lbprev" aria-label="Previous still">←</button> <button id="lbnext" aria-label="Next still">→</button> <button id="lbclose">Close</button></span></div>
+</dialog>
+
+<script>
+{
+const BEATS=[
+ {k:'tag',name:'Name tag',tc:'0:25.3',said:'Right after <q>So what’s it up to?</q> (0:23.9). The tag lives from 0:20.4 to 0:28.5, on the free wall to her right.'},
+ {k:'formal',name:'Formal methods',tc:'1:33.9',said:'<q>…a mathematical proof that a property holds for every possible input, or gets you the stimulus that shows the exact bug.</q> Frame lands on “exact”.'},
+ {k:'bitlevel',name:'Bitlevel',tc:'2:00.2',said:'<q>Bitlevel is a formal powered verification suite.</q> “bitlevel” at 1:56.75, the line runs 1:59.4 to 2:01.6.'}
+];
+const DIRS=[
+ {l:'A',name:'White canvas',pick:true,idea:'The Jev white canvas, rebuilt in Voltai’s light theme: a white card with the website’s warped grid inside, ink crop marks, a mono header and ruled footer.',
+  in:'Panel arrives on F’s tile flip, 7f. Grid draws out from the focal dot, 14f. Header decrypts, up to 29f.',
+  hold:'The grid’s bulge drifts slowly. The path traces on “every possible input”; the bug ring pops on “exact”.',
+  plus:'Closest to the reference and to voltai.com. Reads on any background, graded or not.',
+  minus:'Largest footprint: it fills most of the left third. Needs tight sizing per beat.'},
+ {l:'B',name:'Frost',idea:'A frosted glass panel: the footage stays alive through the blur. White crop corners sit outside, headlines in sentence case.',
+  in:'Blur rises from 0 to 30px while the panel settles from 98% to 100%, 14f. Copy decrypts after.',
+  hold:'Everything behind keeps moving softly, so the panel never feels pasted on.',
+  plus:'The most premium look, and the least “slide-like”.',
+  minus:'Over the busy office the blur goes grey. Depends on the grade, and costs more to render.'},
+ {l:'C',name:'On air',idea:'No container. A soft scrim, white hairlines and glowing green and red dots drawn straight on the footage. The name tag is the Jev white outline.',
+  in:'Lines draw on, 14f. Dots light in a wave from the top left. The bug pulses once.',
+  hold:'Glow breathes on the bug only.',
+  plus:'Lightest touch, the most cinematic, closest to Jev’s tag.',
+  minus:'Leans dark and uses brighter tints than the brand greens: it bends the light-theme rule.'},
+ {l:'D',name:'Spec sheet',idea:'A full-height paper column like a chip datasheet: page rules, 17px crosses and numbered sections (02 formal methods, 03 bitlevel).',
+  in:'Column slides in from the frame edge, 7f. Rules draw across, crosses land 4f each.',
+  hold:'Section number and rows tick in as she names them.',
+  plus:'One system that carries every beat and gives the film chapters.',
+  minus:'Heaviest: covers a third of the frame top to bottom. Can feel like a deck.'},
+ {l:'E',name:'Isometric',idea:'Ideas sit on floating 3D plates in the room: the input grid as a raised board, the bug as a red column, bitlevel as a chip with one green bit standing up.',
+  in:'Plate rises with its shadow, 14f. Stems grow in a stagger; the bug column shoots up on “exact”.',
+  hold:'Slow camera drift around the plate, the M03 canvas travel feel.',
+  plus:'The most dimensional, and fits “hardware” best.',
+  minus:'Smallest readable type, the most build time, and furthest from the flat website.'},
+ {l:'F',name:'Tile mosaic',idea:'The M02 tile wipe as the whole language: a white grid laid on the footage, 96px tiles flipping in, words spelled in letter tiles with a green bit tile.',
+  in:'Tiles flip in on a diagonal, 2f apart. Letters decrypt tile by tile. The green tile lands last.',
+  hold:'A few loose tiles keep turning at the edges.',
+  plus:'The transition you liked, turned into a system. Strong for titles.',
+  minus:'Busy as the main look for five minutes, and the grid over the footage adds noise.'}
+];
+const src=(l,k)=>(window.IMG&&IMG[l+"_"+k])||`jpg/${l}_${k}.jpg`;
+const all=[];DIRS.forEach(d=>BEATS.forEach(b=>all.push({d,b})));
+let beat=0;
+const beatsEl=document.getElementById('beats'),gridEl=document.getElementById('grid'),saidEl=document.getElementById('said');
+beatsEl.innerHTML=BEATS.map((b,i)=>`<button type="button" id="beat-${b.k}" data-i="${i}" aria-pressed="${i===0}">${b.name} <span class="tc">${b.tc}</span></button>`).join('');
+function drawGrid(){
+ const b=BEATS[beat];saidEl.innerHTML=b.said;
+ gridEl.innerHTML=DIRS.map(d=>`<div class="tile${d.pick?' is-pick':''}"><button class="shot" type="button" data-src="${d.l}_${b.k}"><img src="${src(d.l,b.k)}" alt="Direction ${d.l}, ${d.name}, ${b.name}" loading="lazy"></button><div class="cap"><span><b>${d.l}</b> ${d.name}${d.pick?'<span class="flag">Pick</span>':''}</span><span class="tc">${b.tc}</span></div></div>`).join('');
+ [...beatsEl.children].forEach((x,i)=>x.setAttribute('aria-pressed',i===beat));
+}
+beatsEl.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;beat=+t.dataset.i;drawGrid()});
+document.getElementById('dirs').innerHTML=DIRS.map(d=>`<section class="band dir${d.pick?' is-pick':''}" id="dir-${d.l}"><div class="wrap">
+ <div class="dhead"><div class="letter">${d.l}</div><div><h2>${d.name}${d.pick?'<span class="flag">Pick</span>':''}</h2><p class="idea">${d.idea}</p></div></div>
+ <div class="row3">${BEATS.map(b=>`<div><button class="shot" type="button" data-src="${d.l}_${b.k}"><img src="${src(d.l,b.k)}" alt="Direction ${d.l}, ${d.name}, ${b.name}" loading="lazy"></button><div class="cap"><span>${b.name}</span><span class="tc">${b.tc}</span></div></div>`).join('')}</div>
+ <div class="notes"><div><h4>In</h4><p>${d.in}</p></div><div><h4>Hold</h4><p>${d.hold}</p></div><div class="plus"><h4>Strength</h4><p>${d.plus}</p></div><div class="minus"><h4>Risk</h4><p>${d.minus}</p></div></div>
+</div></section>`).join('');
+drawGrid();
+const lb=document.getElementById('lb'),lbimg=document.getElementById('lbimg'),lbcap=document.getElementById('lbcap');let cur=0;
+function show(i){cur=(i+all.length)%all.length;const{d,b}=all[cur];lbimg.src=src(d.l,b.k);lbimg.alt=`Direction ${d.l}, ${d.name}, ${b.name}`;lbcap.textContent=`${d.l} ${d.name}  ·  ${b.name}  ${b.tc}`}
+document.addEventListener('click',e=>{const s=e.target.closest('.shot');if(!s)return;const[l,k]=s.dataset.src.split('_');show(all.findIndex(x=>x.d.l===l&&x.b.k===k));if(lb.showModal)lb.showModal()});
+document.getElementById('lbprev').onclick=()=>show(cur-1);
+document.getElementById('lbnext').onclick=()=>show(cur+1);
+document.getElementById('lbclose').onclick=()=>lb.close();
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+document.addEventListener('keydown',e=>{if(!lb.open)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+}
+</script>
+</body>
+</html>

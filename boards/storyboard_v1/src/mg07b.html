@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG07 option B animated v1 (11 Dec 2026). Akshit: "go with [B], but I want you to make the animation very dynamic, very smooth, and also have like
+     a lot of motion in it, smooth blur style motions."  No masking (rule 11 Dec).
+     ?f=N  (frame N of mg07/anim_v3, time (2085+N)/23.976 on the new base). Words: "formal" 87.48, "doesn't" 87.88, "scale" 88.24, "large" 88.66,
+     "designs" 88.92, silence to 94.28.
+     87.60 slow push on her + site grid fades on -> 88.15 grid flip x bit wash (TX v2 row 1) -> on white: camera close on one gate born from a dot,
+     pulls back and pans with the growing tree (slight roll), gates land centre-out with blur + overshoot, signal pulses run root to leaves ->
+     91.15 tiles flip back with the tree pushing in -> she lands back with a settle. Real motion blur: 3 sub-frames per frame (180 degree shutter). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}canvas{position:absolute;left:0;top:0}
+</style></head><body><canvas id="out" width="1920" height="1080"></canvas>
+<script>const W=1920,H=1080;var ctx;const q=new URLSearchParams(location.search),FR=+(q.get('f')||1),TF=(2085+FR)/23.976;let t=TF,I=2085+FR;</script>
+<script src="../tx/v2/src/lib.js"></script>
+<script>
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(u,a,b)=>((A(a,b)*u+B(a,b))*u+C(a))*u,d=(u,a,b)=>3*A(a,b)*u*u+2*B(a,b)*u+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let u=x;for(let i=0;i<8;i++){const e=f(u,x1,x2)-x;if(Math.abs(e)<1e-6)break;u-=e/(d(u,x1,x2)||1e-6)}return f(u,y1,y2)}}
+const MORPH=bez(.65,0,.25,1),SOFT=bez(.33,0,.15,1),GLIDE=bez(.45,0,.2,1),mix=lerp;
+const BACK=x=>{x=cl(x);const c1=1.25,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};   // soft overshoot
+const kk_=(tt,t0,d,e=MORPH)=>e(cl((tt-t0)/d));
+const N=72;
+function resample(pts){const L=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[L.length-1],out=[];
+ let j=0;for(let n=0;n<N;n++){const s=tot*n/N;while(L[j+1]<s)j++;const a=pts[j],b=pts[(j+1)%pts.length],r=(s-L[j])/((L[j+1]-L[j])||1);out.push([a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r])}return out}
+const DOT=resample(Array.from({length:48},(_,i)=>{const a=-3*Math.PI/4+i/48*2*Math.PI;return[Math.cos(a),Math.sin(a)]}));
+const GATE=(()=>{const p=[[-1,-.8],[0,-.8]];for(let i=1;i<24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([.8*Math.cos(a),.8*Math.sin(a)])}p.push([0,.8],[-1,.8]);return resample(p)})();
+// gate outline at (x,y), size s, morph m from a dot (radius r0)
+function gatePath(x,y,s,m,r0){for(let i=0;i<N;i++){const px=x+mix(DOT[i][0]*r0,GATE[i][0]*s,m),py=y+mix(DOT[i][1]*r0,GATE[i][1]*s,m);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}
+
+/* ---------- the tree ---------- */
+const LV=11,X0=0,CY=0,DX=150;
+const TB=[88.30,88.66,88.92,89.14,89.36,89.58,89.80,90.02,90.24,90.46,90.68];
+const SP=[0,230,470,700,900,1080,1250,1420,1580,1740,1900];
+const GS=[40,32,25,19,14,10.5,7.5,5.5,4,3,2.2];
+const GREEN=k=>k<=3;
+const nodeY=(k,i)=>CY+((i+.5)/2**k-.5)*SP[k];
+const stag=(k,i)=>{const n=2**k;return Math.abs(i+.5-n/2)/(n/2)*Math.min(.16,.035*k)};       // centre-out wave
+const front=tt=>{let f=0;for(let k=1;k<LV;k++)f+=GLIDE(cl((tt-TB[k])/.6));return f};
+// camera: close on the first gate, then pulls back and follows the frontier, with a slight roll; never stops
+function camAt(tt){const Z=mix(2.25,1.0,kk_(tt,88.32,1.15,SOFT))*mix(1,.8,kk_(tt,89.2,2.2,SOFT))*(1+.22*kk_(tt,90.95,.75,bez(.5,0,.8,.6)));
+ const S=1380,xf=X0+front(tt)*DX,follow=xf-(S-960)/Z+Math.max(0,tt-90.7)*40,start=X0-(Math.max(0,960-960))/Z;
+ const cx=mix(start,follow,kk_(tt,88.5,1.1,SOFT));const rot=(-5*(1-kk_(tt,88.3,1.6,SOFT))+1.6*kk_(tt,89.4,2.2,SOFT))*Math.PI/180;
+ return{Z,cx,rot}}
+function cam(){let a={Z:0,cx:0,rot:0},w=0;for(let i=-6;i<=6;i++){const ww=1-Math.abs(i)/7,c=camAt(t+i*.03);a.Z+=c.Z*ww;a.cx+=c.cx*ww;a.rot+=c.rot*ww;w+=ww}a.Z/=w;a.cx/=w;a.rot/=w;return a}
+const POOL={};function layer(n){let o=POOL[n];if(!o){const c=document.createElement('canvas');c.width=W;c.height=H;o=POOL[n]={c,x:c.getContext('2d')}}o.x.setTransform(1,0,0,1,0,0);o.x.globalAlpha=1;o.x.filter='none';o.x.clearRect(0,0,W,H);return o}
+// each level is drawn sharp into its own layer; landing gates go into a few blur buckets, each blurred once (cropped to the level's strip)
+function drawTree(){const M=ctx,C=cam(),cr=Math.cos(C.rot),sr=Math.sin(C.rot);
+ const P=(x,y)=>{const X=(x-C.cx)*C.Z,Y=(y-CY)*C.Z;return[960+X*cr-Y*sr,540+X*sr+Y*cr]};
+ const fadeX=x=>SOFT(cl((x-60)/460));
+ for(let k=0;k<LV;k++){if(t<TB[k]-.06)continue;const n=2**k,green=GREEN(k),xs=P(X0+k*DX,0)[0];const fade=fadeX(xs);if(fade<=0)continue;const bl=8*(1-fade);
+  const xp=k?P(X0+(k-1)*DX,0)[0]:xs,bx0=Math.max(0,Math.floor(Math.min(xp,xs)-GS[k]*C.Z*2-40)),bx1=Math.min(W,Math.ceil(xs+GS[k]*C.Z*2.5+40)),bw=bx1-bx0;if(bw<=0)continue;
+  const Lc=layer('L');ctx=Lc.x;
+  if(k>0){ctx.beginPath();const pulses=[];
+   for(let i=0;i<n;i++){const u=kk_(t,TB[k]-.05+stag(k,i)*.7,.5);if(u<=0)continue;
+    const xa=X0+(k-1)*DX+GS[k-1]*1.1,x1=X0+k*DX-GS[k]*1.25,y0=nodeY(k-1,i>>1),y1=nodeY(k,i),xm=(xa+x1)/2;
+    const Q=[P(xa,y0),P(xm,y0),P(xm,y1),P(x1,y1)],l=(a,b)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)],A=l(Q[0],Q[1]),B=l(Q[1],Q[2]),C2=l(Q[2],Q[3]),D=l(A,B),E=l(B,C2),R=l(D,E);
+    ctx.moveTo(Q[0][0],Q[0][1]);ctx.bezierCurveTo(A[0],A[1],D[0],D[1],R[0],R[1]);
+    if(u>=1&&k<=7&&t>TB[k]+.55){const v=((t-TB[k]-.55)*1.25+((i*0.6180339)%1))%1,m1=1-v,bp=[m1*m1*m1,3*m1*m1*v,3*m1*v*v,v*v*v];pulses.push([bp[0]*Q[0][0]+bp[1]*Q[1][0]+bp[2]*Q[2][0]+bp[3]*Q[3][0],bp[0]*Q[0][1]+bp[1]*Q[1][1]+bp[2]*Q[2][1]+bp[3]*Q[3][1],Math.sin(Math.PI*v)])}}
+   ctx.lineWidth=Math.max(.7,(2.6-k*.2)*Math.min(1.6,C.Z*.9));ctx.strokeStyle=green?'rgba(10,122,83,.8)':`rgba(12,12,12,${(k<=5?.62-k*.03:[.44,.34,.25,.17,.11][k-6]).toFixed(2)})`;ctx.lineCap='round';ctx.stroke();
+   if(fade>.6)pulses.forEach(([x,y,a])=>{const r=Math.max(1.6,(4.2-k*.35)*C.Z*.7);ctx.globalAlpha=a;ctx.fillStyle='rgba(47,178,131,.22)';ctx.beginPath();ctx.arc(x,y,r*3,0,6.283);ctx.fill();ctx.fillStyle=GRNF;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()});ctx.globalAlpha=1}
+  if(k<=6){const used={};
+   for(let i=0;i<n;i++){const t0=TB[k]+(k?.16:0)+stag(k,i),lin=cl((t-t0)/.45);if(lin<=0)continue;const m=MORPH(lin),sc=BACK(cl((t-t0)/.5));
+    const [x,y]=P(X0+k*DX,nodeY(k,i)),s=GS[k]*C.Z*sc,q=Math.round(6*(1-lin)/1.5)*1.5;
+    if(q>0){if(!used[q])used[q]=layer('B'+q);ctx=used[q].x}else ctx=Lc.x;
+    ctx.save();ctx.translate(x,y);ctx.rotate(C.rot);ctx.beginPath();gatePath(0,0,s,m,Math.max(1.5,s*.25));
+    ctx.fillStyle=green?`rgba(47,178,131,${.42*m})`:`rgba(12,12,12,${.035*m})`;ctx.fill();ctx.lineWidth=Math.max(.9,(2.4-k*.22)*Math.min(1.7,C.Z*.85));ctx.strokeStyle=green?GRN:'rgba(12,12,12,.75)';ctx.lineJoin='round';ctx.stroke();
+    if(k==0){const wl=m*s*.5;ctx.beginPath();ctx.moveTo(-s,-.4*s);ctx.lineTo(-s-wl,-.4*s);ctx.moveTo(-s,.4*s);ctx.lineTo(-s-wl,.4*s);ctx.lineCap='round';ctx.stroke()}
+    ctx.restore()}
+   for(const qq in used){const L=Lc.x;L.save();L.filter=`blur(${qq}px)`;L.drawImage(used[qq].c,bx0,0,bw,H,bx0,0,bw,H);L.restore()}}
+  ctx=M;M.save();M.globalAlpha=fade;if(bl>.4)M.filter=`blur(${bl.toFixed(1)}px)`;M.drawImage(Lc.c,bx0,0,bw,H,bx0,0,bw,H);M.restore()}
+ return C}
+
+/* ---------- one sub-frame of the whole picture ---------- */
+let PLATE;
+function scene(){ctx.clearRect(0,0,W,H);
+ // her: slow push in before the cut, settle after the return
+ const push=1+.035*kk_(t,87.6,.9,SOFT),land=t>91.3?mix(1.05,1,kk_(t,91.35,.9,SOFT)):push,pb=t>91.3?6*(1-kk_(t,91.35,.7,SOFT)):2.5*kk_(t,88.2,.5,SOFT);
+ plate(PLATE,land,1000,420,pb);
+ const gA=cl((t-87.85)/.18)*(1-cl((t-91.6)/.25));if(gA>0){ctx.fillStyle=`rgba(0,0,0,${.06*gA})`;ctx.fillRect(0,0,W,H);grid({cell:135,ink:'255,255,255',base:.34,alpha:gA,fx:lerp(1150,760,cl((t-87.85)/3.8)),fy:470,push:50})}
+ const u=(t-88.15)/1.25,TT=tiles(u,{c:135,in0:.04,inD:.36,out0:2.40,outD:.30});
+ if(TT.T.length){ctx.save();tileClip(TT);ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const C=camAt(t),gox=((-(C.cx*C.Z*.35)%135)+135)%135;grid({cell:135,base:.11,ox:gox});
+  drawTree();ctx.restore();tileFronts(TT)}}
+
+(async()=>{await document.fonts.load("300 40px GeistL");PLATE=await img(`../mg07/anim_v3/frames/f_${pad(FR)}.jpg`);
+ const out=document.getElementById('out').getContext('2d'),off=document.createElement('canvas');off.width=W;off.height=H;ctx=off.getContext('2d');
+ const SF=(TF>87.8&&TF<91.9)?3:1;out.globalCompositeOperation='lighter';
+ for(let s=0;s<SF;s++){t=TF-(SF>1?(s/(SF-1))*(.5/23.976):0);scene();out.globalAlpha=1/SF;out.drawImage(off,0,0)}
+ document.title='done'})();
+function tiles(u,cfg){const c=cfg.c,ox=(W%c)/2,oy=(H%c)/2,cols=Math.ceil(W/c),rows=Math.ceil(H/c),tin=cl((u-cfg.in0)/cfg.inD),tout=cl((u-cfg.out0)/cfg.outD),T=[];
+  for(let i=-1;i<=cols;i++)for(let j=-1;j<=rows;j++){const d=(i+j+2)/(cols+rows+2),d2=((cols-i)+(rows-j))/(cols+rows+2);
+    const pin=cl((tin*1.6-d)/.6),pout=cl((tout*1.6-d2)/.6),p=EIO(pin)*(1-EIO(pout));if(p>0||(pin>0&&pin<1))T.push({x:ox+i*c,y:oy+j*c,p,front:(pin>0&&pin<1)||(pout>0&&pout<1),i,j})}
+  return {T,c}}
+function tileClip(TT){const c=TT.c;ctx.beginPath();TT.T.forEach(o=>{const s=c*o.p;if(s>0)ctx.rect(o.x+(c-s)/2,o.y+(c-s)/2,s,s)})}
+function tileFronts(TT){const c=TT.c;TT.T.forEach(o=>{if(!o.front)return;const s=c*Math.max(o.p,.35),r=rng(o.i*97+o.j*13+I*5);
+  ctx.save();ctx.strokeStyle=GRN;ctx.globalAlpha=.75*(1-o.p*.6);ctx.lineWidth=1.3;ctx.strokeRect(o.x+(c-s)/2,o.y+(c-s)/2,s,s);
+  font(Math.round(c*.2),400,MONO);ctx.fillStyle=o.p>.5?GRN:GRNF;for(let a=0;a<3;a++)for(let b=0;b<2;b++){ctx.globalAlpha=(.35+.65*r())*(1-o.p*.5);ctx.fillText(r()<.5?'0':'1',o.x+c*.2+a*c*.24,o.y+c*.42+b*c*.26)}ctx.restore()})}
+</script></body></html>

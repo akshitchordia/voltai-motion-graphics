@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 "floating" round (Akshit 11 Dec 2026): the C2 v2 glass-panel idea WITHOUT the panel — transparent,
+     floating, more intuitive. Fixed in the top-right zone she never enters (x 1316-1880, y 96-656). No cut-out.
+     Tip and mass heights are drawn exactly 30 : 70.  ?v=A|B|C &w=<seconds into window> (window = 0:47.0-0:55.0).
+     A FLOATING SEA    the iceberg floats in a slab of water that fades out at the edges, no box
+     B GLASS CUBE      a see-through cube of sea in 3D, the mass inside, the tip through the surface
+     C THE HIDDEN PART the mass is a dashed outline (hidden) until "verifying" makes it solid; a 30/70 ruler beside it -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+</style></head>
+<body><img id="bg" class="L"><svg id="sv" class="L" viewBox="0 0 1920 1080"></svg>
+<script>
+const q=new URLSearchParams(location.search),V=q.get('v')||'A',WT=+(q.get('w')||5),FI=Math.round(WT*23.976)+1,T=47.0+WT;
+bg.src='../mg04/anim/frames/f_'+String(FI).padStart(3,'0')+'.jpg';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283';
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,m)=>a+(b-a)*m;
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t,d=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=f(t,x1,x2)-x;if(Math.abs(e)<1e-6)break;t-=e/(d(t,x1,x2)||1e-6)}return f(t,y1,y2)}}
+const EASE=bez(.65,0,.25,1),OUT=bez(.16,1,.3,1),IN=bez(.7,0,.84,0);
+const BACK=x=>{x=cl(x);const c1=1.15,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const k=(t0,d,e=EASE)=>e(cl((T-t0)/d));
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const kk in a)e.setAttribute(kk,a[kk]);p.appendChild(e);return e}
+let fid=0;function blurG(p,sd,extra={}){const id='b'+(fid++);el('defs',{},p).innerHTML=`<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(0,sd).toFixed(2)}"/></filter>`;return el('g',Object.assign(sd>.05?{filter:`url(#${id})`}:{},extra),p)}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||'#fff','letter-spacing':o.ls??-.5,'text-anchor':o.anchor||'start',opacity:o.op??1,'font-variant-numeric':'tabular-nums',filter:'url(#sh)'},o.extra||{}),p);e.textContent=s;return e}
+el('defs',{},sv).innerHTML=`
+ <filter id="sh" x="-30%" y="-40%" width="160%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter>
+ <radialGradient id="soft" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2FB283" stop-opacity=".42"/><stop offset="1" stop-color="#2FB283" stop-opacity="0"/></radialGradient>
+ <linearGradient id="slab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b7a64" stop-opacity=".62"/><stop offset=".55" stop-color="#0d4a3e" stop-opacity=".40"/><stop offset="1" stop-color="#0d4a3e" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity="1"/><stop offset=".84" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="lineX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".95"/><stop offset=".88" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8a70" stop-opacity=".34"/><stop offset="1" stop-color="#0a3a31" stop-opacity=".52"/></linearGradient>
+ <linearGradient id="face2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7560" stop-opacity=".24"/><stop offset="1" stop-color="#072b24" stop-opacity=".44"/></linearGradient>`;
+
+// iceberg — tip : mass heights drawn exactly 30 : 70 (tip height 250*TSY = 3/7 of 502)
+const TOP=[[-170,0],[-128,-82],[-70,-118],[-24,-250],[38,-176],[96,-138],[152,-58],[200,0]];
+const BOT=[[200,0],[330,92],[384,250],[300,424],[160,502],[-40,472],[-232,404],[-334,232],[-292,80],[-170,0]];
+const TC=[6,-70],BC=[34,228],TOPA=[.62,.50,.70,.36,.28,.20,.14],BOTA=[.20,.30,.42,.34,.24,.16,.26,.38,.46,.30],TSY=(502*3/7)/250;
+function berg(p,o){const g0=el('g',{transform:`translate(${o.x},${o.y}) rotate(${o.rot||0}) scale(${o.s})`},p),sw=1/o.s;
+ if(o.body>0){if(o.glow!==0)el('ellipse',{cx:20,cy:250,rx:470,ry:300,fill:'url(#glow)',opacity:o.body*(o.glow??.8)},g0);
+  const g=blurG(g0,o.bodyBlur??0),sx=mix(.55,1,o.body),P=BOT.map(([x,y])=>[x*sx,y*o.body]),c=[BC[0]*sx,BC[1]*o.body];
+  if(o.dashed){el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'rgba(255,255,255,.04)',stroke:'#fff','stroke-width':1.6*sw,'stroke-dasharray':`${7*sw} ${8*sw}`,opacity:.75,'stroke-linejoin':'round'},g)}
+  else{for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(47,178,131,${BOTA[i].toFixed(3)})`,stroke:'rgba(150,240,205,.45)','stroke-width':.9*sw,'stroke-linejoin':'round'},g);
+   el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:GR,'stroke-width':2.2*sw,'stroke-linejoin':'round'},g)}}
+ if(o.tip>0){const g=blurG(g0,o.tipBlur??0),P=TOP.map(([x,y])=>[x,y*o.tip*TSY]),c=[TC[0],TC[1]*o.tip*TSY],lift=mix(1,1.5,o.design||0);
+  for(let i=0;i<P.length-1;i++)el('polygon',{points:`${P[i]} ${P[i+1]} ${c}`,fill:`rgba(255,255,255,${Math.min(.95,TOPA[i]*lift).toFixed(3)})`,stroke:'rgba(255,255,255,.6)','stroke-width':.9*sw,'stroke-linejoin':'round'},g);
+  el('polygon',{points:P.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#fff','stroke-width':2.1*sw,'stroke-linejoin':'round'},g)}
+ return g0}
+function lab(p,x,y,big,sub,o={}){txt(p,x,y,big,{size:o.size||88,wt:500,fill:o.fill||'#fff',anchor:o.anchor||'end',ls:-2});txt(p,x,y+(o.dy||38),sub,{size:o.sub||30,wt:300,anchor:o.anchor||'end',op:.92})}
+function leader(p,x0,y0,x1,y1,col){el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:col,'stroke-width':1.3,opacity:.85,filter:'url(#sh)'},p);el('circle',{cx:x1,cy:y1,r:4,fill:col},p)}
+
+const tip=k(48.80,.62,BACK),body=k(49.18,1.0,OUT),design=k(51.82,.45,OUT),n70=Math.round(70*k(49.62,.7,OUT)),l70=k(49.62,.45,OUT),bob=3*Math.sin(2*Math.PI*T/2.9);
+
+function A(){ // FLOATING SEA
+ const WL=318,X0=1316,X1=1880,bx=1505,s=.44;
+ el('ellipse',{cx:1600,cy:400,rx:470,ry:360,fill:'url(#soft)'},sv);
+ const m=el('mask',{id:'mA'},el('defs',{},sv));el('rect',{x:X0,y:WL-10,width:X1-X0,height:400,fill:'url(#fadeX)'},m);
+ const sea=el('g',{mask:'url(#mA)'},sv);
+ let d=`M${X0},${WL+390} L${X0},${WL}`;for(let x=X0;x<=X1;x+=8)d+=` L${x},${(WL+2.2*Math.sin(x/26+T*2.4)).toFixed(1)}`;d+=` L${X1},${WL+390} Z`;el('path',{d,fill:'url(#slab)'},sea);
+ for(let i=0;i<6;i++){let c='';for(let x=X0;x<=X1;x+=12)c+=(c?' L':'M')+x+','+(WL+34+i*40+5*Math.sin(x/40+T+i*1.7)).toFixed(1);el('path',{d:c,fill:'none',stroke:'#b6f3dd','stroke-width':1,opacity:.16-i*.022},sea)}
+ berg(sv,{x:bx,y:WL+bob,s,tip,body,design});
+ el('rect',{x:X0,y:WL-2,width:X1-X0,height:3,fill:'url(#lineX)'},sv);
+ if(design>0){lab(sv,1872,WL-62,'30%','design',{size:80});}
+ if(l70>0)lab(sv,1872,WL+170,n70+'%','verification',{size:92,fill:GR});
+ txt(sv,1336,140,'Chip design time',{size:26,wt:400,op:.8});
+}
+function B(){ // GLASS CUBE
+ const cx=1515,cy=292,W=236,D=150,H=200,c30=.866,s30=.5;
+ const P=(x,z,y)=>[cx+(x-z)*c30,cy+(x+z)*s30+y];
+ el('ellipse',{cx:1590,cy:420,rx:500,ry:380,fill:'url(#soft)'},sv);
+ const A0=P(-W/2,-D/2,0),B0=P(W/2,-D/2,0),C0=P(W/2,D/2,0),D0=P(-W/2,D/2,0),A1=P(-W/2,-D/2,H),B1=P(W/2,-D/2,H),C1=P(W/2,D/2,H),D1=P(-W/2,D/2,H);
+ const pts=a=>a.map(q=>q.join(',')).join(' ');
+ // back edges, faint
+ [[A0,A1],[A1,B1],[A1,D1]].forEach(([a,b])=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#fff','stroke-width':1,opacity:.28,'stroke-dasharray':'4 6'},sv));
+ // the mass inside the water (drawn before the front faces)
+ const top=P(0,0,0);berg(sv,{x:top[0],y:top[1]+bob,s:.32,tip:0,body,glow:.6});
+ // front faces of water
+ el('polygon',{points:pts([D0,C0,C1,D1]),fill:'url(#face)',stroke:'none'},sv);
+ el('polygon',{points:pts([C0,B0,B1,C1]),fill:'url(#face2)',stroke:'none'},sv);
+ // surface (slightly lighter) + rings around the ice
+ el('polygon',{points:pts([A0,B0,C0,D0]),fill:'rgba(120,220,190,.16)',stroke:'#fff','stroke-width':1.6,opacity:.95},sv);
+ for(const r of [1,1.5]){el('ellipse',{cx:top[0],cy:top[1],rx:80*r,ry:44*r,fill:'none',stroke:'#fff','stroke-width':1,opacity:.35/r},sv)}
+ // front edges
+ [[D0,D1],[C0,C1],[B0,B1],[D1,C1],[C1,B1]].forEach(([a,b])=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#fff','stroke-width':1.5,opacity:.8},sv));
+ // tip above the surface
+ berg(sv,{x:top[0],y:top[1]+bob,s:.32,tip,body:0,design});
+ if(design>0){lab(sv,1874,200,'30%','design',{size:76});leader(sv,1742,180,top[0]+26,top[1]-52,'#fff')}
+ if(l70>0){lab(sv,1874,560,n70+'%','verification',{size:88,fill:GR})}
+ txt(sv,1336,140,'Chip design time',{size:26,wt:400,op:.8});
+}
+function C(){ // THE HIDDEN PART
+ const WL=330,bx=1490,s=.46,th=250*TSY*s,bh=502*s,rx=1712;
+ el('ellipse',{cx:1590,cy:400,rx:470,ry:360,fill:'url(#soft)'},sv);
+ // ripples on the surface around the ice
+ for(let i=0;i<3;i++){const ph=((T*0.55)+i/3)%1;el('ellipse',{cx:bx+10,cy:WL,rx:150+ph*150,ry:(150+ph*150)*.16,fill:'none',stroke:'#fff','stroke-width':1.2,opacity:.45*(1-ph)},sv)}
+ const solid=k(49.62,.5,OUT);
+ if(solid<1)berg(sv,{x:bx,y:WL+bob,s,tip:0,body:1,dashed:true,glow:0,bodyBlur:0}).setAttribute('opacity',1-solid);
+ if(solid>0)berg(sv,{x:bx,y:WL+bob,s,tip:0,body:solid,glow:.7}).setAttribute('opacity',solid);
+ berg(sv,{x:bx,y:WL+bob,s,tip,body:0,design});
+ el('rect',{x:1316,y:WL-1.5,width:564,height:3,fill:'url(#lineX)'},sv);
+ // the 30 / 70 ruler, matched to the ice's real heights
+ const y0=WL-th,y2=WL+bh;el('line',{x1:rx,y1:y0,x2:rx,y2:y2,stroke:'#fff','stroke-width':1.6,opacity:.85,filter:'url(#sh)'},sv);
+ for(const y of [y0,WL,y2])el('line',{x1:rx-10,y1:y,x2:rx+10,y2:y,stroke:'#fff','stroke-width':1.6},sv);
+ el('line',{x1:rx,y1:WL,x2:rx,y2:mix(WL,y2,solid),stroke:GR,'stroke-width':3.2},sv);
+ if(design>0)el('line',{x1:rx,y1:y0,x2:rx,y2:WL,stroke:'#fff','stroke-width':3.2},sv);
+ if(design>0)lab(sv,1878,WL-44,'30%','design',{size:58,anchor:'end',dy:26,sub:24});
+ lab(sv,1878,WL+bh/2+30,solid>0?n70+'%':'?','verification',{size:84,fill:solid>0?GR:'#fff',anchor:'end',dy:36,sub:28});
+ txt(sv,1336,140,'Chip design time',{size:26,wt:400,op:.8});
+}
+window.addEventListener('load',()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{({A,B,C})[V]();document.title='done'}catch(e){document.title='ERR '+e.message}},30))});
+</script></body></html>

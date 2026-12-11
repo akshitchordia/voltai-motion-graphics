@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- VOLTAI MG04 "70% of chip design time goes to verification" — five directions as stills (Akshit 11 Dec 2026).
+     ?v=V1|V2|V3|C1|C2 &k=1|2   k1 = 0:49.9 ("verifying", 70% lands)  k2 = 0:52.1 ("designing", 30% shows)
+     V1-V3 = stick-around 3D (Omi reference): pinned into the room in perspective, she passes in front (local matte, rembg u2net_human_seg).
+     C1-C2 = creative directions. Layers: frame > back graphics > her cut-out > front graphics. No grid (tracked callouts carry no grid, MG_PLAN). -->
+<style>
+@font-face{font-family:'GeistL';src:url('file:///C:/Users/chord/AppData/Local/Microsoft/Windows/Fonts/Geist-VariableFont_wght.ttf');font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.q{position:absolute;left:0;top:0;transform-origin:0 0}
+#back{filter:blur(.7px)} #front{filter:blur(.4px)}
+</style></head>
+<body><img id="bg" class="L"><div id="back" class="L"></div><img id="her" class="L"><div id="front" class="L"></div>
+<script>
+const q=new URLSearchParams(location.search),V=q.get('v')||'V1',K=+(q.get('k')||1),TS=K==1?'49.9':'52.1';
+bg.src='../mg04/frames/f_'+TS+'.jpg';her.src='../mg04/matte/her_'+TS+'.png';
+const NS='http://www.w3.org/2000/svg',F="'GeistL',Geist,sans-serif",GR='#2FB283',W='#fff';
+// ---------- homography: flat w x h element -> screen quad [tl,tr,br,bl] ----------
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+ for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function homog(w,h,d){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}return solve(A,b)}
+const proj=(h,x,y)=>{const z=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/z,(h[3]*x+h[4]*y+h[5])/z]};
+function plane(layer,w,h,quad){const H=homog(w,h,quad),d=document.createElement('div');d.className='q';d.style.width=w+'px';d.style.height=h+'px';
+ d.style.transform=`matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,1)`;
+ const s=document.createElementNS(NS,'svg');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.style.overflow='visible';d.appendChild(s);layer.appendChild(d);s.H=H;return s}
+function flat(layer){const s=document.createElementNS(NS,'svg');s.setAttribute('class','L');s.setAttribute('viewBox','0 0 1920 1080');layer.appendChild(s);return s}
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function txt(p,x,y,s,o={}){const e=el('text',Object.assign({x,y,'font-family':F,'font-size':o.size||40,'font-weight':o.wt||300,fill:o.fill||W,'letter-spacing':o.ls??-.5,'text-anchor':o.anchor||'start',opacity:o.op??1},o.extra||{}),p);e.textContent=s;return e}
+function defs(p){el('defs',{},p).innerHTML=`<filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="10" flood-color="#000" flood-opacity=".35"/></filter>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d3b33" stop-opacity=".55"/><stop offset="1" stop-color="#04110f" stop-opacity=".78"/></linearGradient>`}
+// extruded word on a plane: dark depth copies, then the face
+function extruded(p,x,y,s,size,face,wt=500,depth=9){for(let i=depth;i>=1;i--)txt(p,x+i*1.1,y+i*1.3,s,{size,wt,fill:'#1d1d1b',op:.55});return txt(p,x,y,s,{size,wt,fill:face,extra:{filter:'url(#sh)'}})}
+
+// ======================= V1  The number lives in the room =======================
+function V1(){
+ if(K==1){const p=plane(back,1000,520,[[905,240],[1430,290],[1430,600],[905,650]]);defs(p);
+  extruded(p,20,330,'70',360,W,500,12);extruded(p,455,330,'%',360,GR,500,12);
+  el('line',{x1:330,y1:400,x2:980,y2:400,stroke:W,'stroke-width':2,opacity:.8},p);
+  txt(p,330,470,'of chip design time',{size:54,wt:300,extra:{filter:'url(#sh)'}});txt(p,330,530,'goes to verification',{size:54,wt:300,extra:{filter:'url(#sh)'}});}
+ else{const p=plane(back,1000,520,[[1265,250],[1880,215],[1880,560],[1265,610]]);defs(p);
+  extruded(p,20,330,'70',360,W,500,12);extruded(p,455,330,'%',360,GR,500,12);
+  txt(p,24,462,'verification',{size:46,wt:300,extra:{filter:'url(#sh)'}});
+  const p2=plane(back,600,360,[[150,300],[640,330],[640,520],[150,520]]);defs(p2);
+  extruded(p2,10,220,'30%',210,'#cfcfcf',500,8);txt(p2,14,300,'design',{size:44,wt:300,op:.85,extra:{filter:'url(#sh)'}});}
+}
+// ======================= V2  A ring around her =======================
+function V2(){
+ const c=K==1?{x:790,y:800,rx:620,ry:118,rot:-4,ph:-.35}:{x:1010,y:860,rx:640,ry:125,rot:2,ph:2.2};
+ const b=flat(back),f=flat(front);defs(b);defs(f);
+ const pt=(a,r=1)=>{const x=c.rx*r*Math.cos(a),y=c.ry*r*Math.sin(a),k=c.rot*Math.PI/180;return[c.x+x*Math.cos(k)-y*Math.sin(k),c.y+x*Math.sin(k)+y*Math.cos(k)]};
+ const N=100;for(let i=0;i<N;i++){const a=c.ph+i/N*2*Math.PI,front=Math.sin(a)>0,on=i<70,L=front?(on?1.07:1.04):(on?1.05:1.03),[x1,y1]=pt(a),[x2,y2]=pt(a,L);
+  el('line',{x1,y1,x2,y2,stroke:on?GR:W,'stroke-width':front?(on?4:2):(on?2.6:1.4),opacity:on?(front?1:.75):(front?.7:.4),'stroke-linecap':'round'},front?f:b)}
+ // the thick arc
+ for(const part of [0,1]){const lay=part?f:b;let d='';for(let i=0;i<=700;i++){const a=c.ph+i/1000*2*Math.PI;if((Math.sin(a)>0)!=!!part){if(d)el('path',{d,fill:'none',stroke:GR,'stroke-width':part?7:4,opacity:part?1:.7,'stroke-linecap':'round'},lay),d='';continue}const[x,y]=pt(a,.97);d+=(d?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+  if(d)el('path',{d,fill:'none',stroke:GR,'stroke-width':part?7:4,opacity:part?1:.7,'stroke-linecap':'round'},lay)}
+ if(K==1){const[x,y]=pt(c.ph+.86*Math.PI,1.0);txt(f,x-30,y+110,'70%',{size:120,wt:500,anchor:'end',extra:{filter:'url(#sh)'}});txt(f,x-30,y+160,'verification',{size:40,wt:300,anchor:'end',extra:{filter:'url(#sh)'}});}
+ else{const[x,y]=[1660,800];txt(f,x,y,'30%',{size:110,wt:500,fill:'#e8e8e8',extra:{filter:'url(#sh)'}});txt(f,x+4,y+48,'design',{size:40,wt:300,extra:{filter:'url(#sh)'}});
+  const[x2,y2]=[360,800];txt(f,x2,y2,'70%',{size:72,wt:500,fill:GR,anchor:'end',extra:{filter:'url(#sh)'}});}
+}
+// ======================= V3  The road on the floor =======================
+function V3(){
+ const quad=K==1?[[930,700],[1700,700],[2350,1080],[330,1080]]:[[470,600],[1520,600],[2350,1080],[-430,1080]];
+ const u0=K==1?.40:.55,u1=K==1?.62:.70, Wd=1000,Ht=1000; const p=plane(back,Wd,Ht,quad);defs(p);
+ // tiles: near 3 = design (white), far 7 = verification (green). v: 1000 = near, 0 = far
+ const tiles=10,gap=10,v0=960,v1=60,th=(v0-v1)/tiles;
+ for(let i=0;i<tiles;i++){const vb=v0-i*th,vt=vb-th+gap,design=i<3,lit=design?K==2:true;
+  el('rect',{x:u0*Wd,y:vt,width:(u1-u0)*Wd,height:vb-vt,fill:design?(lit?'rgba(255,255,255,.55)':'none'):'rgba(47,178,131,.62)',stroke:design?W:GR,'stroke-width':3,opacity:design&&!lit?.6:1},p);
+  // a little thickness: front lip
+  el('rect',{x:u0*Wd,y:vb,width:(u1-u0)*Wd,height:7,fill:design?'#9a9a9a':'#1f7a59',opacity:design&&!lit?.3:.9},p)}
+ // upright labels standing on the floor
+ const H=p.H,fl=flat(front);defs(fl);
+ const stand=(v,s,sub,col,size)=>{const[x,y]=proj(H,(u1*Wd)+30,v),[x2]=proj(H,(u1*Wd)+130,v),sc=Math.abs(x2-x)/100;
+  const h=Math.min(150*sc,190);el('line',{x1:x,y1:y,x2:x,y2:y-h,stroke:col,'stroke-width':2},fl);txt(fl,x+10,y-h+size*.75,s,{size,wt:500,fill:col,extra:{filter:'url(#sh)'}});txt(fl,x+12,y-h+size*.75+40,sub,{size:34,wt:300,extra:{filter:'url(#sh)'}})};
+ stand(v0-7*th,'70%','verification',GR,K==1?110:92); if(K==2)stand(v0-1.6*th,'30%','design',W,80);
+}
+// ======================= C1  The loading bar =======================
+function C1(){
+ const quad=K==1?[[945,230],[1660,290],[1660,600],[945,640]]:[[1215,210],[1895,160],[1895,560],[1215,600]];
+ const p=plane(back,900,420,quad);defs(p);
+ el('rect',{x:0,y:0,width:900,height:420,rx:18,fill:'rgba(10,12,12,.62)',stroke:'rgba(255,255,255,.55)','stroke-width':2},p);
+ [0,1,2].forEach(i=>el('circle',{cx:34+i*26,cy:34,r:7,fill:'none',stroke:W,'stroke-width':1.6,opacity:.6},p));
+ txt(p,60,124,'Building a chip',{size:46,wt:400});
+ const bx=60,by=180,bw=780,bh=44;el('rect',{x:bx,y:by,width:bw,height:bh,rx:6,fill:'none',stroke:W,'stroke-width':2,opacity:.7},p);
+ el('rect',{x:bx+4,y:by+4,width:bw*.3-6,height:bh-8,rx:3,fill:'#e9e9e9',opacity:K==2?1:.55},p);
+ const vf=K==1?.66:.70;el('rect',{x:bx+bw*.3+2,y:by+4,width:bw*(vf)-6,height:bh-8,rx:3,fill:GR},p);
+ el('line',{x1:bx+bw*.3,y1:by-14,x2:bx+bw*.3,y2:by+bh+14,stroke:W,'stroke-width':2},p);
+ txt(p,bx,by+bh+56,'design',{size:32,wt:300,op:K==2?1:.6});txt(p,bx+bw*.3+14,by+bh+56,K==1?'verifying…':'verification',{size:32,wt:300,fill:GR});
+ txt(p,840,128,K==1?'70%':'70% · 30%',{size:K==1?72:52,wt:500,anchor:'end',fill:K==1?GR:W});
+ txt(p,K==1?110:60,384,K==1?'Most of the time goes to checking it works.':'Design: 30%   Verification: 70%',{size:30,wt:300,op:.75});
+}
+// ======================= C2  The hidden 70% (iceberg) =======================
+function C2(){
+ const c=K==1?{x:1250,wl:575,s:1}:{x:1480,wl:650,s:.75}, b=flat(back);defs(b);
+ // the room "floods" behind her: tint below the waterline
+ el('rect',{x:0,y:c.wl,width:1920,height:1080-c.wl,fill:'url(#wat)'},b);
+ const S=c.s,X=x=>c.x+x*S,Y=y=>c.wl+y*S;
+ const top=[[-170,0],[-120,-90],[-60,-120],[-20,-250],[40,-180],[95,-140],[150,-60],[200,0]];
+ const bot=[[200,0],[330,90],[380,250],[300,420],[160,500],[-40,470],[-230,400],[-330,230],[-290,80],[-170,0]];
+ const P=a=>a.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' ');
+ el('polygon',{points:P(bot),fill:'rgba(47,178,131,.30)',stroke:GR,'stroke-width':2.4},b);
+ el('polygon',{points:P(top.concat([[200,0],[-170,0]])),fill:K==2?'rgba(255,255,255,.42)':'rgba(255,255,255,.14)',stroke:W,'stroke-width':2.4},b);
+ // facets
+ [[[-20,-250],[0,0]],[[-120,-90],[0,0]],[[95,-140],[0,0]],[[200,0],[60,260]],[[-170,0],[60,260]],[[60,260],[300,420]],[[60,260],[-230,400]],[[60,260],[160,500]],[[-330,230],[60,260]],[[380,250],[60,260]]].forEach(([a,bb],i)=>el('line',{x1:X(a[0]),y1:Y(a[1]),x2:X(bb[0]),y2:Y(bb[1]),stroke:i<3?W:GR,'stroke-width':1.3,opacity:.6},b));
+ // waterline across the room
+ el('line',{x1:0,y1:c.wl,x2:1920,y2:c.wl,stroke:W,'stroke-width':1.6,opacity:.75},b);
+ const f=flat(front);defs(f);
+ txt(f,X(290),Y(-150),'30%',{size:96*S+10,wt:500,fill:K==2?W:'#d8d8d8',op:K==2?1:.6,extra:{filter:'url(#sh)'}});txt(f,X(294),Y(-150)+44,'design',{size:38,wt:300,op:K==2?1:.6,extra:{filter:'url(#sh)'}});
+ txt(f,K==1?X(380):X(320),Y(260),'70%',{size:K==1?130:84,wt:500,fill:GR,extra:{filter:'url(#sh)'}});txt(f,K==1?X(386):X(326),Y(260)+50,'verification',{size:40,wt:300,extra:{filter:'url(#sh)'}});
+}
+window.addEventListener('load',()=>{document.fonts.load("500 40px GeistL").finally(()=>setTimeout(()=>{try{({V1,V2,V3,C1,C2})[V]();document.title='done'}catch(e){document.title='ERR '+e.message}},40))});
+</script></body></html>
